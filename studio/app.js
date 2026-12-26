@@ -314,7 +314,7 @@ async function act(action,p=clip){
      note(result)
    }
  }catch(e){
-   if(['show','check','home','start'].includes(action)){el('link').textContent='Retry connection';el('link').classList.remove('online')}
+   if(['show','check','home','start'].includes(action)){el('link').textContent='Connect a clock…';el('link').classList.remove('online')}
    note(e.message,true)
  }finally{busy=false;controls.forEach(k=>el(k).disabled=false);update()}
 }

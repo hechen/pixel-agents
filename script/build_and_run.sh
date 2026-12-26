@@ -37,7 +37,7 @@ cat > "$contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Pixel Desk</string>
 <key>CFBundleIdentifier</key><string>$identifier</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleVersion</key><string>12</string>
 <key>CFBundleURLTypes</key><array><dict>
 <key>CFBundleURLName</key><string>$identifier.marketplace</string>
 <key>CFBundleURLSchemes</key><array><string>pixeldesk</string></array>
@@ -50,7 +50,7 @@ cat > "$contents/Info.plist" <<PLIST
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Show the next timed calendar event on your clock. Pixel Desk only reads events. Titles stay hidden unless you turn them on.</string>
 <key>NSAppleEventsUsageDescription</key><string>Read playback state from the music player you choose. Pixel Desk never changes playback.</string>
-<key>NSLocalNetworkUsageDescription</key><string>Identify your TC002 and send animations directly over your local network.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Find your TC002 and send animations directly over your local network.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 
 <key>CFBundleIconFile</key><string>Pixel</string>

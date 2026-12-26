@@ -20,11 +20,17 @@ Open the **Pixel Desk** app menu or right-click the menu bar icon.
 
 ## Use it
 
-1. Launch **Pixel Desk.app**. Click the connection label and enter the clock's private IPv4 address and four hexadecimal characters at the end of its device ID. Allow Local Network access for Pixel Desk on macOS. To change clocks, stop automatic status first. After pairing, the app checks the whole MAC address before writing.
+1. Launch **Pixel Desk.app**. Click **Connect a clock…** or the current connection label. Allow Local Network access if prompted. **Nearby** listens for six seconds. Select the TC002 with the matching device ID ending, then choose **Connect**. To change clocks, stop automatic status and playback first.
 2. Choose an agent, draw a scene, write a message or preview live data. Sending creates or updates the dynamic app named `PixelAgents` and selects it. Reserve that name for this app. **Clock face** selects the built-in time display. The custom slot remains available.
 3. In **Pixel editor**, drag to paint. Right-click or choose black to erase. Duplicate a frame, change the pixels, then press Play. A single draft is stored locally when available. Export a pack to keep an editable copy before clearing website data or changing builds. Undo history is session-only.
 4. **Messages** accepts two rows of up to 13 English letters, digits and supported punctuation. Adjust the color or motion, then choose **Edit frames** to paint over it. The resulting pack contains pixels and timing.
 5. On the [marketplace website](https://hechen.github.io/pixel-desk/#market), use **Install** for a community listing. For built-in content, choose **Save pack** or **Save effect**. Choose **Import** in the Mac editor. A pack replaces the draft with an undo step. Effects go into the selector and operate only when applied. The shelf in the Mac app also offers direct install. GIF export is for playback. Use JSON packs to exchange editable projects.
+
+### Finding your clock
+
+The Mac and clock need to be on the same trusted network. The factory TC002 announces itself over UDP port 55555. Pixel Desk listens only while the Nearby tab is scanning. It checks the full advertised device ID against the clock before saving the pairing. Connecting leaves the clock display unchanged.
+
+If the list is empty, check **System Settings → Privacy & Security → Local Network → Pixel Desk**, then choose **Scan again**. Guest networks and separate subnets can block announcements. Use **Enter manually** with the clock’s local IPv4 address and the last four hexadecimal characters of its device ID. If the router assigns a new address, select the clock again in Nearby. Pixel Desk verifies the full saved ID before writing to the clock.
 
 ### Pixel Office
 
