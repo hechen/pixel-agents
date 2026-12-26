@@ -23,6 +23,7 @@ The registry and developer kit are public. The **Mac companion is in private pre
 | --- | --- | --- |
 | Last Light | Animation | Watch sunset ripples over a mountain lake. |
 | Night Signal | Animation | Follow a moving wave of colored lights. |
+| [Pocket Garden](https://github.com/hechen/pixel-agents/pull/1) | Animation | See the flowers sway or inspect a complete submission. |
 | Day Progress | Local feed | Run the starter below, then choose Set up → Connect. |
 
 ## Build your first feed
