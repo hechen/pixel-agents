@@ -28,7 +28,7 @@ Open the **Pixel Desk** app menu or right-click the menu bar icon.
 
 ### Sidebar and quick switcher
 
-In the sidebar build, choose a display by name or press **⌘K**. You can also click the heading at the top of the window. Type a name or a keyword like `timer`, `office` or `day`. Use ↑ and ↓ to move, Return to choose and Escape to cancel. Narrow windows show icons. Hover for names or use the switcher. Installed community items open their listing so you can inspect them before opening a copy.
+In Pixel Desk 0.9.5 and later, choose a display by name or press **⌘K**. You can also click the heading at the top of the window. Type a name or a keyword like `timer`, `office` or `day`. Use ↑ and ↓ to move, Return to choose and Escape to cancel. Narrow windows show icons. Hover for names or use the switcher. Installed community items open their listing so you can inspect them before opening a copy.
 
 The highlighted row is your Mac selection. **On clock** shows the last display Pixel Desk successfully sent. A green dot marks its source in the sidebar. Pixel Desk cannot detect changes made directly on the clock. Switching views leaves playback running. Use the bottom bar to stop playback or return to the clock face. **Automatic status** lives under **Agents**.
 

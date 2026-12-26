@@ -123,7 +123,7 @@ A **local feed** lets a program on your Mac supply the numbers or pixels you wan
 
 **Seeing “Feed offline” next to a green clock connection?** The green dot means Pixel Desk can reach your clock. The feed needs a separate program on your Mac. Installing Day Progress adds the listing and port number. You start the program yourself.
 
-**Using the sidebar build?** Press **⌘K**, type **day** and press **Return**. Choose **Run demo** to preview Day Progress using your Mac’s clock. You can send it or save it to a playlist without installing Node.js. **Exit demo** changes the preview. Use **Stop live display** to stop playback on your clock.
+**Using Pixel Desk 0.9.5 or later?** Press **⌘K**, type **day** and press **Return**. Choose **Run demo** to preview Day Progress using your Mac’s clock. You can send it or save it to a playlist without installing Node.js. **Exit demo** changes the preview. Use **Stop live display** to stop playback on your clock.
 
 ### Start the external Day Progress example
 
