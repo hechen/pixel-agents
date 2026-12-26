@@ -1,6 +1,13 @@
 # Set up Pixel Desk with a coding agent
 
-Use this guide for the task the user chose. The Mac app is in private preview. The public repository contains examples, a plugin SDK and the registry. The examples work without the clock or app. Automatic Codex and Claude Code tracking in the Mac app works independently of MCP.
+Use this guide for the task the user chose. The repository includes the Mac app, examples, a plugin SDK and the registry. The examples work without the clock or app. Automatic Codex and Claude Code tracking in the Mac app works independently of MCP.
+
+## Install the Mac app
+
+1. Check for macOS 14 or later. If the current release is already installed, verify it and keep it in place. Do not interrupt active playback or overwrite local builds.
+2. Read the latest stable release from [hechen/pixel-desk](https://github.com/hechen/pixel-desk/releases/latest). Download `PixelDesk-macOS.zip` and `SHA256SUMS` from that same tag into a fresh temporary directory. Compare the ZIP’s `shasum -a 256` with its entry.
+3. Extract with `ditto -x -k PixelDesk-macOS.zip .`. Run `codesign --verify --deep --strict "Pixel Desk.app"` and `spctl --assess --type execute -vv "Pixel Desk.app"`. Check the identifier is `app.hechen.pixeldesk` and Gatekeeper accepts the notarized Developer ID signature from Chen He. Stop on any mismatch. Keep quarantine and security settings intact.
+4. Install in Applications if writable, or the user's Applications folder. Leave pairing and optional permissions to the user. Do not send anything to a device as part of installation.
 
 ## Connect the MCP server
 

@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+import {readFileSync,writeFileSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import {clock} from './clock.js'
+import {gif,agents,states} from './art/frames.js'
+const [cmd,id,state='work',label]=process.argv.slice(2)
+const target=()=>clock(JSON.parse(readFileSync(new URL('.clock.json',import.meta.url))))
+const stop=new AbortController()
+try{
+ switch(cmd){
+ case 'check': console.log(await target().verify());break
+ case 'show': await target().show(id,state,label);break
+ case 'clock': await target().home();break
+ case 'gif':writeFileSync(id+'-'+state+'.gif',gif(id,state,label));break
+ case 'demo':
+   for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>stop.abort())
+   await target().demo(console.log,stop.signal);break
+ case 'run':{
+   const args=process.argv.slice(4)
+   if(!args.length)throw Error('Pass an executable after the agent ID')
+   const send=async s=>{try{await target().show(id,s)}catch(e){console.error('Display:',e.message)}}
+   await send('work')
+   const code=await new Promise(resolve=>{
+     const child=spawn(args[0],args.slice(1),{stdio:'inherit'})
+     child.on('error',e=>{console.error(e.message);resolve(127)})
+     child.on('exit',n=>resolve(n??1))
+   })
+   await send(code===0?'done':'error');process.exitCode=code;break
+ }
+ default: console.log('pixel check | demo | clock | show AGENT STATE [LABEL] | gif AGENT STATE [LABEL] | run AGENT EXECUTABLE [ARGS...]\nAgents: team '+Object.keys(agents).join(' ')+'\nStates: '+Object.keys(states).join(' '));if(cmd)process.exitCode=1
+ }
+}catch(e){console.error(e.message,e.cause?.code??'');process.exitCode=1}

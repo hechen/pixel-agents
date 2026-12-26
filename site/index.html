@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Desk — Animated faces for your TC002</title>
+<style>
+/*MARKET*/
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#201f1b;background:#f7f5ec;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}a{color:inherit;text-decoration:none}button,a,input,select{touch-action:manipulation}button,a{cursor:pointer}button{background:transparent;font:inherit;color:inherit;border:0}
+:focus-visible{outline:3px solid #0679ba;outline-offset:4px}button:hover,a:hover{opacity:.78}
+.wrap{max-width:1410px;width:90%;margin:auto}header,nav,.brand,.line,.switches,.ctas,footer{display:flex;align-items:center;gap:24px}header,footer,.line{justify-content:space-between}
+header{min-height:82px;border-bottom:1px solid #d3d0c3}.brand{font-weight:760;font-size:22px;gap:10px;letter-spacing:-1px}svg{width:35px;fill:#e74b1c}nav{font-size:15px;font-weight:550}
+.cta,button.box,.actions button{border-radius:10px;background:#22221f;color:#fff;padding:13px 20px;font-weight:560;font-size:15px;display:inline-block}.cta{background:#df4316}.actions button+button,button.box{background:transparent;border:1px solid #c5c2b8;color:#222}
+.hero{display:grid;grid-template-columns:42% 58%;align-items:center;padding:clamp(57px,8vw,126px) 0 clamp(66px,9vw,142px);gap:0}
+.caption{font:600 12px ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#a93a18}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(56px,6.25vw,104px);line-height:.96;letter-spacing:-.055em;font-weight:720;margin:22px 0 24px}
+.hero p{font-size:clamp(17px,1.5vw,21px);max-width:385px;line-height:1.48;color:#54534c;margin-right:15px}
+.ctas{margin-top:28px;gap:12px;flex-wrap:wrap}.ctas .cta{padding:16px 24px}
+.stage{width:95%;margin-left:auto;position:relative;padding:9% 0 7%}
+.device{width:96%;background:linear-gradient(160deg,#292a26,#0c0d0a 60%,#21231f);border-radius:6% / 15%;box-shadow:inset 0 2px 3px #ffffff5c,0 3px 0 #050503,0 8px 0 #1a1a17,0 11px 0 #10110e,0 28px 28px -8px #4d3a2447,0 55px 47px -28px #4a351a4a;position:relative;padding:6% 5%;transform:perspective(1050px) rotateY(-9deg) rotateX(6deg) rotateZ(-4deg);border:2px solid #181814}
+.device canvas{display:block;width:100%;border-radius:4px}.dial{position:absolute;width:5%;height:35%;top:32%;left:100%;background:repeating-linear-gradient(#2b2b2a 0,#474745 2px,#191915 4px);border-radius:0 9px 9px 0;border:1px solid #252522;box-shadow:inset 4px 0 4px #0009,2px 4px 6px #0004}
+.switches{justify-content:center;gap:14px;margin-top:12%;font:13px ui-monospace,monospace}.switches button{height:39px;width:39px;border-radius:50%;border:1px solid #c7c3b5;font-size:18px}.switches span{width:145px;text-align:center}
+#market{border-top:2px solid #24251e;padding:40px 0 70px;scroll-margin-top:20px}
+h2{font-size:clamp(36px,4.7vw,74px);font-weight:700;line-height:1;letter-spacing:-.06em}.line{align-items:flex-end;margin-bottom:25px}.line p{max-width:345px;color:#59594f;line-height:1.45}
+.filters{margin:5px 0 32px}.filters input{max-width:400px}.filters span{margin-left:auto}
+.shelf{grid-template-columns:repeat(3,1fr);gap:48px 28px}.shelf .window{border-radius:17px}
+.shelf .meta{margin-top:19px}.shelf h3{font-size:21px}.actions button{padding:10px 17px;font-size:14px}
+footer{border-top:1px solid #c9c7bc;padding:30px 0;font-size:13px;color:#666259}
+#studio{border:0;width:min(890px,96vw);background:#f6f5ef;padding:0;border-radius:16px;max-height:94dvh}
+#studio::backdrop{background:#1c1d18aa;backdrop-filter:blur(5px)}#studio iframe{border:0;display:block;width:100%;height:min(83dvh,900px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-bottom:1px solid #dedbd0;font-size:14px}
+#leave{padding:6px 10px;border:1px solid #ccc9bf;border-radius:6px}#tip{display:none;color:#9d3516}
+@media(max-width:1000px){.shelf{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:46% 54%}.ctas{gap:8px}.ctas button,.ctas .cta{padding:13px}.switches{margin-top:17%}}
+@media(max-width:760px){nav{gap:14px;font-size:14px}nav .box{display:inline-block;padding:8px;font-size:12px}header{flex-wrap:wrap;gap:8px;padding:10px 0}nav{flex-wrap:wrap;gap:10px}.brand{font-size:19px}header{min-height:64px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:46px 0 28px}h1{font-size:clamp(54px,11.5vw,84px);margin:14px 0 17px}.stage{padding:0;width:98%;margin:52px auto 14px}.device{transform:rotateZ(-3deg)}.switches{margin-top:48px;gap:9px}.switches span{width:135px}.line{align-items:start;flex-direction:column;gap:14px}.shelf{grid-template-columns:1fr;gap:35px}.shelf article{max-width:100%}footer{align-items:start;flex-direction:column}.filters span{margin:0}.filters{margin-bottom:20px}.ctas{margin-top:20px}}
+@media(max-width:460px){header{justify-content:center}.brand{width:100%;justify-content:center}nav{width:100%;justify-content:center;gap:25px}.hero{padding-top:28px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.device{transform:none}}
+.livePreview{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;border-top:1px solid #c8c5b9;padding:50px 0 60px}
+.livePreview .window{padding:5%;border-radius:20px;background:#111310}
+.livePreview h2{font-size:clamp(35px,4vw,62px);margin:14px 0}
+.livePreview p{line-height:1.5;max-width:470px;color:#54534c}
+#zoneLabel{text-align:center;margin-top:14px;font:13px ui-monospace,monospace}
+@media(max-width:760px){.livePreview{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding:35px 0}}
+#builtins{border-top:1px solid #c8c5b9;margin-top:58px;padding-top:32px}
+#builtins h3{font-size:26px;letter-spacing:-1px}
+#builtins p{color:#56584e;max-width:620px;line-height:1.5;margin:8px 0 18px}
+#pluginGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
+#pluginGrid button{text-align:left;font-weight:600;background:#eeece2;padding:16px;border:1px solid #d2d0c6;border-radius:14px}
+#pluginGrid button span{display:block;font-weight:400;font-size:14px;margin-top:5px;color:#5a5e50}
+#pluginGrid button:hover{background:#fffefa;opacity:1}
+@media(max-width:830px){#pluginGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){#pluginGrid{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+<header><a href="#top" class="brand"><svg viewBox="0 0 15 13" aria-hidden="true"><path d="M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z"/><path fill="#fff" d="M4 6h2v4H4zm5 0h2v4H9z"/></svg>Pixel Desk</a><nav><a href="#market">Marketplace</a><button class="box" id="open">Open studio ↗</button></nav></header>
+<main id="top">
+<section class="hero">
+<div><div class="caption">Mac app　/　Ulanzi TC002</div><h1>Give your<br>clock a life.</h1>
+<p>Mix live weather, world clocks, art and agent activity in a playlist. All on 52&nbsp;×&nbsp;16 LEDs.</p>
+<div class="ctas"><a class="cta" href="https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip">Download for Mac ↓</a><button class="box" id="try">Try the editor</button><button id="editScene" class="box">Remix this scene</button></div></div>
+<div class="stage"><div class="device"><canvas width="1040" height="320" id="demo" role="img" aria-label="Animated clock preview"></canvas><i class="dial"></i></div>
+<div class="switches"><button id="back" aria-label="Previous face">←</button><span id="title" aria-live="polite"></span><button id="forward" aria-label="Next face">→</button><button id="pause" aria-label="Pause animations">Ⅱ</button></div></div>
+</section>
+<section class="livePreview"><div><span class="caption">Live displays</span><h2>Follow two cities.</h2><p>Compare local times, check the weather or count down to your next trip. Add each display to a rotating playlist on your Mac.</p><div class="ctas"><button class="box" id="tryWorld">Try world time</button><button class="box" id="tryWeather">Check weather</button></div></div>
+<div><div class="window"><canvas id="twoCities" width="520" height="160" aria-label="Seattle and Shanghai local time"></canvas></div><div id="zoneLabel"></div></div></section>
+<section id="market"><div class="line"><h2>Marketplace</h2><p>Preview community plugins here. Open Marketplace in the Mac app to install them on your clock setup.</p></div><div id="catalog"></div>
+<div id="builtins"><h3>Live plugins</h3><p>These six displays come with Pixel Desk. Try the timer here or preview the other five with sample data. Connect your own sources in the Mac app.</p>
+<div id="pluginGrid"></div>
+<h3>Build a display</h3><p>Stream a card or animation from a local JSON feed. The experimental TypeScript SDK includes a day tracker and animated waves.</p>
+<button id="sdk" class="box">Download SDK · ZIP ↓</button></div></section></main>
+<footer><span>Pixel Desk · Independent software for the Ulanzi TC002</span><span>macOS 14+ · Apple Silicon and Intel · <a href="https://github.com/hechen/pixel-desk">Source on GitHub ↗</a></span></footer>
+</div>
+<dialog id="studio"><div class="top">Browser studio <button id="leave">Close</button></div><iframe title="Pixel editor" id="editor"></iframe></dialog>
+<script>/*SITE*/</script>
+</html>

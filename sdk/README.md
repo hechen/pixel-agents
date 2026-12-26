@@ -50,7 +50,7 @@ Local feeds can ship a preview and port. Installing a feed never starts a server
 
 ## Pixel Office characters
 
-Mac preview 0.7 understands a four-pose sheet inside an ordinary marketplace animation. This convention is experimental. Older hosts can display the whole sheet. Each frame contains **idle, work, done, error** from left to right, one 13 × 13 square per pose. Keep the last three rows empty for desks and include visible pixels in every pose. Idle means resting. Work covers an active turn. Done marks a finished turn. Error covers cancellation or an observed agent error.
+Pixel Desk understands a four-pose sheet inside an ordinary marketplace animation. This convention is experimental. Older hosts can display the whole sheet. Each frame contains **idle, work, done, error** from left to right, one 13 × 13 square per pose. Keep the last three rows empty for desks and include visible pixels in every pose. Idle means resting. Work covers an active turn. Done marks a finished turn. Error covers cancellation or an observed agent error.
 
 From the public repository root, copy [the Sprig example](examples/office.ts) to a file beside it. Choose your own ID beginning with `office-`, author, name, description and pixel art. The draw callback gets a pose, a zero-based frame number and a dot function. Coordinates run from 0 through 12. Palette index 0 is empty. This example draws a blinking face.
 

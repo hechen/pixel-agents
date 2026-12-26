@@ -2,3 +2,10 @@ node_modules/
 .DS_Store
 .env*
 *.local.json
+.build/
+dist/
+.swiftpm/
+.clock.json
+*.p8
+*.p12
+*.mobileprovision

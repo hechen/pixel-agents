@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip"><strong>↓ Download for Mac</strong></a> ·
   <a href="#ask-your-agent"><strong>Start with AI</strong></a> ·
   <a href="#pixel-office"><strong>Pixel Office</strong></a> ·
   <a href="#pixel-marketplace"><strong>Plugins</strong></a> ·
@@ -28,11 +29,27 @@
   <a href="https://github.com/hechen/pixel-desk/pulse"><strong>GitHub Pulse</strong></a>
 </p>
 
-Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tiny office. Pixel Desk uses the **factory firmware**. The Mac app is in private preview. The [marketplace](registry.json), [SDK](sdk/README.md) and [MCP server](examples/mcp) are public.
+Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tiny office. Pixel Desk uses the **factory firmware**. The [Mac app](Sources/PixelDesk), [marketplace](registry.json), [SDK](sdk/README.md) and [MCP server](examples/mcp) are open source under the [MIT license](LICENSE).
+
+## Get started on Mac
+
+1. [Download Pixel Desk](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip) for **macOS 14 or later** on Apple Silicon or Intel. Unzip it, move **Pixel Desk.app** to Applications and open it.
+2. Try the editor and save a GIF, even without a clock. To connect, put the TC002 on the same trusted network as your Mac. Click the connection label, enter its local IP and the last four characters of its device ID, and allow Local Network access if prompted.
+3. Pick a scene and send it. Select **Clock face** to show the time again. For agent activity, turn on **Automatic status** and start a new turn in Codex or Claude Code.
+
+The Mac app runs without Node.js or a vendor account. Calendar and media access are optional. [Release notes and SHA-256](https://github.com/hechen/pixel-desk/releases/latest) · [User guide](GUIDE.md) · [Build from source](GUIDE.md#build-and-test)
 
 ## Ask your agent
 
 Paste one of these prompts into Codex, Claude Code or another coding agent that can work on your Mac. You can try the examples without a clock.
+
+**Install the Mac app**
+
+```text
+Install the latest stable Mac release from https://github.com/hechen/pixel-desk.
+Follow AGENT_SETUP.md. Verify the checksum, signature and notarization.
+Keep my existing settings and leave the clock display alone.
+```
 
 **Connect my agent to Pixel Desk**
 
@@ -66,7 +83,7 @@ Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create 
 
 <p align="center"><img src="media/sessions.gif" width="648" alt="Four example sessions cycle through editing, building, testing and reading. Orbit finishes a turn."></p>
 
-**Give each session a character.** In Mac preview 0.8+, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Multiple Codex and Claude Code sessions can work side by side. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
+**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Multiple Codex and Claude Code sessions can work side by side. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
 
 <p align="center"><img src="media/pixel-office.gif" width="486" alt="Two characters at desks, with Sprig joining later. Simulated activity."></p>
 
@@ -92,9 +109,9 @@ In Pixel Desk 0.5 or later, open **Marketplace → Discover → Install**. Find 
 
 **GitHub Stats** shows stars and forks across the top, open PRs and open issues below. The preview uses sample values. The [public feed](examples/stats.mjs) queries open items separately because [GitHub’s issues endpoints can include pull requests](https://docs.github.com/en/rest/issues/issues).
 
-**Mac 0.6+** · Choose **Marketplace → GitHub Stats → Install → Set up**. Enter an owner/repo or paste its GitHub.com URL. Public repositories work without signing in. For a private repository, select **Use GitHub CLI** with an existing local login that can read it. Choose **Connect**, pick all four counts, rotate through them or pin one, then start the live display. Add several repositories to a playlist to track a team.
+**Mac app** · Choose **Marketplace → GitHub Stats → Install → Set up**. Enter an owner/repo or paste its GitHub.com URL. Public repositories work without signing in. For a private repository, select **Use GitHub CLI** with an existing local login that can read it. Choose **Connect**, pick all four counts, rotate through them or pin one, then start the live display. Add several repositories to a playlist to track a team.
 
-**Mac 0.5 or SDK only** · Run the example below with Node 24+ for a public repo. No token or package install required. Replace `hechen/pixel-desk` with your repo.
+**Standalone SDK** · Run the example below with Node 24+ for a public repo. No token or package install required. Replace `hechen/pixel-desk` with your repo.
 
 ```sh
 git clone https://github.com/hechen/pixel-desk.git

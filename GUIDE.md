@@ -1,0 +1,106 @@
+# Pixel Desk
+
+An open-source Mac menu-bar companion for the [Ulanzi TC002](https://github.com/UlanziTechnology/Ulanzi-U-Clock-TC002/blob/main/protocol/Ulanzi_TC002_protocol-http-mqtt_CN.md). It uses the factory firmware’s LAN API. No vendor app, broker, account or firmware change is required.
+
+## Ask your agent
+
+[Copy a ready-to-use prompt](https://github.com/hechen/pixel-desk#ask-your-agent) to configure MCP, create a character or report test progress. Pixel Office works without MCP.
+
+## Use it
+
+1. Launch **Pixel Desk.app**. Click the connection label and enter the clock's private IPv4 address and four hexadecimal characters at the end of its device ID. Allow Local Network access for Pixel Desk on macOS. To change clocks, stop automatic status first. After pairing, the app checks the whole MAC address before writing.
+2. Choose an agent, draw a scene, write a message or preview live data. Sending creates or updates the dynamic app named `PixelAgents` and selects it. Reserve that name for this app. **Clock face** selects the built-in time display. The custom slot remains available.
+3. In **Pixel editor**, drag to paint. Right-click or choose black to erase. Duplicate a frame, change the pixels, then press Play. A single draft is stored locally when available. Export a pack to keep an editable copy before clearing website data or changing builds. Undo history is session-only.
+4. **Messages** accepts two rows of up to 13 English letters, digits and supported punctuation. Adjust the color or motion, then choose **Edit frames** to paint over it. The resulting pack contains pixels and timing.
+5. On the marketplace website, choose **Save pack** or **Save plugin**. Choose **Import** in the Mac editor. A pack replaces the draft with an undo step. Effects go into the selector and operate only when applied. The shelf in the Mac app also offers direct install. GIF export is for playback. Use JSON packs to exchange editable projects.
+
+### Pixel Office
+
+Choose **Agents → Pixel Office → Sessions** with **Automatic status** on. Every new local session gets its own row. Choose a character or enter a nickname of up to eight letters, numbers, spaces or hyphens. The clock uses cyan for Codex and orange for Claude Code. The dots show position in the rotation, up to 16 positions per group. Customize the cast from 12 built-in color variants or install characters from Marketplace. Default colors repeat after six sessions per provider. The app can show up to 128 active and recent sessions.
+
+Sessions rotate every five seconds. Completions and errors can interrupt for three seconds. **Pin** keeps one session visible while it is active. During rest the rotation continues and a pinned session takes priority again when it wakes. Resting rows expire ten minutes after their last event. Pins last for the current monitoring session. The last 256 nickname and character choices are stored on this Mac using salted session identifiers. Nicknames are visible on the clock and can appear in exported artwork.
+
+Choose **Two desks** for the original layout. The character on the left follows Codex. The right desk follows Claude Code. Each desk aggregates local sessions, with working sessions taking priority on that desk. A finished or failed turn stays visible for eight seconds. When both desks are idle, a running playlist or live display resumes. Without a playlist, the characters sleep. Quiet hours still take priority. Choose **Classic** for the original agent animations. Changing a character or style updates the automatic display. The activity selectors only override previews, exports and copied frames.
+
+Select **Find characters** to browse the marketplace. Install Sprig, then choose **Use for Codex** or **Use for Claude**. You can also choose an installed character from either desk. Removing one restores the default on affected desks. Clear the marketplace search to see other plugins.
+
+Under **Two desks**, choose **Edit sheet** to draw on a copy. Each frame holds four 13 × 13 poses from left to right in the order idle, working, done and error. Leave the last three rows empty. Use the first 16 swatches including the eraser. Use 1–32 frames. Try eight frames at 120 ms. **Save character** replaces the single local **My character** slot. **Save pack** saves a separate file suitable for conversion with the [developer kit](https://github.com/hechen/pixel-desk/blob/main/sdk/README.md#pixel-office-characters). Only reviewed JSON artwork is distributed. Third-party characters never see the event stream.
+
+### Live displays and playlists
+
+- **Weather** offers temperature, wind speed and relative humidity for 42 cities. The temperature view puts an animated icon on the left, city and humidity in the middle and large digits on the right. Wind and humidity views retain a small temperature readout. Select °F for miles per hour or °C for kilometers per hour. The app requests a city center from [Open-Meteo](https://open-meteo.com/en/docs) when the weather view opens or a weather scene needs updating. No GPS access is requested. Data is rounded and rendered as pixels under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled weather source uses the free endpoint. Check [Open-Meteo’s terms](https://open-meteo.com/en/terms) before commercial use.
+- While in use, a city refreshes about every 15 minutes. Refresh is limited to once every 30 seconds. On failure the app marks recent values OLD and retries in two minutes. Observations older than one hour are discarded on refresh. OFFLINE replaces the value when no recent data is available.
+- **World time** compares two cities in 24-hour time with a date offset on the second row. The sun and moon indicate local daytime hours from 07:00 up to 19:00 and nighttime otherwise. Use **Local date** for a single city, or **Countdown** with a local date and time. The countdown uses the Mac’s time zone and rounds remaining minutes up.
+- **Start live display** uses the current settings. To change what is on the device choose **Update live display**. Weather and world clock faces re-render by the minute while the Mac is awake and the app is running. Saving a GIF or opening an editor copy captures a snapshot.
+- **Add to playlist** preserves live settings or copies the current artwork. In **Playlist**, add the clock face or more scenes, change titles and order, and choose a dwell time from 15 seconds to 10 minutes. The list holds up to 16 items. **Play on clock** begins the rotation. Drafts are saved locally when browser storage is available. Live playback and rotation are session-only, so start them again after quitting. The browser can preview a list but cannot drive the device.
+- **Quiet hours** apply while a playlist runs and use the Mac’s local time. The time display takes priority over agents during those hours. Otherwise active agents interrupt the current scene. Once idle, the interrupted scene receives a fresh interval. Right-click the menu-bar icon to skip a scene or stop automation and show the time.
+
+### Live plugins
+
+Open **Plugins** below the app title and choose a source. Previews labeled **EXAMPLE** contain sample data. Use **Connect** to read a source, then choose **Start live display** or **Update live display** to put those settings on the clock. Changing the preview alone leaves the previous live configuration active, including any title visibility settings. Save a configuration with **Add to playlist**. Playlist entries store settings like the repository and local port on this Mac. A GIF or an editor copy can include any visible titles.
+
+- **Now Playing** reads playback state, position and duration from the selected running Apple Music or Spotify desktop app about every ten seconds. Allow Automation if prompted. Title and artist are optional. Pixel Desk never starts playback. Long titles scroll through a short excerpt. The pixel font supports English letters, digits and limited punctuation.
+- **Calendar** reads the current or next timed event in the next 24 hours. All-day and canceled events are excluded. EventKit needs full calendar access for reading. This app performs no writes. Titles are off by default. Check macOS Privacy & Security if previously denied. Refreshes every minute.
+- **Pomodoro** starts at 25 minutes with 5 minute breaks and four rounds. Set each value between 1 and 99. Start the timer separately from sending the display. Pause, resume, skip or reset the session. The last focus round ends without another break. A single timer is shared across scenes and progresses by elapsed wall time even while the Mac sleeps. The Mac sends short animations with seconds every 15 seconds. The physical timer can drift or repeat between updates. Use the Mac time for precision.
+- **GitHub Stats** is available from **Marketplace → GitHub Stats → Install → Set up**. Enter owner/repo or paste a GitHub.com repository URL, then choose **Connect**. The top row shows stars and forks. The bottom row shows open PRs and open issues separately. Pin a number, show all four, or rotate through the metrics with the repo name. The preview lists exact counts. The clock abbreviates large numbers. Counts refresh about every 15 minutes while in use. Public requests need no account. Select **Use GitHub CLI** before connecting to read an accessible private repo with your existing local login. A playlist saves the repo name and authentication choice locally. Consider who can see the clock before enabling private stats.
+- **GitHub Actions** reads the latest [workflow run](https://docs.github.com/en/rest/actions/workflow-runs) from GitHub.com for owner/repo. Optional filters accept a branch and workflow filename such as ci.yml. Polls about every two minutes. Public requests use the unauthenticated API. For private repositories select the GitHub CLI option before Connect. It requires the locally installed gh at /opt/homebrew/bin or /usr/local/bin with an existing login and Actions read access. The app does not request or store a token. Refreshing frequently or following many repositories can hit API limits.
+- **System** shows sampled CPU load, an estimate of active, wired and compressed memory, and usage of the volume containing the home directory. Change the primary metric to move its progress bar. Estimates can differ from Activity Monitor. Samples update about every ten seconds.
+- **Local feed** supports a loopback-only JSON response every ten seconds. Download the SDK from the local Marketplace, unzip it and run `npm start` in the sdk folder with Node 22.18+ or 24+. Connect on port 43791 for day progress. Run `node examples/tide.ts` on port 43792 for animated waves. The SDK README describes both packet types and the palette. Keep the example process running while its display is in use.
+
+### Connect an MCP agent
+
+Follow the [MCP starter](https://github.com/hechen/pixel-desk/tree/main/examples/mcp) with Node 24+. Your MCP client starts a local server. Connect **Plugins → Local feed** to 43795 and preview before starting the live display. Give each concurrent server a different port. Automatic status has priority over a playlist, so turn it off if you want uninterrupted MCP updates.
+
+Ask your agent to report real test counts with `show_status`, flag a PR number for review, or show public repository counts with `github_stats` and display enabled. Use `clear_status` to restore standby. The Mac polls about every ten seconds. The server accepts preset phases and numbers. Other local processes can read the feed.
+
+The clock can keep replaying its last pixels after the Mac sleeps, loses connectivity or quits. Stop playback and select **Clock face** before leaving a shared space. Stop the feed with Control-C when finished.
+
+### Agent activity
+
+Enable automatic status to monitor new local Codex and Claude Code sessions while the Mac app is running. Close the window to keep monitoring. Reopen with the grid or CPU icon. Quit stops monitoring. No login item is registered. If a session is active when you quit, use Clock face to restore the time. Stop Auto before sending manually.
+
+A native file observer watches new local JSONL events under the Codex sessions and Claude projects directories. It rechecks known files and recent Codex date folders every five seconds. It reads records in memory to classify tool names and common command prefixes. A bundled classifier runs locally in JavaScriptCore. The interface receives only opaque session identifiers, provider, seat numbers and fixed activity categories. Prompts, commands, paths and tool output stay out of the display and registry. The clock receives rendered pixels.
+
+Activity is inferred from local records. A finished turn does not guarantee passing tests. Most silent sessions switch to waiting after one minute and rest after four. Recognized tests and builds can remain active for nine minutes. Terminal states last eight seconds. Long operations, missing file events, changed log formats and sleep can delay or hide updates. Nested subagents are excluded.
+
+## Build and test
+
+Use a Mac with Xcode, Node 24+, npm and zip. From a fresh clone run
+
+```sh
+npm ci --ignore-scripts
+npm test
+./script/build_and_run.sh --build-only
+swift test -c release
+open dist/PixelDesk.app
+```
+
+The build script bundles the renderer and classifier before the Swift tests run. The resulting development app uses ad hoc signing. Node is needed for building, the CLI and the optional JavaScript examples. Pixel Office in the installed Mac app runs entirely on system frameworks. To build both architectures set `UNIVERSAL=1`. Maintainers can pass a Developer ID Application identity through `SIGNING_IDENTITY` to enable hardened runtime and timestamping. Verify both slices, submit a ZIP to Apple for notarization, staple and validate the app, then create a fresh ZIP from the stapled copy.
+
+`npm run build` builds the self-contained website at dist/index.html and browser editor at dist/Studio.html. Serve statically or open locally. The website and editor are standalone. Live weather requires the internet. Running `swift script/check-render.swift dist/Studio.html` exercises the live renderer in WebKit and requests Seattle weather without changing the clock.
+
+The CLI uses its own untracked .clock.json next to the executable. The Mac app stores its pairing in Application Support/PixelDesk/clock.json. The JSON has fields ip (LAN IPv4) and mac (12 lowercase hex digits). Never include either private file in a public repository. The clock speaks plain HTTP. Keep it on a trusted local network. Never forward its port to the internet.
+
+```sh
+./pixel check
+./pixel show codex work
+./pixel gif designer done
+./pixel run reviewer npm test
+./pixel clock
+```
+
+## Community marketplace
+
+The [public repository](https://github.com/hechen/pixel-desk) hosts the showcase, registry, SDK and submission checks. Device pairing stays on the Mac. Developers can follow [Submit a plugin](https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md) to create an entry, validate it with the shared SDK and submit a pull request. The listing appears after a maintainer merges it into main and the catalog refreshes. Check [Pocket Garden](https://github.com/hechen/pixel-desk/pull/1) for an example.
+
+Open **Marketplace → Discover**. Search titles and authors. Choose **Install** to store a local version. In **Installed**, choose **Open** to copy an animation or card into the pixel editor. Use Undo to recover the previous draft in the same session. For generic feeds, **Set up** selects a local feed port. Start the appropriate helper yourself and choose **Connect**. **Refresh** checks for new versions. Updates require an explicit click. **Remove** deletes the local installation. Playlists, active displays and editor copies are independent.
+
+Community listings load from GitHub when opening the Mac marketplace or visiting the browser catalog. The request uses the fixed public contents API with a raw file fallback for first use. No sign-in, device details or local plugin list are sent. The last validated catalog and installed entries live in the local web data store. Clearing that store removes them. A browser install stays in that browser. The Mac companion stores its own copy. Unpublished or removed listings may remain installed offline. Never run an untrusted companion program.
+
+Run `swift script/check-market.swift dist/Studio.html` to install, reload, open and remove the Last Light listing in an isolated WebKit session. This check requires access to GitHub and never writes to the clock.
+
+## Built-in catalog
+
+The local catalog has ten animation packs and four built-in effects. A plugin file selects one known local renderer by ID. Unknown IDs and added fields are rejected. The experimental local feed SDK runs as a separate process. There is no remote code loader, publishing service or payment system. Files are drafts. Do not treat either schema as stable. See art/packs.js and art/effects.js. The website and Mac app share the same catalog and renderer.
+
+AppKit owns window lifetime, menu bar, native save and import dialogs, pairing and the restricted device bridge. WKWebView reuses the browser renderer and editing controls. The page cannot request arbitrary URLs through the bridge. Device writes go to the pinned LAN target, with redirection disabled. Pixel Desk is available under the [MIT license](LICENSE). gifenc's MIT notice is embedded in the HTML.

@@ -1,0 +1,95 @@
+import {crew,defaultMember,sessionFace,sessionName,cleanName} from '../art/sessions.js'
+import {colors} from '../art/frames.js'
+import {poses} from '../sdk/src/office.js'
+
+const el=id=>document.getElementById(id)
+const storageKey='office-session-settings-v1'
+export function sessionList({notify,redraw,note}){
+ let rows=[],focus='',pin='',options=crew,cache
+ let preferences=new Map()
+ try{preferences=new Map(JSON.parse(localStorage.getItem(storageKey)??'[]'))}catch{}
+ const character=s=>options.find(m=>m.id===preferences.get(s.id)?.member)??defaultMember(s)
+ const title=s=>preferences.get(s.id)?.nickname||sessionName(s)
+ const live=()=>rows.filter(s=>s.state!=='idle')
+ const selected=()=>live().find(s=>s.id===focus)??live()[0]
+ function save(s,change){
+   const next={...preferences.get(s.id),...change}
+   preferences.delete(s.id);preferences.set(s.id,next)
+   if(preferences.size>256)preferences.delete(preferences.keys().next().value)
+   try{localStorage.setItem(storageKey,JSON.stringify([...preferences]))}
+   catch{note('Session settings could not be saved.',true)}
+   cache=null;notify();sync();redraw()
+ }
+ function render(s,index,count){
+   const member=character(s),name=preferences.get(s.id)?.nickname
+   const stamp=[s.id,s.slot,s.state,s.activity,name,index,count].join('|')
+   if(cache?.stamp!==stamp||cache.member!==member)
+     cache={stamp,member,clip:sessionFace(s,member,name,index,count)}
+   return cache.clip
+ }
+ function create(s){
+   const row=document.createElement('div')
+   row.className='sessionRow'
+   row.innerHTML='<canvas width="13" height="13" aria-hidden="true"></canvas><div class="sessionInfo"><strong></strong><span></span></div><input placeholder="Nickname" maxlength="8" autocomplete="off" spellcheck="false"><select></select><button>Pin</button>'
+   const input=row.querySelector('input'),menu=row.querySelector('select'),pinButton=row.querySelector('button')
+   input.setAttribute('aria-label',sessionName(s)+' nickname')
+   input.value=preferences.get(s.id)?.nickname??''
+   input.oninput=()=>{input.value=cleanName(input.value)}
+   input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+   input.onchange=()=>{input.value=cleanName(input.value).trim();save(s,{nickname:input.value})}
+   menu.setAttribute('aria-label',sessionName(s)+' character')
+   menu.onchange=()=>save(s,{member:menu.value})
+   pinButton.onclick=()=>{
+     pin=pin===s.id?'':s.id
+     if(pin)focus=pin
+     notify();sync();redraw()
+   }
+   return row
+ }
+ const nodes=new Map()
+ function sync(){
+   el('sessionCount').textContent=live().length+' active · '+(rows.length-live().length)+' resting'
+   el('sessionMode').textContent=pin?'Pinned · '+title(rows.find(s=>s.id===pin)):live().length>1?'Rotating every 5s':live().length?'Live':'Waiting for activity'
+   el('sessionMode').disabled=!pin
+   if(pin)el('sessionMode').textContent+=' · Unpin'
+   for(const [id,row] of nodes)if(!rows.some(s=>s.id===id)){row.remove();nodes.delete(id)}
+   for(const s of rows){
+     let row=nodes.get(s.id)
+     if(!row){row=create(s);nodes.set(s.id,row);el('sessionRows').append(row)}
+     const name=sessionName(s),menu=row.querySelector('select'),button=row.querySelector('button')
+     if(row.source!==options){
+       menu.replaceChildren(...options.map(m=>new Option(m.name+(m.author?' · @'+m.author:''),m.id)))
+       row.source=options
+     }
+     const person=character(s)
+     if(menu.value!==person.id)menu.value=person.id
+     row.querySelector('strong').textContent=name
+     row.querySelector('span').textContent=s.activity
+     row.dataset.status=s.state
+     row.classList.toggle('featured',selected()===s)
+     button.textContent=pin===s.id?'Unpin':'Pin'
+     button.setAttribute('aria-label',button.textContent+' '+name)
+     button.setAttribute('aria-pressed',String(pin===s.id))
+     const ctx=row.querySelector('canvas').getContext('2d')
+     const frame=person.scene.frames[0],pose=poses.indexOf(s.activity==='waiting'?'idle':s.state)
+     for(let y=0;y<13;y++)for(let x=0;x<13;x++){
+       ctx.fillStyle=colors[parseInt(frame[y*52+pose*13+x],16)]
+       ctx.fillRect(x,y,1,1)
+     }
+   }
+ }
+ el('sessionMode').onclick=()=>{pin='';notify();sync()}
+ return {
+   get pin(){return pin},
+   get active(){return live().length>0},
+   get label(){const s=selected();return title(s)+' · '+s.activity},
+   setOptions(members){options=[...crew,...members.slice(2)];cache=null;sync()},
+   receive(d){
+     rows=d.automatic?d.sessions??[]:[]
+     focus=d.focus??'';pin=rows.some(s=>s.id===d.pin)?d.pin:''
+     sync()
+   },
+   preview(){const s=selected();return render(s,live().indexOf(s),live().length)},
+   render
+ }
+}
