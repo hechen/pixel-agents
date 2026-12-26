@@ -440,6 +440,8 @@ setInterval(async()=>{
 setInterval(()=>{if(!document.hidden&&tab==='playlist'&&list.live?.plugin==='focus')update()},1000)
 switchTab('agents');step()
 if(bridge){
+ el('preferences').hidden=false
+ el('preferences').onclick=()=>bridge.postMessage({action:'settings'}).catch(e=>note(e.message,true))
  desks.notify()
  el('link').title='Change clock or reconnect';el('link').onclick=()=>act('connect');el('home').onclick=()=>act('home')
  el('stopLive').onclick=()=>act(window.standalone||list.active?'endRotation':'stop')

@@ -251,3 +251,46 @@ footer label{font-size:13px}
 @container(max-width:400px){
  #playlist #starters button{padding:4px;min-height:calc(10.26cqw + 28px)}
 }
+
+#preferences{margin:auto 10px 10px;display:flex;align-items:center;gap:10px;min-height:36px;flex:none;border:0;background:none;box-shadow:none;color:var(--soft)}
+#preferences:hover{background:var(--paper);color:var(--ink)}
+@media(max-width:760px){#preferences span{display:none}#preferences{justify-content:center;padding:0}}
+
+/* WebKit inherits the app appearance. Keep all LED canvases and swatches literal. */
+:root{color-scheme:light dark}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#202123;--rail:#191a1c;--ink:#f5f3ef;--soft:#b6b6b3;--edge:#414245;--green:#76dcb4;--accent:#ff9160;--selected:#523021;--control:#303134;--hover:#3b3d40;--line:#525459;--shadow:0 1px 2px #0002}
+ button,.pill,.actions .savePack,#try{background:var(--control);border-color:var(--line)}
+ button:where(:hover:enabled),#try:hover{background:var(--hover);border-color:#73767a}
+ nav button:where(:hover:enabled){background:#ffffff0e}
+ nav button svg,.status{color:var(--soft)}
+ nav button[aria-current=true],#chooser #results button:focus,#chooser:has(#find:focus) #results .suggested{color:#ffbb94}
+ #link,#pre #previewKind,#save,#play,#remix,#night,#nightSettings p,#confirmRemoval p,#emptyOffice .sub,#sessionHelp,#note,#instructions,#guidance,.shelf p,.registryEmpty,.registryStatus,.packHelp,.actions .uninstall{color:#cfceca}
+ .sub,#listCount,.meta small,.installHint,.sessionInfo bdi,.sessionRow[data-status=idle] span,#sessionBar button:disabled{color:var(--soft)}
+ button[aria-pressed=true]:where(:not(#toggle)),.actions button:first-child,#timerStart{background:var(--ink);border-color:var(--ink);color:var(--rail)}
+ .actions button:first-child:hover{background:#d8d8d5}
+ #send:enabled,#try.primary,#nightSave,#runList:enabled,#connectSource:enabled,#refreshWeather:enabled,#emptyList:not([hidden])+.listButtons #addFace{background:var(--accent);border-color:var(--accent);color:#30170a}
+ #send:hover:enabled,#try.primary:hover,#nightSave:hover,#runList:hover:enabled,#connectSource:hover:enabled,#refreshWeather:hover:enabled,#emptyList:not([hidden])+.listButtons #addFace:hover{background:#ffac89}
+ #findCast,.sessionInfo .openThread,#sessionBar button:enabled,summary,.community .submitPlugin,#messageWarning{color:var(--accent)}
+ #toggle{background:#636469}#toggle[aria-pressed=true]{background:#168558}
+ #onair.confirmed{background:#182e27;border-color:#2e483c}
+ #stopLive,#home{background:#203b31;border-color:#436659}
+ #night:hover,#night.active{background:#343953;color:#cbd6ff}
+ #pre strong,#guide,#emptyOffice,.sessionRow,.desk,.scene.current,#agentStyle,#officeBar,code{background:#2a2b2e;border-color:var(--edge);color:var(--ink)}
+ #emptyCast canvas{border-color:#2a2b2e}
+ #pre #warn{background:#42321e;border-color:#664b22;color:#ffd896}
+ .sessionRow.featured,#starters button[aria-pressed=true]{background:var(--selected);border-color:var(--accent);color:var(--ink)}
+ .sessionInfo span{color:var(--green)}
+ .sessionRow[data-status=error] span,#nightError,.bad,#weatherStatus.bad,#note.bad,.actions .uninstall:hover{color:#ff9588}
+ .community .byline{color:#e3bd89}
+ #agentModes [role=group] button,.registryTools [role=group] button{color:#d1d0cc}
+ #agentModes [role=group] button:hover{background:var(--hover)}
+ #agentModes [role=group] button[aria-pressed=true],.registryTools [role=group] button[aria-pressed=true]{background:#505256;color:#fff}
+ input,select,#message input,#message select,#effects select,#playlist select,.liveFields select,.liveFields input,#plugins input,.sessionRow input,.sessionRow select,.registryTools input,.filters select,.communityTitle select,.scene input:focus,#sceneList .scene input:focus{background-color:var(--control);color:var(--ink);border-color:var(--line)}
+ input::placeholder{color:#b3b3b5}
+ #ink button,#inks button{border-color:#ffffff30}
+ #ink button[aria-pressed=true],#inks button[aria-pressed=true]{outline-color:var(--ink)}
+ :is(button,summary,input,select):focus-visible{outline-color:#74b7ff}
+ #chooser::backdrop,#nightSettings::backdrop,#confirmRemoval::backdrop{background:#0007}
+ @container(max-width:510px){#sceneList .scene input{background:var(--control)}}
+}

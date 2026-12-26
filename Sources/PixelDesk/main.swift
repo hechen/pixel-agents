@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Network
 import UniformTypeIdentifiers
 import WebKit
@@ -102,6 +103,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     contentRect: NSRect(x: 0, y: 0, width: 810, height: 790),
     styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
   private var status: NSStatusItem!
+  private var settingsWindow: NSWindow?
   private var updates: AppUpdates?
   private let sources = PluginSources()
   private let device = Device()
@@ -429,6 +431,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     menu.addItem(.separator())
     menu.addItem(withTitle: "Open Pixel Desk", action: #selector(reveal), keyEquivalent: "")
       .target = self
+    menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+    menu.addItem(.separator())
     skip.isEnabled = !busy && playback.rotation != nil
     returnToClock.isEnabled = !busy && playback.night == nil
     for item in [skip, returnToClock] {
@@ -510,6 +514,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       .target = self
     app.addItem(withTitle: "Quick Switcher…", action: #selector(quickSwitch), keyEquivalent: "k")
       .target = self
+    app.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
     updates = AppUpdates()
     updates?.addItems(to: app)
     app.addItem(
@@ -518,6 +523,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
     let fileMenu = NSMenu(title: "File")
     fileMenu.addItem(withTitle: "Open Pack…", action: #selector(openPack), keyEquivalent: "o").target = self
+    fileMenu.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
     bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = fileMenu
     let edit = NSMenu(title: "Edit")
     for (name, key) in [
@@ -537,7 +543,39 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     status.button?.target = self
     status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     status.button?.action = #selector(menuClick)
-    reveal()
+    // AppKit can return false when asked to apply the current policy again.
+    if !UserDefaults.standard.bool(forKey: "menuBarOnly") || !status.isVisible || status.button == nil
+      || (NSApp.activationPolicy() != .accessory && !NSApp.setActivationPolicy(.accessory)) {
+      NSApp.setActivationPolicy(.regular)
+      reveal()
+    }
+  }
+
+  @objc private func openSettings() {
+    if settingsWindow == nil {
+      let view = DeskSettings { [weak self] enabled in
+        guard let self else { return false }
+        let visible = window.isVisible
+        guard !enabled || (status.isVisible && status.button != nil),
+          NSApp.setActivationPolicy(enabled ? .accessory : .regular) else { return false }
+        UserDefaults.standard.set(enabled, forKey: "menuBarOnly")
+        // Changing activation policy can order out our windows.
+        DispatchQueue.main.async { [weak self] in
+          if visible { self?.window.orderFront(nil) }
+          self?.settingsWindow?.makeKeyAndOrderFront(nil)
+          NSApp.activate(ignoringOtherApps: true)
+        }
+        return true
+      }
+      let panel = NSWindow(contentViewController: NSHostingController(rootView: view))
+      panel.title = "Pixel Desk Settings"
+      panel.styleMask = [.titled, .closable]
+      panel.isReleasedWhenClosed = false
+      panel.center()
+      settingsWindow = panel
+    }
+    settingsWindow?.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
   }
   @objc private func openPack() {
     guard window.attachedSheet == nil else { return }
@@ -574,6 +612,11 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       let action = body["action"]
     else {
       replyHandler(nil, "Please try again.")
+      return
+    }
+    if action == "settings" {
+      openSettings()
+      replyHandler("", nil)
       return
     }
     if action == "openThread" {
@@ -774,8 +817,9 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
 }
 MainActor.assumeIsolated {
   let app = NSApplication.shared
+  app.appearance = DeskAppearance.preferred.appearance
   let studio = Studio()
   app.delegate = studio
-  app.setActivationPolicy(.regular)
+  app.setActivationPolicy(UserDefaults.standard.bool(forKey: "menuBarOnly") ? .accessory : .regular)
   app.run()
 }
