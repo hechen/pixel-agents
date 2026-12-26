@@ -1,47 +1,92 @@
-# Pixel Agents
+<h1 align="center">
+  <img src="media/wordmark.svg" width="410" alt="Pixel Agents">
+</h1>
 
-**Turn a Ulanzi TC002 into a live display for your Mac.** Follow a build, check the weather or draw an animation for all 832 LEDs. The Mac companion talks directly to the clock over Wi-Fi using the factory firmware.
+<p align="center">
+  <strong>I love my Ulanzi TC002. I couldn’t stand the official Mac app.</strong><br>
+  So I built Pixel Agents to control all 832 LEDs over Wi-Fi from the Mac menu bar.
+</p>
 
-![A 52 by 16 LED display cycling through a sunset train, rainy weather, a focus timer, a passing build and a spaceship. Sample data.](media/pixel-agents.gif)
+<p align="center">
+  <img src="media/pixel-agents.gif" width="648" alt="A 52 × 16 display cycles through a sunset train, Seattle rain, a focus timer, a passing GitHub build and a spaceship. Sample data.">
+</p>
 
-[Browse the registry](registry.json) · [Submit a plugin](CONTRIBUTING.md) · [TypeScript starter](sdk/README.md) · [Request a feature](https://github.com/hechen/pixel-agents/issues/new)
+<p align="center">
+  <a href="https://github.com/hechen/pixel-agents/actions/workflows/registry.yml"><img src="https://img.shields.io/github/actions/workflow/status/hechen/pixel-agents/registry.yml?branch=main&amp;label=registry&amp;style=flat-square&amp;labelColor=20252b&amp;color=68e5af" alt="Registry build status"></a>
+  <a href="https://github.com/hechen/pixel-agents/blob/main/registry.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhechen%2Fpixel-agents%2Fmain%2Fregistry.json&amp;query=%24.plugins.length&amp;label=plugins&amp;style=flat-square&amp;labelColor=20252b&amp;color=54def5" alt="Published plugins"></a>
+  <a href="https://github.com/hechen/pixel-agents/pulls?q=is%3Apr+is%3Amerged"><img src="https://img.shields.io/github/issues-search/hechen/pixel-agents?query=is%3Apr%20is%3Amerged&amp;label=merged%20PRs&amp;style=flat-square&amp;labelColor=20252b&amp;color=c59bff" alt="Merged pull requests"></a>
+  <a href="https://github.com/hechen/pixel-agents/stargazers"><img src="https://img.shields.io/github/stars/hechen/pixel-agents?label=stars&amp;style=flat-square&amp;labelColor=20252b&amp;color=ffbf58" alt="GitHub stars"></a>
+</p>
 
-## On your desk
+<p align="center">
+  <a href="#pixel-marketplace"><strong>Plugins</strong></a> ·
+  <a href="#put-github-on-your-clock"><strong>Live feed</strong></a> ·
+  <a href="CONTRIBUTING.md"><strong>Submit</strong></a> ·
+  <a href="https://github.com/hechen/pixel-agents/pulse"><strong>GitHub Pulse</strong></a>
+</p>
 
-| Display | What you can see |
-| --- | --- |
-| Coding | Codex and Claude Code activity, GitHub Actions status |
-| Your day | Weather, city clocks, upcoming events and focus sessions |
-| Your Mac | CPU, memory, disk and music player status |
-| Pixel studio | Custom messages, hand-drawn frames, effects and rotating playlists |
+Pixel Agents works with the **factory firmware**. Leave Ulanzi’s app closed. See when Codex or Claude Code finishes a task, check a GitHub Actions run, then let the clock return to your playlist.
 
-## Install a community plugin
+The **Mac app is in private preview**. The [plugin registry](registry.json) and [TypeScript SDK](sdk/README.md) are public. You can build and test a feed today, even without a clock.
 
-The registry and developer kit are public. The **Mac companion is in private preview**. This repository contains no Mac installer. If you already have Pixel Agents 0.5 or later, open **Marketplace → Discover**, choose **Install**, then open **Installed**. Animation plugins can be edited, added to a playlist or sent to the clock. Feed plugins require a running local companion.
+## Pixel marketplace
 
-| Plugin | Type | How to try it |
-| --- | --- | --- |
-| Last Light | Animation | Watch sunset ripples over a mountain lake. |
-| Night Signal | Animation | Follow a moving wave of colored lights. |
-| [Pocket Garden](https://github.com/hechen/pixel-agents/pull/1) | Animation | See the flowers sway or inspect a complete submission. |
-| Day Progress | Local feed | Run the starter below, then choose Set up → Connect. |
+| Last Light | Pocket Garden |
+| :---: | :---: |
+| ![Sunset reflected in a rippling lake](media/last-light.gif) | ![Five flowers swaying under drifting lights](media/pocket-garden.gif) |
+| 16 frames · 170 ms per frame | [View the submission](https://github.com/hechen/pixel-agents/pull/1) |
+| **Night Signal** | **Day Progress** |
+| ![Thirteen columns of light rising and falling](media/night-signal.gif) | ![Day Progress sample showing 68 percent of the day elapsed](media/day-progress.gif) |
+| 16 frames · 110 ms per frame | [Run the local feed](sdk/examples/desk.ts) |
 
-## Build your first feed
+In Pixel Agents 0.5 or later, open **Marketplace → Discover → Install**. Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed, start its companion and choose **Set up → Connect**.
 
-Use Node 24 or later. The examples run with no dependencies. You can test your JSON response without a clock.
+## Put GitHub on your clock
+
+[Run the GitHub example](examples/github.mjs) to see this repo’s stars on the top row and merged pull requests on the bottom. It checks GitHub’s public API at most once every 15 minutes while in use.
+
+Run with **Node 24+**. No token or package install required.
 
 ```sh
 git clone https://github.com/hechen/pixel-agents.git
-cd pixel-agents/sdk
-npm start
+cd pixel-agents
+node examples/github.mjs
 ```
 
-In another terminal run `curl http://127.0.0.1:43791/pixel-agents/v1`. To make your own display, edit [desk.ts](sdk/examples/desk.ts) and restart the server. For a moving scene see [tide.ts](sdk/examples/tide.ts). Any language that serves the same local JSON works.
+In the Mac app, choose **Plugins → Local feed**, enter **43793**, then click **Connect**. To inspect the same data without a clock, run this in a second terminal.
 
-## How submissions reach the clock
+```sh
+curl http://127.0.0.1:43793/pixel-agents/v1
+```
 
-Submit a card, animation or local feed through a [pull request](CONTRIBUTING.md). After review and merge, the app reads [registry.json](registry.json) from main when you browse or refresh the marketplace. Installation saves a local copy. Updates are opt-in. Removing a plugin leaves artwork and playlists you already copied from it intact.
+Change `repo` in the example to track your own public project. For more detail, explore [weekly activity](https://github.com/hechen/pixel-agents/pulse), [contributors](https://github.com/hechen/pixel-agents/graphs/contributors) and [workflow runs](https://github.com/hechen/pixel-agents/actions/workflows/registry.yml).
 
-Listings contain data only. There is no plugin script loader. A feed connects to a fixed path on the Mac’s loopback interface after you opt in. Review any separate companion before running it. Keep secrets out of public submissions and feed responses.
+## Make something for 52 × 16
 
-This is an independent project for the Ulanzi TC002. The animated preview uses sample data. The v1 registry and feed formats are experimental.
+- **Draw a scene.** Paint a frame, duplicate it and move a few pixels. Export an editable pack or a looping GIF.
+- **Build a feed.** Start with [Day Progress](sdk/examples/desk.ts) on port `43791` or [animated waves](sdk/examples/tide.ts) on `43792`. Any language that serves the [local JSON format](sdk/README.md) works.
+- **Share it.** Follow the [submission guide](CONTRIBUTING.md). A pull request runs the registry checks. After review and merge, users can refresh Marketplace to install it.
+
+<details>
+<summary><strong>What else can the Mac app display?</strong></summary>
+
+| At a glance | On the clock |
+| --- | --- |
+| Your day | Weather, world clocks, upcoming events and focus timers |
+| Your Mac | CPU, memory, disk usage and playback status |
+| Your desk | Custom messages, pixel art and rotating playlists |
+
+</details>
+
+<details>
+<summary><strong>What happens when I install a plugin?</strong></summary>
+
+The app saves a local copy of the version you choose. You decide when to update. Removing a plugin leaves your artwork and playlists intact.
+
+Listings contain data only. Pixel Agents never downloads and runs a plugin script. Local feeds use a fixed path on your Mac’s loopback interface. Review a companion before starting it and keep secrets out of feed responses and submissions.
+
+</details>
+
+---
+
+Independent project for the Ulanzi TC002. The v1 formats are experimental. [Report a bug or suggest a display](https://github.com/hechen/pixel-agents/issues/new).
