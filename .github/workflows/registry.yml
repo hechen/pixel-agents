@@ -31,4 +31,10 @@ jobs:
         if: github.event_name == 'push'
         run: |
           node sdk/submit.mjs check
-          node --test sdk/test/*.test.ts
+          node --test sdk/test/*.test.ts examples/stats.test.mjs
+      - name: Exercise the local MCP example
+        if: github.event_name == 'push'
+        working-directory: examples/mcp
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test

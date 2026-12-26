@@ -36,5 +36,5 @@ export function serve(render:()=>Scene|Promise<Scene>, port=43791){
       res.writeHead(503).end()
     }
   })
-  return server.listen(port,'127.0.0.1',()=>console.log('Pixel Agents feed http://'+host+endpoint))
+  return server.listen(port,'127.0.0.1',()=>console.error('Pixel Agents feed http://'+host+endpoint))
 }

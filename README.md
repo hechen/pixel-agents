@@ -20,7 +20,8 @@
 
 <p align="center">
   <a href="#pixel-marketplace"><strong>Plugins</strong></a> ·
-  <a href="#put-github-on-your-clock"><strong>Live feed</strong></a> ·
+  <a href="#put-github-on-your-clock"><strong>GitHub Stats</strong></a> ·
+  <a href="examples/mcp/README.md"><strong>MCP</strong></a> ·
   <a href="CONTRIBUTING.md"><strong>Submit</strong></a> ·
   <a href="https://github.com/hechen/pixel-agents/pulse"><strong>GitHub Pulse</strong></a>
 </p>
@@ -43,23 +44,25 @@ In Pixel Agents 0.5 or later, open **Marketplace → Discover → Install**. Fin
 
 ## Put GitHub on your clock
 
-[Run the GitHub example](examples/github.mjs) to see this repo’s stars on the top row and merged pull requests on the bottom. It checks GitHub’s public API at most once every 15 minutes while in use.
+<p align="center"><img src="media/github-stats.gif" width="486" alt="GitHub Stats sample. 1,832 stars and 96 forks above 18 open PRs and 74 open issues."></p>
 
-Run with **Node 24+**. No token or package install required.
+**GitHub Stats** shows stars and forks across the top, open PRs and open issues below. The preview uses sample values. The [public feed](examples/stats.mjs) queries open items separately because [GitHub’s issues endpoints can include pull requests](https://docs.github.com/en/rest/issues/issues).
+
+**Mac 0.6+** · Choose **Marketplace → GitHub Stats → Install → Set up**. Enter an owner/repo or paste its GitHub.com URL. Public repositories work without signing in. For a private repository, select **Use GitHub CLI** with an existing local login that can read it. Choose **Connect**, pick all four counts, rotate through them or pin one, then start the live display. Add several repositories to a playlist to track a team.
+
+**Mac 0.5 or SDK only** · Run the example below with Node 24+ for a public repo. No token or package install required. Replace `hechen/pixel-agents` with your repo.
 
 ```sh
 git clone https://github.com/hechen/pixel-agents.git
 cd pixel-agents
-node examples/github.mjs
+node examples/stats.mjs hechen/pixel-agents
 ```
 
-In the Mac app, choose **Plugins → Local feed**, enter **43793**, then click **Connect**. To inspect the same data without a clock, run this in a second terminal.
+Choose **Set up → Connect** for the GitHub Stats listing on 0.5, or connect **Plugins → Local feed** to port **43794**. Without a clock, inspect the response in a second terminal with `curl http://127.0.0.1:43794/pixel-agents/v1`. Counts refresh about every 15 minutes while in use. Large counts are abbreviated on the display. The [original stars and merged PRs demo](examples/github.mjs) still works on 43793.
 
-```sh
-curl http://127.0.0.1:43793/pixel-agents/v1
-```
+## Give an agent a desk display
 
-Change `repo` in the example to track your own public project. For more detail, explore [weekly activity](https://github.com/hechen/pixel-agents/pulse), [contributors](https://github.com/hechen/pixel-agents/graphs/contributors) and [workflow runs](https://github.com/hechen/pixel-agents/actions/workflows/registry.yml).
+[Try the local MCP server](examples/mcp/README.md). Tell an agent to show actual test progress, ask for a review with a PR number or put the repository’s four counts on the clock when a session ends. It uses preset states and numbers so your prompts and code stay off the display.
 
 ## Make something for 52 × 16
 
