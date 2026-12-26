@@ -26,6 +26,12 @@ Open the **Pixel Desk** app menu or right-click the menu bar icon.
 4. **Messages** accepts two rows of up to 13 English letters, digits and supported punctuation. Adjust the color or motion, then choose **Edit frames** to paint over it. The resulting pack contains pixels and timing.
 5. On the [marketplace website](https://hechen.github.io/pixel-desk/#market), use **Install** for a community listing. For built-in content, choose **Save pack** or **Save effect**. Choose **File → Open Pack…** (⌘O) in the Mac app. In 0.9.5, choose **Pixel editor → Import**. A pack replaces the draft with an undo step. Effects go into the selector and operate only when applied. The shelf in the Mac app also offers direct install. GIF export is for playback. Use JSON packs to exchange editable projects.
 
+### Appearance and menu bar
+
+Click **Settings** at the bottom of the sidebar, press **⌘,** or right-click the menu bar icon and choose **Settings…**. Choose **System** to follow macOS, or select **Light** or **Dark**. This changes the Mac interface only. Preview colors, GIFs and the clock stay the same.
+
+**Menu bar only** hides the Dock icon and opens Pixel Desk in the background on subsequent launches. Click the menu bar icon to reopen the window. Right-click for Settings, updates or Quit. Turn off **Menu bar only** to restore the Dock icon. Closing the window keeps the app running.
+
 ### Sidebar and quick switcher
 
 In Pixel Desk 0.9.5 and later, choose a display by name or press **⌘K**. You can also click the heading at the top of the window. Type a name or a keyword like `timer`, `office` or `day`. Use ↑ and ↓ to move, Return to choose and Escape to cancel. Narrow windows show icons. Hover for names or use the switcher. Installed community items open their listing so you can inspect them before opening a copy.
