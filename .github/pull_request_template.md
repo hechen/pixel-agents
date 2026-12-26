@@ -6,6 +6,6 @@
 
 ## Author checks
 - [ ] I ran `node sdk/submit.mjs check`.
-- [ ] I own or have permission to share this work and allow distribution in the Pixel Agents catalog.
+- [ ] I own or have permission to share this work and allow distribution in the Pixel Desk catalog.
 - [ ] The registry entry contains only display data, with no credentials or personal information.
 - [ ] I have kept unrelated changes out of this submission.

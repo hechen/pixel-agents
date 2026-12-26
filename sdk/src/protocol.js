@@ -1,5 +1,5 @@
 // Shared by the plugin author and the host. Feed responses carry data only.
-export const endpoint='/pixel-agents/v1'
+export const endpoint='/pixel-desk/v1'
 export const accents=['cyan','gold','green','pink','red','violet']
 export function validate(packet,now=Date.now()){
  const fail=message=>{throw Error('Pixel feed: '+message)}

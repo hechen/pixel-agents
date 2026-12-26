@@ -1,8 +1,8 @@
 import {validate} from './protocol.js'
 
 export const registryLimit=524288
-export const repository='https://github.com/hechen/pixel-agents'
-export const registryURL='https://raw.githubusercontent.com/hechen/pixel-agents/main/registry.json'
+export const repository='https://github.com/hechen/pixel-desk'
+export const registryURL='https://raw.githubusercontent.com/hechen/pixel-desk/main/registry.json'
 
 function object(value,allowed){
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))

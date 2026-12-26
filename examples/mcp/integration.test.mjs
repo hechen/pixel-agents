@@ -7,11 +7,11 @@ import {validate} from '../../sdk/src/protocol.js'
 
 test('Real MCP client → stdio server → loopback feed', {timeout:30000},async()=>{
  const port=String(49000+Math.floor(Math.random()*12000))
- const client=new Client({name:'pixel-agents-test',version:'1.0.0'})
+ const client=new Client({name:'pixel-desk-test',version:'1.0.0'})
  const transport=new StdioClientTransport({command:process.execPath,
    args:[fileURLToPath(new URL('server.mjs',import.meta.url))],
-   env:{PIXEL_PORT:port,PIXEL_REPO:'hechen/pixel-agents'}})
- const read=async()=>validate(await (await fetch('http://127.0.0.1:'+port+'/pixel-agents/v1')).json())
+   env:{PIXEL_PORT:port,PIXEL_REPO:'hechen/pixel-desk'}})
+ const read=async()=>validate(await (await fetch('http://127.0.0.1:'+port+'/pixel-desk/v1')).json())
  const call=(name,args={})=>client.callTool({name,arguments:args})
  try{
    await client.connect(transport)
@@ -26,7 +26,7 @@ test('Real MCP client → stdio server → loopback feed', {timeout:30000},async
    assert.equal((await read()).value,'PR 42')
    if(process.env.CHECK_GITHUB==='yes'){
      const result=await call('github_stats')
-     assert.equal(JSON.parse(result.content[0].text).repo,'hechen/pixel-agents')
+     assert.equal(JSON.parse(result.content[0].text).repo,'hechen/pixel-desk')
      assert.equal((await read()).value,'PR 42')
      await call('github_stats',{display:true})
      assert.equal((await read()).frames[0].length,832)

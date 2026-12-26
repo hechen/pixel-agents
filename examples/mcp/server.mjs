@@ -7,8 +7,8 @@ import {serve} from '../../sdk/src/index.ts'
 import {statsSource} from '../stats-source.mjs'
 import {statsScene} from '../../sdk/examples/stats-face.js'
 
-const server = new McpServer({name:'pixel-agents',version:'0.1.0'})
-const repo = process.env.PIXEL_REPO || 'hechen/pixel-agents'
+const server = new McpServer({name:'pixel-desk',version:'0.1.0'})
+const repo = process.env.PIXEL_REPO || 'hechen/pixel-desk'
 const port = Number(process.env.PIXEL_PORT || 43795)
 const stats = statsSource(repo)
 const reply = text => ({content:[{type:'text', text}]})

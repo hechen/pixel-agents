@@ -1,14 +1,14 @@
 // Run from the repo root with Node 24+. No tokens, package installs or clock needed.
 import { serve } from '../sdk/src/index.ts'
 
-const repo = 'hechen/pixel-agents'
+const repo = 'hechen/pixel-desk'
 const query = new URLSearchParams({ q: `repo:${repo} is:pr is:merged`, per_page: '1' })
 let nextCheck = 0
 let card = { type: 'card', label: 'GITHUB', value: 'CHECKING', accent: 'cyan' }
 
 async function github(path) {
   const response = await fetch('https://api.github.com/' + path, {
-    headers: { 'User-Agent': 'PixelAgents-Readme' },
+    headers: { 'User-Agent': 'PixelDesk-Readme' },
     signal: AbortSignal.timeout(8000)
   })
   if (!response.ok) throw Error(`GitHub returned HTTP ${response.status}`)

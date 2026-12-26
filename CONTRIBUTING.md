@@ -1,4 +1,4 @@
-# Submit a Pixel Agents plugin
+# Submit a Pixel Desk plugin
 
 Use an original animation, a two-line card or a local feed. The app reads a reviewed JSON catalog from this repository. An install saves the selected version on the Mac. The app never runs code from a listing.
 
@@ -8,7 +8,7 @@ Use [the character guide](sdk/README.md#pixel-office-characters) to create a fou
 
 ## Submit a card in five minutes
 
-1. [Fork this repository](https://github.com/hechen/pixel-agents/fork) and clone your fork. Use Node 24 or later.
+1. [Fork this repository](https://github.com/hechen/pixel-desk/fork) and clone your fork. Use Node 24 or later.
 2. From the repository root, run `cp sdk/examples/card.json my.local.json`. Edit your copy. Use your GitHub login for `author`, a unique lowercase `id`, and version 1. The example card should describe your own display.
 3. Run the following commands. They only change files in your checkout.
 
@@ -18,7 +18,7 @@ node sdk/submit.mjs check
 git diff -- registry.json
 ```
 
-4. Commit **only registry.json** on a branch in your fork. Push it to your fork and [open a pull request](https://github.com/hechen/pixel-agents/compare). Describe the result and include a preview if possible.
+4. Commit **only registry.json** on a branch in your fork. Push it to your fork and [open a pull request](https://github.com/hechen/pixel-desk/compare). Describe the result and include a preview if possible.
 5. A maintainer reviews the author, display, data sources, rights and usability. The automated check validates the proposed registry with the base branch validator. After merge to main, users can choose **Marketplace → Refresh** in the Mac app. GitHub caches may take several minutes to update.
 
 For updates keep the same ID and author, increment the integer version and rerun the commands. Updates require an explicit click. A maintainer may remove a listing. Existing offline installs remain until their users remove them.
@@ -43,4 +43,4 @@ All listings require an ID (3–48 lowercase letters, digits or hyphens, startin
 
 Keep submissions limited to your own entry. No secrets, executables, scripts, remote images, tracking, misleading branding, rapid flashing or unlicensed assets. Avoid private information in the PR and any sample data. Maintainers should verify the contributor controls the listed account before merging updates. Inspect the diff for removals or unrelated edits. Test the display on the 52 × 16 grid. Review any companion source separately.
 
-[Report a broken listing](https://github.com/hechen/pixel-agents/issues/new) with the plugin ID, version and reproduction steps. For a suspected security issue, keep private data and exploit details out of public issues.
+[Report a broken listing](https://github.com/hechen/pixel-desk/issues/new) with the plugin ID, version and reproduction steps. For a suspected security issue, keep private data and exploit details out of public issues.

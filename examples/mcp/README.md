@@ -1,6 +1,6 @@
 # Put an AI agent on your clock
 
-Run this reference server on the Mac that runs Pixel Agents. An MCP client launches it over standard input and output. The server exposes three tools and serves a **read-only** local JSON feed. The Mac polls that feed and sends pixels to the clock. The agent never needs a device address.
+Run this reference server on the Mac that runs Pixel Desk. An MCP client launches it over standard input and output. The server exposes three tools and serves a **read-only** local JSON feed. The Mac polls that feed and sends pixels to the clock. The agent never needs a device address.
 
 ## Set up
 
@@ -19,16 +19,16 @@ Use those last two paths to configure your MCP client. For clients that accept a
 ```json
 {
   "mcpServers": {
-    "pixel-agents": {
+    "pixel-desk": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/pixel-agents/examples/mcp/server.mjs"],
-      "env": {"PIXEL_REPO": "hechen/pixel-agents", "PIXEL_PORT": "43795"}
+      "args": ["/absolute/path/to/pixel-desk/examples/mcp/server.mjs"],
+      "env": {"PIXEL_REPO": "hechen/pixel-desk", "PIXEL_PORT": "43795"}
     }
   }
 }
 ```
 
-Start the server from your MCP client. In Pixel Agents open **Plugins → Local feed** and connect to **43795**. Choose **Start live display**, **Update live display**, or add the feed to a playlist. You can also inspect it without a clock with `curl http://127.0.0.1:43795/pixel-agents/v1`.
+Start the server from your MCP client. In Pixel Desk open **Plugins → Local feed** and connect to **43795**. Choose **Start live display**, **Update live display**, or add the feed to a playlist. You can also inspect it without a clock with `curl http://127.0.0.1:43795/pixel-desk/v1`.
 
 Use one server per port. If the client starts multiple sessions, give each its own port and add each feed to the playlist. Stop the client to stop the server. The clock can keep showing its last frame until another display replaces it.
 

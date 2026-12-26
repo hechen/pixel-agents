@@ -25,6 +25,7 @@ test('Local server accepts only the expected feed path, host and client',async()
    const url='http://127.0.0.1:'+port+endpoint
    const response=await fetch(url)
    assert.equal(response.status,200)
+   assert.equal((await fetch('http://127.0.0.1:'+port+'/pixel-agents/v1')).status,200)
    assert.equal(validate(await response.json()).value,'READY')
    assert.equal((await fetch(url+'?x=2')).status,404)
    assert.equal((await fetch(url,{method:'POST'})).status,404)

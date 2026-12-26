@@ -3,7 +3,7 @@ import {serve} from '../sdk/src/index.ts'
 import {statsSource} from './stats-source.mjs'
 import {statsScene} from '../sdk/examples/stats-face.js'
 
-const getStats = statsSource(process.argv[2] || 'hechen/pixel-agents')
+const getStats = statsSource(process.argv[2] || 'hechen/pixel-desk')
 async function scene() {
   try { return statsScene(await getStats()) }
   catch (error) {

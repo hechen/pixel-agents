@@ -24,7 +24,7 @@ export function serve(render:()=>Scene|Promise<Scene>, port=43791){
   if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid local port')
   const host='127.0.0.1:'+port
   const server=createServer(async(req,res)=>{
-    if(req.headers.host!==host||req.headers.origin||req.method!=='GET'||req.url!==endpoint){
+    if(req.headers.host!==host||req.headers.origin||req.method!=='GET'||(req.url!==endpoint&&req.url!=='/pixel-agents/v1')){
       res.writeHead(404).end()
       return
     }
@@ -36,5 +36,5 @@ export function serve(render:()=>Scene|Promise<Scene>, port=43791){
       res.writeHead(503).end()
     }
   })
-  return server.listen(port,'127.0.0.1',()=>console.error('Pixel Agents feed http://'+host+endpoint))
+  return server.listen(port,'127.0.0.1',()=>console.error('Pixel Desk feed http://'+host+endpoint))
 }

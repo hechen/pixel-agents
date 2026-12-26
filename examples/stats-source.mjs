@@ -9,7 +9,7 @@ export async function readStats(input, request = fetch) {
   const repo = repository(input)
   async function get(path) {
     const response = await request('https://api.github.com/'+path, {
-      headers:{'User-Agent':'PixelAgents-Stats'}, redirect:'error', signal:AbortSignal.timeout(8000)
+      headers:{'User-Agent':'PixelDesk-Stats'}, redirect:'error', signal:AbortSignal.timeout(8000)
     })
     if (!response.ok) throw Error('GitHub returned HTTP '+response.status+'. Check the public repo name and API limits.')
     return response.json()
