@@ -95,6 +95,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     contentRect: NSRect(x: 0, y: 0, width: 810, height: 790),
     styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
   private var status: NSStatusItem!
+  private var updates: AppUpdates?
   private let sources = PluginSources()
   private let device = Device()
   private let activity = Activity()
@@ -369,7 +370,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       item.target = self
       menu.addItem(item)
     }
-    menu.addItem(.separator())
+    if let updates { updates.addItems(to: menu) } else { menu.addItem(.separator()) }
     menu.addItem(
       withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q"
@@ -436,6 +437,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     let app = NSMenu()
     app.addItem(withTitle: "Show Pixel Desk", action: #selector(reveal), keyEquivalent: "0")
       .target = self
+    updates = AppUpdates()
+    updates?.addItems(to: app)
     app.addItem(
       withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")

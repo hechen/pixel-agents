@@ -15,7 +15,7 @@ mkdir -p "$(dirname "$bundle")"
 stage=$(mktemp -d "$(dirname "$bundle")/.package.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 contents="$stage/Pixel Desk.app/Contents"
-mkdir -p "$contents/MacOS" "$contents/Resources"
+mkdir -p "$contents/MacOS" "$contents/Resources" "$contents/Frameworks"
 architectures=("$(uname -m)")
 if [[ "${UNIVERSAL:-0}" == 1 ]]; then architectures=(arm64 x86_64); fi
 binaries=()
@@ -24,6 +24,10 @@ for arch in "${architectures[@]}"; do
   swift build "${flags[@]}" -j 2 -Xswiftc -gnone
   binaries+=("$(swift build "${flags[@]}" --show-bin-path)/PixelDesk")
 done
+# Embed the original universal framework, including Sparkle's installer and XPC helpers.
+sparkle=".build/package-${architectures[0]}/artifacts/sparkle/Sparkle"
+ditto "$sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$contents/Frameworks/Sparkle.framework"
+cp "$sparkle/LICENSE" "$contents/Resources/Sparkle-LICENSE"
 lipo -create "${binaries[@]}" -output "$contents/MacOS/PixelDesk"
 strip -S "$contents/MacOS/PixelDesk"
 cp dist/{codex,claude,team}-{done,error,work}.gif dist/Studio.html dist/Activity.js LICENSE "$contents/Resources/"
@@ -33,7 +37,7 @@ cat > "$contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Pixel Desk</string>
 <key>CFBundleIdentifier</key><string>$identifier</string>
-<key>CFBundleVersion</key><string>10</string>
+<key>CFBundleVersion</key><string>11</string>
 <key>CFBundleURLTypes</key><array><dict>
 <key>CFBundleURLName</key><string>$identifier.marketplace</string>
 <key>CFBundleURLSchemes</key><array><string>pixeldesk</string></array>
@@ -52,6 +56,18 @@ cat > "$contents/Info.plist" <<PLIST
 <key>CFBundleIconFile</key><string>Pixel</string>
 </dict></plist>
 PLIST
+if [[ -n "${SIGNING_IDENTITY:-}" ]]; then
+  plist="$contents/Info.plist"
+  key=$(cat script/sparkle-public-key.txt)
+  [[ "$key" =~ ^[A-Za-z0-9+/]{43}=$ ]] || { echo "Invalid Sparkle public key" >&2; exit 1; }
+  plutil -insert SUPublicEDKey -string "$key" "$plist"
+  plutil -insert SUFeedURL -string 'https://github.com/hechen/pixel-desk/releases/latest/download/appcast.xml' "$plist"
+  plutil -insert SUScheduledCheckInterval -integer 86400 "$plist"
+  plutil -insert SUAutomaticallyUpdate -bool NO "$plist"
+  for flag in SUEnableAutomaticChecks SUVerifyUpdateBeforeExtraction SURequireSignedFeed SURequireFeedBundleIdentifier; do
+    plutil -insert "$flag" -bool YES "$plist"
+  done
+fi
 ./script/finish.sh "$stage/Pixel Desk.app"
 if [[ -d "$bundle" ]]; then mv "$bundle" "$stage/old.app"; fi
 mv "$stage/Pixel Desk.app" "$bundle"
