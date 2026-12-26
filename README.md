@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hechen/pixel-agents/actions/workflows/registry.yml"><img src="https://img.shields.io/github/actions/workflow/status/hechen/pixel-agents/registry.yml?branch=main&amp;label=registry&amp;style=flat-square&amp;labelColor=20252b&amp;color=68e5af" alt="Registry build status"></a>
+  <a href="https://github.com/hechen/pixel-agents/actions/workflows/registry.yml"><img src="https://img.shields.io/github/actions/workflow/status/hechen/pixel-agents/registry.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=20252b&amp;color=68e5af" alt="Registry build status"></a>
   <a href="https://github.com/hechen/pixel-agents/blob/main/registry.json"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhechen%2Fpixel-agents%2Fmain%2Fregistry.json&amp;query=%24.plugins.length&amp;label=plugins&amp;style=flat-square&amp;labelColor=20252b&amp;color=54def5" alt="Published plugins"></a>
   <a href="https://github.com/hechen/pixel-agents/pulls?q=is%3Apr+is%3Amerged"><img src="https://img.shields.io/github/issues-search/hechen/pixel-agents?query=is%3Apr%20is%3Amerged&amp;label=merged%20PRs&amp;style=flat-square&amp;labelColor=20252b&amp;color=c59bff" alt="Merged pull requests"></a>
   <a href="https://github.com/hechen/pixel-agents/stargazers"><img src="https://img.shields.io/github/stars/hechen/pixel-agents?label=stars&amp;style=flat-square&amp;labelColor=20252b&amp;color=ffbf58" alt="GitHub stars"></a>
