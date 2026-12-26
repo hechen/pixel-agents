@@ -1,0 +1,632 @@
+import AppKit
+import Network
+import UniformTypeIdentifiers
+import WebKit
+
+struct Failure: LocalizedError {
+  let errorDescription: String?
+  init(_ reason: String) { errorDescription = reason }
+}
+
+// Use one pinned LAN device. Never follow HTTP redirects or return network details to web content.
+final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+  struct Config: Codable { let ip, mac: String }
+  struct Info: Decodable { let mac, appVer, mcuVer: String }
+  struct ResultCode: Decodable { let code: Int? }
+
+  func urlSession(
+    _ session: URLSession, task: URLSessionTask,
+    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+    completionHandler: @escaping @Sendable (URLRequest?) -> Void
+  ) {
+    completionHandler(nil)
+  }
+  static var configURL: URL {
+    FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("PixelDesk/clock.json")
+  }
+  static func saved() -> Config? {
+    guard let bytes = try? Data(contentsOf: configURL) else { return nil }
+    return try? JSONDecoder().decode(Config.self, from: bytes)
+  }
+  func perform(_ action: String, data: String, candidate: Config? = nil) async throws -> String {
+    guard let config = candidate ?? Self.saved(),
+      config.ip.range(
+        of: #"^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$"#, options: .regularExpression
+      ) != nil,
+      IPv4Address(config.ip) != nil, [4, 12].contains(config.mac.count)
+    else { throw Failure("Connect a clock using its local IP and four-digit device suffix.") }
+    let settings = URLSessionConfiguration.ephemeral
+    settings.timeoutIntervalForRequest = 10
+    settings.requestCachePolicy = .reloadIgnoringLocalCacheData
+    let session = URLSession(configuration: settings, delegate: self, delegateQueue: nil)
+    defer { session.finishTasksAndInvalidate() }
+    func call(_ route: String, _ json: [String: Any]? = nil) async throws -> Data {
+      var request = URLRequest(url: URL(string: "http://" + config.ip + route)!)
+      if let json {
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: json)
+      }
+      let (bytes, response) = try await session.data(for: request)
+      guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+        throw Failure("The clock declined the request.")
+      }
+      if json != nil, !bytes.isEmpty,
+        let code = try JSONDecoder().decode(ResultCode.self, from: bytes).code, code != 200
+      {
+        throw Failure("Clock error \(code)")
+      }
+      return bytes
+    }
+    let info = try JSONDecoder().decode(Info.self, from: try await call("/getBase"))
+    let mac = info.mac.lowercased().filter({ $0.isHexDigit })
+    guard mac.count == 12, mac == config.mac || (action == "connect" && mac.hasSuffix(config.mac))
+    else { throw Failure("Different device detected. Nothing was sent.") }
+    switch action {
+    case "check": break
+    case "connect":
+      let parent = Self.configURL.deletingLastPathComponent()
+      try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+      let contents = try JSONEncoder().encode(Config(ip: config.ip, mac: mac))
+      try contents.write(to: Self.configURL, options: .atomic)
+      try FileManager.default.setAttributes(
+        [.posixPermissions: 0o600], ofItemAtPath: Self.configURL.path)
+    case "home": _ = try await call("/switchApp", ["type": "tools", "index": 1])
+    case "show":
+      guard data.count < 59970, let bytes = Data(base64Encoded: data),
+        bytes.starts(with: Array("GIF89a".utf8) + [52, 0, 16, 0])
+      else { throw Failure("Invalid 52 × 16 GIF.") }
+      _ = try await call(
+        "/api/custom?name=PixelAgents",
+        ["image": [["data": "data:image/gif;base64," + data, "position": [0, 0]]]])
+      _ = try await call("/api/switchDiyApp?name=PixelAgents", [:])
+    default: throw Failure("Unknown action.")
+    }
+    return "TC002 · " + config.mac.suffix(4).uppercased() + " · v" + info.appVer
+  }
+}
+
+@MainActor
+final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithReply,
+  WKNavigationDelegate
+{
+  private let window = NSWindow(
+    contentRect: NSRect(x: 0, y: 0, width: 810, height: 790),
+    styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+  private var status: NSStatusItem!
+  private let sources = PluginSources()
+  private let device = Device()
+  private let activity = Activity()
+  private var automatic = false
+  private var office = false
+  private var snapshot = AgentSnapshot.resting
+  private var officeRevision = 0
+  private var followsSessions = false
+  private var pager = SessionPager()
+  private var focused: OfficeSession?
+  private var sessionRevision = 0
+  private var playback = Playback()
+  private var ticker: Timer?
+  private var last: Playback.Target?
+  private var lastPeriod = -1
+  private var timerRevision = 0
+  private var lastGIF: String?
+  private var standalone = false
+  private var requestClock = false
+  private var sending = false
+  private var busy = false
+  private var nextAttempt: TimeInterval = 0
+  private var retryDelay: TimeInterval = 2
+  private var lastSummary = ""
+  private let statusTitle = NSMenuItem(title: "Pixel Desk", action: nil, keyEquivalent: "")
+  private let skip = NSMenuItem(
+    title: "Next Scene", action: #selector(nextScene), keyEquivalent: "")
+  private let returnToClock = NSMenuItem(
+    title: "Stop Automation and Show Time", action: #selector(resetDisplay), keyEquivalent: "")
+  func applicationWillTerminate(_ notification: Notification) {
+    activity.stop()
+    ticker?.invalidate()
+  }
+  private func report(_ message: String) {
+    let running = playback.rotation != nil
+    skip.isEnabled = running && !busy
+    returnToClock.isEnabled = !busy
+    let summary = "\(sessionRevision)|\(focused?.id ?? "")|\(pager.pin ?? "")|\(snapshot.codex)|\(snapshot.claude)|\(message)|\(running)|\(playback.index)|\(automatic)|\(playback.quiet)"
+    guard summary != lastSummary else { return }
+    lastSummary = summary
+    statusTitle.title = message
+    status.button?.toolTip = message
+    let symbol =
+      playback.quiet
+      ? "moon" : playback.agent != nil ? "cpu" : running ? "play.rectangle" : "square.grid.3x3.fill"
+    status.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: message)
+    web.callAsyncJavaScript(
+      "window.receivePlayback(details)",
+      arguments: [
+        "details": [
+          "active": running, "standalone": standalone, "index": playback.index,
+          "sessions": snapshot.sessions.map(\.fields), "focus": focused?.id ?? "",
+          "pin": pager.pin ?? "", "automatic": automatic, "codex": snapshot.codex.rawValue, "claude": snapshot.claude.rawValue,
+          "quiet": playback.quiet, "message": message,
+        ] as [String: Any]
+      ], in: nil, in: .page, completionHandler: nil)
+  }
+
+  private func updateTimer() {
+    if playback.rotation != nil || requestClock || (automatic && playback.agent != nil) {
+      if ticker == nil {
+        ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+          Task { @MainActor in self?.refresh() }
+        }
+        ticker?.tolerance = 0.2
+      }
+    } else {
+      ticker?.invalidate()
+      ticker = nil
+    }
+  }
+  private func refresh() {
+    if automatic {
+      let selected = pager.select(office && followsSessions ? snapshot.sessions : [],
+                                  at: ProcessInfo.processInfo.systemUptime)
+      if selected?.id != focused?.id {
+        officeRevision &+= 1
+        if case .agent = last { last = nil }
+      }
+      focused = selected
+      playback.agent = selected?.label ?? snapshot.label(office: office, hasPlaylist: playback.rotation != nil)
+    }
+    updateTimer()
+    guard !sending, !busy, playback.rotation != nil || playback.agent != nil || requestClock else {
+      return
+    }
+    let now = ProcessInfo.processInfo.systemUptime
+    let dc = Calendar.current.dateComponents([.hour, .minute], from: Date())
+    let target = playback.target(at: now, minute: (dc.hour ?? 0) * 60 + (dc.minute ?? 0))
+    let title: String
+    switch target {
+    case .agent(let label): title = "Auto · " + label.capitalized
+    case .item(let index, let item):
+      title = standalone ? "Live · " + item.name : "Playlist · \(index+1) · " + item.name
+    case .clock: title = playback.quiet ? "Quiet hours · Clock face" : "Clock face"
+    }
+    let cadence: Int
+    if case .item(_, let item) = target, let descriptor = item.live {
+      cadence = SourcePolicy.interval(descriptor)
+    } else {
+      cadence = 60
+    }
+    let currentPeriod = Int(Date().timeIntervalSince1970) / cadence
+    let liveDue: Bool
+    if case .item(_, let entry) = target, entry.live != nil {
+      liveDue = currentPeriod != lastPeriod
+    } else {
+      liveDue = false
+    }
+    if target == last && !liveDue {
+      if target == .clock { requestClock = false }
+      report(title)
+      return
+    }
+    guard now >= nextAttempt else { return }
+    let rendering = officeRevision
+    let session = focused
+    let sessionCount = snapshot.live.count
+    let position = snapshot.live.firstIndex { $0.id == session?.id } ?? 0
+    let revision = timerRevision
+    sending = true
+    Task {
+      defer {
+        sending = false
+        updateTimer()
+      }
+      do {
+        switch target {
+        case .clock:
+          _ = try await device.perform("home", data: "")
+          requestClock = false
+        case .item(_, let item):
+          var data = item.gif
+          if let descriptor = item.live {
+            data = try await withCheckedThrowingContinuation {
+              (continuation: CheckedContinuation<String, Error>) in
+              web.callAsyncJavaScript(
+                "return await window.renderLive(config)", arguments: ["config": descriptor],
+                in: nil, in: .page
+              ) { result in
+                switch result {
+                case .success(let value):
+                  if let text = value as? String {
+                    continuation.resume(returning: text)
+                  } else {
+                    continuation.resume(throwing: Rotation.Invalid.payload)
+                  }
+                case .failure(let error): continuation.resume(throwing: error)
+                }
+              }
+            }
+            let dc = Calendar.current.dateComponents([.hour, .minute], from: Date())
+            guard
+              playback.target(
+                at: ProcessInfo.processInfo.systemUptime,
+                minute: (dc.hour ?? 0) * 60 + (dc.minute ?? 0)) == target
+            else { return }
+          }
+          guard let gif = data else { throw Rotation.Invalid.payload }
+          if last != target || gif != lastGIF {
+            _ = try await device.perform("show", data: gif)
+          }
+          lastPeriod = revision == timerRevision ? currentPeriod : -1
+          lastGIF = gif
+        case .agent(let label):
+          if office {
+            let gif = try await web.callAsyncJavaScript(
+              "return window.renderOffice(left,right,session,position,count)",
+              arguments: ["left": snapshot.codex.rawValue, "right": snapshot.claude.rawValue,
+                          "session": session?.fields ?? [:], "position": position, "count": sessionCount],
+              in: nil, contentWorld: .page)
+            guard rendering == officeRevision, automatic, playback.agent == label,
+              !playback.quiet else { return }
+            guard let gif = gif as? String else { throw Rotation.Invalid.payload }
+            _ = try await device.perform("show", data: gif)
+          } else {
+            let name = label.replacingOccurrences(of: " ", with: "-")
+            guard let file = Bundle.main.url(forResource: name, withExtension: "gif") else {
+              throw Rotation.Invalid.payload
+            }
+            _ = try await device.perform("show", data: Data(contentsOf: file).base64EncodedString())
+          }
+          if rendering != officeRevision { last = nil; return }
+        }
+        last = target
+        retryDelay = 2
+        nextAttempt = ProcessInfo.processInfo.systemUptime + 0.7
+        report(title)
+      } catch {
+        last = nil
+        nextAttempt = ProcessInfo.processInfo.systemUptime + retryDelay
+        report("Retry in \(Int(retryDelay))s · " + error.localizedDescription)
+        retryDelay = min(60, retryDelay * 2)
+        if playback.rotation == nil && playback.agent == nil && !automatic { requestClock = false }
+      }
+    }
+  }
+  private func change(_ line: String) {
+    guard automatic else { return }
+    if line == "ready" {
+      if playback.rotation == nil { report("Watching for new activity") }
+      return
+    }
+    if line == "stopped" {
+      activity.stop()
+      clearSessions()
+      automatic = false
+      UserDefaults.standard.set(false, forKey: "auto")
+      report("Auto stopped")
+    } else if let next = AgentSnapshot(line) {
+      if office && followsSessions && next.live.map(\.id) != snapshot.live.map(\.id) {
+        officeRevision &+= 1
+        if case .agent = last { last = nil }
+      }
+      snapshot = next
+      sessionRevision &+= 1
+      if office { report(statusTitle.title) }
+    } else {
+      return
+    }
+    playback.agent = automatic ? snapshot.label(office: office, hasPlaylist: playback.rotation != nil) : nil
+    if playback.agent == nil && playback.rotation != nil { report("Resuming playback") }
+    requestClock = playback.agent == nil && playback.rotation == nil
+    refresh()
+  }
+  private func clearSessions() {
+    focused = nil
+    pager = SessionPager()
+    snapshot = .resting
+    sessionRevision &+= 1
+  }
+  private func stopAuto() {
+    automatic = false
+    UserDefaults.standard.set(false, forKey: "auto")
+    activity.stop()
+    clearSessions()
+    playback.agent = nil
+  }
+  @objc private func nextScene() {
+    guard !busy, playback.rotation != nil else { return }
+    playback.advance()
+    refresh()
+  }
+  @objc private func resetDisplay() {
+    guard !busy else { return }
+    stopAuto()
+    standalone = false
+    playback.set(nil)
+    requestClock = true
+    nextAttempt = 0
+    report("Returning to clock…")
+    refresh()
+  }
+  @objc private func menuClick() {
+    guard
+      NSApp.currentEvent?.type == .rightMouseUp
+        || NSApp.currentEvent?.modifierFlags.contains(.control) == true
+    else {
+      reveal()
+      return
+    }
+    let menu = NSMenu()
+    menu.autoenablesItems = false
+    statusTitle.isEnabled = false
+    menu.addItem(statusTitle)
+    menu.addItem(.separator())
+    menu.addItem(withTitle: "Open Pixel Desk", action: #selector(reveal), keyEquivalent: "")
+      .target = self
+    skip.isEnabled = !busy && playback.rotation != nil
+    returnToClock.isEnabled = !busy
+    for item in [skip, returnToClock] {
+      item.target = self
+      menu.addItem(item)
+    }
+    menu.addItem(.separator())
+    menu.addItem(
+      withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
+      keyEquivalent: "q"
+    ).target = NSApp
+    if let button = status.button {
+      menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+    }
+    menu.removeAllItems()
+  }
+
+  private var web: WKWebView!
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    let config = WKWebViewConfiguration()
+    if UserDefaults.standard.bool(forKey: "auto") || CommandLine.arguments.contains("--resume-auto")
+    {
+      config.userContentController.addUserScript(
+        WKUserScript(
+          source: "window.resumeAutomatic = true", injectionTime: .atDocumentStart,
+          forMainFrameOnly: true))
+    }
+    for preset in ["desk", "weather", "restore", "playlist"]
+    where CommandLine.arguments.contains("--start-" + preset) {
+      config.userContentController.addUserScript(
+        WKUserScript(
+          source: "window.startPreset='\(preset)'", injectionTime: .atDocumentStart,
+          forMainFrameOnly: true))
+    }
+    config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "pixel")
+    web = WKWebView(frame: window.contentView!.bounds, configuration: config)
+    web.navigationDelegate = self
+    web.allowsLinkPreview = false
+    window.contentView = web
+    window.title = "Pixel Desk"
+    window.minSize = NSSize(width: 460, height: 540)
+    window.isReleasedWhenClosed = false
+    if let r = NSScreen.main?.visibleFrame {
+      window.setContentSize(NSSize(width: min(810, r.width), height: min(880, r.height - 45)))
+    }
+    window.center()
+    let page = Bundle.main.url(forResource: "Studio", withExtension: "html")!
+    web.loadFileURL(page, allowingReadAccessTo: page)
+    let bar = NSMenu()
+    let app = NSMenu()
+    app.addItem(withTitle: "Show Pixel Desk", action: #selector(reveal), keyEquivalent: "0")
+      .target = self
+    app.addItem(
+      withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
+      keyEquivalent: "q")
+    bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
+    let edit = NSMenu(title: "Edit")
+    for (name, key) in [
+      ("Undo", "z"), ("Cut", "x"), ("Copy", "c"), ("Paste", "v"), ("Select All", "a"),
+    ] {
+      edit.addItem(
+        withTitle: name,
+        action: Selector(
+          name.prefix(1).lowercased() + name.dropFirst().replacingOccurrences(of: " ", with: "")
+            + ":"), keyEquivalent: key)
+    }
+    bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
+    NSApp.mainMenu = bar
+    status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    status.button?.image = NSImage(
+      systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: "Pixel Desk")
+    status.button?.target = self
+    status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+    status.button?.action = #selector(menuClick)
+    reveal()
+  }
+  @objc func reveal() {
+    window.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
+  }
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
+  {
+    reveal()
+    return true
+  }
+  func webView(
+    _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+    decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+  ) {
+    decisionHandler(
+      navigationAction.request.url == Bundle.main.url(forResource: "Studio", withExtension: "html")
+        ? .allow : .cancel)
+  }
+  func userContentController(
+    _ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+    replyHandler: @escaping (Any?, String?) -> Void
+  ) {
+    guard message.frameInfo.isMainFrame, let body = message.body as? [String: String],
+      let action = body["action"]
+    else {
+      replyHandler(nil, "Please try again.")
+      return
+    }
+    if action == "contribute" {
+      let guide = URL(string: "https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md")!
+      NSWorkspace.shared.open(guide)
+      replyHandler("", nil)
+      return
+    }
+    if action == "source" {
+      Task {
+        do { replyHandler(try await sources.sample(body), nil) } catch {
+          replyHandler(nil, error.localizedDescription)
+        }
+      }
+      return
+    }
+    if action == "style" {
+      followsSessions = body["name"] == "sessions"
+      office = followsSessions || body["name"] == "office"
+      pager.pin = snapshot.sessions.first(where: { $0.id == body["pin"] })?.id
+      sessionRevision &+= 1
+      officeRevision &+= 1
+      if automatic {
+        let hadAgent = playback.agent != nil
+        if hadAgent { last = nil }
+        playback.agent = snapshot.label(office: office, hasPlaylist: playback.rotation != nil)
+        requestClock = hadAgent && playback.agent == nil && playback.rotation == nil
+        refresh()
+      }
+      replyHandler("", nil)
+      return
+    }
+    if action == "timerChanged" {
+      timerRevision &+= 1
+      lastPeriod = -1
+      refresh()
+      replyHandler("", nil)
+      return
+    }
+    guard !busy else {
+      replyHandler(nil, "Please try again.")
+      return
+    }
+    let base64 = body["data"] ?? ""
+    busy = true
+    Task {
+      defer {
+        busy = false
+        refresh()
+      }
+      do {
+        if action == "load" {
+          let panel = NSOpenPanel()
+          panel.allowedContentTypes = [.json]
+          if await panel.beginSheetModal(for: window) == .OK, let url = panel.url {
+            let file = try FileHandle(forReadingFrom: url)
+            defer { try? file.close() }
+            guard let bytes = try file.read(upToCount: 65001), bytes.count <= 65000,
+              let string = String(data: bytes, encoding: .utf8)
+            else { throw Failure("Invalid pixel pack.") }
+            replyHandler(string, nil)
+          } else {
+            replyHandler("", nil)
+          }
+        } else if action == "connect" {
+          guard !automatic && playback.rotation == nil && !sending else {
+            throw Failure("Stop automatic status and playback before changing devices.")
+          }
+          let alert = NSAlert()
+          alert.messageText = "Connect a TC002"
+          alert.informativeText =
+            "Enter its local IPv4 address and the last four characters of its device ID."
+          let ip = NSTextField(string: Device.saved()?.ip ?? "")
+          ip.placeholderString = "Local IP"
+          let suffix = NSTextField(string: String(Device.saved()?.mac.suffix(4) ?? "").uppercased())
+          suffix.placeholderString = "Device suffix"
+          let fields = NSStackView(views: [ip, suffix])
+          fields.frame = NSRect(x: 0, y: 0, width: 320, height: 28)
+          ip.widthAnchor.constraint(equalToConstant: 200).isActive = true
+          alert.accessoryView = fields
+          alert.addButton(withTitle: "Connect")
+          alert.addButton(withTitle: "Cancel")
+          if await alert.beginSheetModal(for: window) == .alertFirstButtonReturn {
+            let mac = suffix.stringValue.lowercased()
+            guard mac.count == 4, mac.allSatisfy({ $0.isHexDigit }) else {
+              throw Failure("Enter four hexadecimal characters.")
+            }
+            let result = try await device.perform(
+              "connect", data: "", candidate: .init(ip: ip.stringValue, mac: mac))
+            replyHandler(result, nil)
+          } else {
+            replyHandler("", nil)
+          }
+        } else if action == "rotation" || action == "live" {
+          let next = try Rotation.decode(base64)
+          _ = try await device.perform("check", data: "")
+          standalone = action == "live"
+          playback.set(next)
+          lastPeriod = -1
+          requestClock = false
+          nextAttempt = 0
+          lastSummary = ""
+          report("Starting playlist…")
+          replyHandler("Playlist scheduled", nil)
+        } else if action == "endRotation" {
+          standalone = false
+          playback.set(nil)
+          requestClock = playback.agent == nil
+          nextAttempt = 0
+          report("Playlist stopped")
+          replyHandler("Playlist stopped", nil)
+        } else if action == "advance" {
+          playback.advance()
+          replyHandler("Next scene selected", nil)
+        } else if action == "start" {
+          _ = try await device.perform("check", data: "")
+          try activity.start { [weak controller = self] line in controller?.change(line) }
+          automatic = true
+          UserDefaults.standard.set(true, forKey: "auto")
+          replyHandler("Watching for new activity", nil)
+        } else if action == "stop" {
+          let showingAgent = playback.agent != nil
+          stopAuto()
+          requestClock = showingAgent && playback.rotation == nil
+          report("Automatic updates off")
+          replyHandler("Automatic updates off", nil)
+        } else if (automatic || playback.rotation != nil) && ["home", "show"].contains(action) {
+          throw Failure("Stop automatic status and playlist playback before sending manually.")
+        } else if ["save", "export"].contains(action), let bytes = Data(base64Encoded: base64),
+          bytes.count <= 65000,
+          action == "export" ? bytes.first == 123 : bytes.starts(with: Data("GIF89a".utf8))
+        {
+          let panel = NSSavePanel()
+          panel.nameFieldStringValue =
+            (body["name"] ?? "Animation") + (action == "save" ? ".gif" : ".pixel.json")
+          panel.allowedContentTypes = action == "save" ? [.gif] : [.json]
+          if await panel.beginSheetModal(for: window) == .OK, let url = panel.url {
+            try bytes.write(to: url, options: .atomic)
+            replyHandler("Saved " + url.lastPathComponent, nil)
+          } else {
+            replyHandler("", nil)
+          }
+        } else {
+          if ["show", "home"].contains(action) {
+            requestClock = false
+            while sending { try? await Task.sleep(nanoseconds: 100_000_000) }
+            last = nil
+          }
+          let result = try await device.perform(action, data: base64)
+          replyHandler(result, nil)
+        }
+      } catch let error as URLError where error.code == .notConnectedToInternet {
+        replyHandler(
+          nil,
+          "Check Wi-Fi and System Settings → Privacy & Security → Local Network → Pixel Desk.")
+      } catch { replyHandler(nil, error.localizedDescription) }
+    }
+  }
+}
+MainActor.assumeIsolated {
+  let app = NSApplication.shared
+  let studio = Studio()
+  app.delegate = studio
+  app.setActivationPolicy(.regular)
+  app.run()
+}

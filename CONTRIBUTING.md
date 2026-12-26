@@ -1,4 +1,8 @@
-# Submit a Pixel Desk plugin
+# Contribute to Pixel Desk
+
+For Mac, editor or SDK changes, [build and test from source](GUIDE.md#build-and-test). Include a short description of the user-visible change, a regression test where possible and the macOS version you tested. Use synthetic session events and sample devices. Keep local settings, logs and signing credentials out of the repository. Contributions to the codebase are under the [MIT license](LICENSE).
+
+## Submit a Pixel Desk plugin
 
 Use an original animation, a two-line card or a local feed. The app reads a reviewed JSON catalog from this repository. An install saves the selected version on the Mac. The app never runs code from a listing.
 
