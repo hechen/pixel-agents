@@ -1,6 +1,6 @@
 import Foundation
 
-// Only opaque IDs, seat numbers and allowlisted categories cross into WebKit.
+// Clock rendering uses opaque IDs, seat numbers and allowlisted categories only.
 struct OfficeSession: Decodable, Equatable {
   enum Provider: String, Decodable { case codex, claude }
   let id: String

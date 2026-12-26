@@ -9,7 +9,7 @@ const names={idle:'Idle',work:'Working',done:'Done',error:'Error'}
 const defaults=['bot','fox']
 export function officeControls({bridge,redraw,note,edit}){
  let split=!!bridge
- const roster=sessionList({notify,redraw,note})
+ const roster=sessionList({notify,redraw,note,bridge})
  let enabled=false,ids=defaults.slice(),members=residents.slice(),actual=['idle','idle'],auto=false
  const selectors=[el('leftDesk'),el('rightDesk')]
  const poseMenus=[el('leftPose'),el('rightPose')]
@@ -44,7 +44,7 @@ export function officeControls({bridge,redraw,note,edit}){
    el('sessionList').hidden=!split
    el('showSessions').setAttribute('aria-pressed',String(split))
    el('showPair').setAttribute('aria-pressed',String(!split))
-   el('deskHint').textContent=split?(auto?(roster.active?'Only activity and nicknames appear on the clock. Use up to 8 letters or digits.':'Listening for new activity. Resting sessions stay here for 10 minutes.'):bridge?'Enable Automatic status to follow each local session.':'Use the Mac app to track live sessions.'):poseMenus.some(m=>m.value!=='follow')?'Pose overrides affect only this preview and exported frames.':auto?'Following new activity. When both desks rest, your playlist resumes.':bridge?'Enable Automatic status to follow Codex and Claude Code.':'Demo poses only. Use the Mac app to follow local sessions.'
+   el('deskHint').textContent=split?(auto?(roster.active?'Project names stay on this Mac. Give a session a nickname of up to 8 characters for the clock.':'Listening for new activity. Resting sessions stay here for 10 minutes.'):bridge?'Enable Automatic status to follow each local session.':'Use the Mac app to track live sessions.'):poseMenus.some(m=>m.value!=='follow')?'Pose overrides affect only this preview and exported frames.':auto?'Following new activity. When both desks rest, your playlist resumes.':bridge?'Enable Automatic status to follow Codex and Claude Code.':'Demo poses only. Use the Mac app to follow local sessions.'
  }
  function select(value){
    enabled=value

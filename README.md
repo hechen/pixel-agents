@@ -86,7 +86,7 @@ Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create 
 
 <p align="center"><img src="media/sessions.gif" width="648" alt="Four example sessions cycle through editing, building, testing and reading. Orbit finishes a turn."></p>
 
-**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Multiple Codex and Claude Code sessions can work side by side. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
+**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Each row shows the project folder when available. Choose **Open in Codex** to jump to that chat. Project names stay on your Mac. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
 
 <p align="center"><img src="media/pixel-office.gif" width="486" alt="Two characters at desks, with Sprig joining later. Simulated activity."></p>
 
