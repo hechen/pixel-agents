@@ -4,7 +4,7 @@ import {poses} from '../sdk/src/office.js'
 
 const el=id=>document.getElementById(id)
 const storageKey='office-session-settings-v1'
-export function sessionList({notify,redraw,note}){
+export function sessionList({notify,redraw,note,bridge}){
  let rows=[],focus='',pin='',options=crew,cache
  let preferences=new Map()
  try{preferences=new Map(JSON.parse(localStorage.getItem(storageKey)??'[]'))}catch{}
@@ -30,8 +30,16 @@ export function sessionList({notify,redraw,note}){
  function create(s){
    const row=document.createElement('div')
    row.className='sessionRow'
-   row.innerHTML='<canvas width="13" height="13" aria-hidden="true"></canvas><div class="sessionInfo"><strong></strong><span></span></div><input placeholder="Nickname" maxlength="8" autocomplete="off" spellcheck="false"><select></select><button>Pin</button>'
-   const input=row.querySelector('input'),menu=row.querySelector('select'),pinButton=row.querySelector('button')
+   row.innerHTML='<canvas width="13" height="13" aria-hidden="true"></canvas><div class="sessionInfo"><div><strong></strong> · <span></span></div><bdi hidden></bdi><button class="openThread" hidden>Open in Codex ↗</button></div><input placeholder="Nickname" maxlength="8" autocomplete="off" spellcheck="false"><select></select><button>Pin</button>'
+   const input=row.querySelector('input'),menu=row.querySelector('select'),pinButton=row.lastElementChild
+   const open=row.querySelector('.openThread')
+   open.onclick=async()=>{
+     if(open.disabled||!bridge)return
+     open.disabled=true
+     try{await bridge.postMessage({action:'openThread',id:s.id})}
+     catch(e){note(e.message||'Could not open the chat.',true)}
+     finally{open.disabled=false}
+   }
    input.setAttribute('aria-label',sessionName(s)+' nickname')
    input.value=preferences.get(s.id)?.nickname??''
    input.oninput=()=>{input.value=cleanName(input.value)}
@@ -56,7 +64,7 @@ export function sessionList({notify,redraw,note}){
    for(const s of rows){
      let row=nodes.get(s.id)
      if(!row){row=create(s);nodes.set(s.id,row);el('sessionRows').append(row)}
-     const name=sessionName(s),menu=row.querySelector('select'),button=row.querySelector('button')
+     const name=sessionName(s),menu=row.querySelector('select'),button=row.lastElementChild
      if(row.source!==options){
        menu.replaceChildren(...options.map(m=>new Option(m.name+(m.author?' · @'+m.author:''),m.id)))
        row.source=options
@@ -65,6 +73,11 @@ export function sessionList({notify,redraw,note}){
      if(menu.value!==person.id)menu.value=person.id
      row.querySelector('strong').textContent=name
      row.querySelector('span').textContent=s.activity
+     const project=row.querySelector('bdi'),open=row.querySelector('.openThread')
+     project.hidden=!s.project
+     project.title=project.textContent=s.project||''
+     open.hidden=!(bridge&&s.agent==='codex'&&s.canOpen)
+     open.setAttribute('aria-label','Open '+name+' in Codex')
      row.dataset.status=s.state
      row.classList.toggle('featured',selected()===s)
      button.textContent=pin===s.id?'Unpin':'Pin'

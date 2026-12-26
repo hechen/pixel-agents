@@ -5,6 +5,7 @@ import JavaScriptCore
 
 @MainActor
 final class Activity {
+  private(set) var origins: [String: SessionOrigin] = [:]
   private var observer: SessionObserver?
   private var generation = UUID()
 
@@ -12,6 +13,7 @@ final class Activity {
     generation = UUID()
     observer?.stop()
     observer = nil
+    origins.removeAll()
   }
 
   func start(onChange: @escaping (String) -> Void) throws {
@@ -24,9 +26,10 @@ final class Activity {
     let salt = defaults.string(forKey: "officeSalt") ?? UUID().uuidString
     defaults.set(salt, forKey: "officeSalt")
     let watcher = try SessionObserver(home: FileManager.default.homeDirectoryForCurrentUser,
-                                      salt: salt, source: String(contentsOf: file, encoding: .utf8)) { [weak self] value in
+                                      salt: salt, source: String(contentsOf: file, encoding: .utf8)) { [weak self] value, origins in
       Task { @MainActor in
         guard self?.generation == run else { return }
+        self?.origins = origins
         onChange(value)
       }
     }
@@ -48,12 +51,14 @@ final class SessionObserver: @unchecked Sendable {
   private let roots: [String: String]
   private let salt: String
   private let started = Date()
-  private let report: (String) -> Void
+  private var origins: [String: SessionOrigin] = [:]
+  private let report: (String, [String: SessionOrigin]) -> Void
   private var stream: FSEventStreamRef?
   private var timer: DispatchSourceTimer?
   private var cursors = [String: Cursor]()
   private var pending = Set<String>()
   private var tracker: JSValue?
+  private var lastOrigins: [String: SessionOrigin] = [:]
   private var previous = ""
 
   // FSEvents reports physical paths, including /private/var for /var.
@@ -63,7 +68,7 @@ final class SessionObserver: @unchecked Sendable {
     return String(cString: resolved)
   }
 
-  init(home: URL, salt: String, source: String, report: @escaping (String) -> Void) throws {
+  init(home: URL, salt: String, source: String, report: @escaping (String, [String: SessionOrigin]) -> Void) throws {
     roots = ["codex": ".codex/sessions", "claude": ".claude/projects"].mapValues {
       let path = home.appendingPathComponent($0).path
       return (Self.physical(path) ?? path) + "/"
@@ -118,7 +123,7 @@ final class SessionObserver: @unchecked Sendable {
         tick += 1
       }
       timer.resume()
-      report("ready")
+      report("ready", [:])
     }
   }
 
@@ -155,9 +160,13 @@ final class SessionObserver: @unchecked Sendable {
     for path in pending { tail(path) }
     pending.removeAll()
     guard let line = tracker?.invokeMethod("snapshot", withArguments: [Date().timeIntervalSince1970 * 1000])?.toString(),
-          line != previous, AgentSnapshot(line) != nil else { return }
+          let snapshot = AgentSnapshot(line) else { return }
+    let ids = Set(snapshot.sessions.map(\.id))
+    origins = origins.filter { ids.contains($0.key) }
+    guard line != previous || origins != lastOrigins else { return }
+    lastOrigins = origins
     previous = line
-    report(line)
+    report(line, origins)
   }
 
   private func tail(_ path: String) {
@@ -187,6 +196,12 @@ final class SessionObserver: @unchecked Sendable {
       let start = offset > base ? (bytes.firstIndex(of: 10).map { $0 + 1 } ?? end) : 0
       if start < end {
         let id = SHA256.hash(data: Data((salt + path).utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+        // A resumed session's metadata can be far outside the 2 MiB activity tail.
+        if origins[id] == nil || base == 0 {
+          try handle.seek(toOffset: 0)
+          let head = try handle.read(upToCount: 256 * 1024) ?? Data()
+          origins[id] = SessionOrigin.read(head, provider: agent, filename: (path as NSString).lastPathComponent)
+        }
         let text = String(decoding: bytes[start..<end], as: UTF8.self)
         tracker?.invokeMethod("ingest", withArguments: [id, agent, text, Date().timeIntervalSince1970 * 1000])
       }

@@ -115,15 +115,18 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 #sessionBar button{background:none;border:none;box-shadow:none;color:#a33812}
 #sessionBar button:disabled{opacity:1;color:#565951}
 #sessionRows{display:grid;gap:4px;max-height:235px;overflow:auto}
-.sessionRow{display:grid;grid-template-columns:38px minmax(84px,1fr) minmax(100px,1fr) minmax(112px,1.3fr) 56px;gap:10px;align-items:center;padding:6px 10px;border:1px solid transparent;background:#eeede6;border-radius:10px}
+.sessionRow{display:grid;grid-template-columns:38px minmax(126px,1.7fr) minmax(92px,1fr) minmax(100px,1.2fr) 56px;gap:10px;align-items:center;padding:6px 10px;border:1px solid transparent;background:#eeede6;border-radius:10px}
 .sessionRow[data-status=idle]{order:1}.sessionRow[data-status=idle] span{color:#64645b}.sessionRow.featured{border-color:#e8b296;background:#fff6ed}
 .sessionRow canvas{width:38px;image-rendering:pixelated;padding:3px;background:black;border-radius:7px}
-.sessionInfo{display:grid;gap:2px;font-size:13px}
+.sessionInfo{display:grid;gap:2px;font-size:13px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sessionInfo bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#53564e;font-size:12px}
+.sessionInfo .openThread{grid-column:1;grid-row:auto;justify-self:start;background:none;border:none;box-shadow:none;color:#ab390e;padding:0;min-height:21px;font-size:12px}
+.sessionInfo .openThread:hover{text-decoration:underline}
 .sessionInfo span{font-size:12px;text-transform:capitalize;color:#126756}
 .sessionRow[data-status=error] span{color:#b22d21}
 .sessionRow input,.sessionRow select{background:#fffefa;border:1px solid #cccac1;border-radius:7px;height:33px;padding:5px 8px;font-size:13px;min-width:0;width:100%}
 .sessionRow input::placeholder{text-transform:none;font:12px -apple-system,sans-serif}
-@media(max-width:580px){.sessionRow{grid-template-columns:35px 1fr 60px;gap:5px 8px}.sessionRow input{grid-column:1/3;grid-row:2;width:48%}.sessionRow select{grid-column:2/4;grid-row:2;justify-self:end;width:70%}.sessionRow button{grid-column:3;grid-row:1}#sessionRows{max-height:277px}}
+@media(max-width:580px){.sessionRow{grid-template-columns:35px 1fr 60px;gap:5px 8px}.sessionRow input{grid-column:1/3;grid-row:2;width:48%}.sessionRow select{grid-column:2/4;grid-row:2;justify-self:end;width:70%}.sessionRow>button{grid-column:3;grid-row:1}#sessionRows{max-height:277px}}
 </style>
 <main>
 <header><h1><svg viewBox="0 0 15 13" aria-hidden="true"><path d="M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z"/><path fill="#fff" d="M4 6h2v4H4zm5 0h2v4H9z"/></svg>Pixel Desk</h1><button class="status" id="link">Offline preview</button></header>

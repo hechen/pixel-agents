@@ -2,6 +2,18 @@
 
 An open-source Mac menu-bar companion for the [Ulanzi TC002](https://github.com/UlanziTechnology/Ulanzi-U-Clock-TC002/blob/main/protocol/Ulanzi_TC002_protocol-http-mqtt_CN.md). It uses the factory firmware’s LAN API. No vendor app, broker, account or firmware change is required.
 
+## App updates
+
+Pixel Desk 0.9.2 and later check for stable releases on GitHub once a day while running. By default you decide when to install. For older versions, quit Pixel Desk and replace the app in Applications with the [current download](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip) once. Save any work in progress before restarting.
+
+Open the **Pixel Desk** app menu or right-click the menu bar icon.
+
+- **Check for Updates…** checks now, even if scheduled checks are off.
+- **Automatic Updates → Check Daily** turns scheduled checks on or off. Turning it off also turns off automatic installation.
+- **Automatic Updates → Install Automatically** lets the app download verified updates in the background and install them when you quit. macOS may still ask for authorization.
+
+[Sparkle](https://sparkle-project.org/) verifies the signed release feed and archive. GitHub receives a network request when the app checks for updates. The updater does not need clock credentials, prompts or session data. Plugin installations stay pinned until you update them separately. Development builds skip update checks.
+
 ## Ask your agent
 
 [Copy a ready-to-use prompt](https://github.com/hechen/pixel-desk#ask-your-agent) to configure MCP, create a character or report test progress. Pixel Office works without MCP.
@@ -17,6 +29,8 @@ An open-source Mac menu-bar companion for the [Ulanzi TC002](https://github.com/
 ### Pixel Office
 
 Choose **Agents → Pixel Office → Sessions** with **Automatic status** on. Every new local session gets its own row. Choose a character or enter a nickname of up to eight letters, numbers, spaces or hyphens. The clock uses cyan for Codex and orange for Claude Code. The dots show position in the rotation, up to 16 positions per group. Customize the cast from 12 built-in color variants or install characters from Marketplace. Default colors repeat after six sessions per provider. The app can show up to 128 active and recent sessions.
+
+**Codex 4 · Thinking** means the fourth slot assigned to a Codex session last reported a reasoning event. Slot numbers are temporary and can be reused. Look for the same number in Sessions. The Mac shows the starting project folder name when present in the local session metadata. Choose **Open in Codex** to jump to the matching thread. The button requires a verified Codex thread ID and the desktop app. Claude Code rows show the project when available. Project names stay on the Mac and are excluded from the clock, exports and nickname storage.
 
 Sessions rotate every five seconds. Completions and errors can interrupt for three seconds. **Pin** keeps one session visible while it is active. During rest the rotation continues and a pinned session takes priority again when it wakes. Resting rows expire ten minutes after their last event. Pins last for the current monitoring session. The last 256 nickname and character choices are stored on this Mac using salted session identifiers. Nicknames are visible on the clock and can appear in exported artwork.
 
@@ -76,6 +90,12 @@ open dist/PixelDesk.app
 ```
 
 The build script bundles the renderer and classifier before the Swift tests run. The resulting development app uses ad hoc signing. Node is needed for building, the CLI and the optional JavaScript examples. Pixel Office in the installed Mac app runs entirely on system frameworks. To build both architectures set `UNIVERSAL=1`. Maintainers can pass a Developer ID Application identity through `SIGNING_IDENTITY` to enable hardened runtime and timestamping. Verify both slices, submit a ZIP to Apple for notarization, staple and validate the app, then create a fresh ZIP from the stapled copy.
+
+### Sign a stable update
+
+Increment both the package version and the integer build number in `script/build_and_run.sh` before packaging a new Mac release. The universal build resolves Sparkle through Swift Package Manager. After stapling, place the final ZIP in its own directory and run `./script/sign-appcast.sh dist/release/PixelDesk-macOS.zip` with the path to that ZIP. The script verifies the embedded public key against the dedicated Keychain account and signs the archive and feed. Keep the private key in the signing Keychain.
+
+Create the GitHub release as a draft. Attach the exact `PixelDesk-macOS.zip`, `SHA256SUMS` and `appcast.xml` together to the matching version tag, then publish as latest. The updater reads [the latest release feed](https://github.com/hechen/pixel-desk/releases/latest/download/appcast.xml). Verify both signatures again on the downloaded files. Forks distributing a separate app must use their own bundle ID, update URL and signing keys.
 
 `npm run build` builds the self-contained website at dist/index.html and browser editor at dist/Studio.html. Serve statically or open locally. The website and editor are standalone. Live weather requires the internet. Running `swift script/check-render.swift dist/Studio.html` exercises the live renderer in WebKit and requests Seattle weather without changing the clock.
 

@@ -14,7 +14,7 @@ final class ActivityTests: XCTestCase {
     let source = try String(contentsOfFile: "dist/Activity.js", encoding: .utf8)
     let work = expectation(description: "Two sessions")
     let done = expectation(description: "Codex completed")
-    let watcher = try SessionObserver(home: home, salt: "fixture", source: source) { line in
+    let watcher = try SessionObserver(home: home, salt: "fixture", source: source) { line, _ in
       XCTAssertFalse(line.contains("private-name"))
       XCTAssertFalse(line.contains("swift test"))
       guard let packet = AgentSnapshot(line), packet.sessions.count == 2 else { return }

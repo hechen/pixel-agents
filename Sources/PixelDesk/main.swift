@@ -95,6 +95,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     contentRect: NSRect(x: 0, y: 0, width: 810, height: 790),
     styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
   private var status: NSStatusItem!
+  private var updates: AppUpdates?
   private let sources = PluginSources()
   private let device = Device()
   private let activity = Activity()
@@ -146,7 +147,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       arguments: [
         "details": [
           "active": running, "standalone": standalone, "index": playback.index,
-          "sessions": snapshot.sessions.map(\.fields), "focus": focused?.id ?? "",
+          "sessions": snapshot.sessions.map { activity.origins[$0.id]?.row($0) ?? $0.fields }, "focus": focused?.id ?? "",
           "pin": pager.pin ?? "", "automatic": automatic, "codex": snapshot.codex.rawValue, "claude": snapshot.claude.rawValue,
           "quiet": playback.quiet, "message": message,
         ] as [String: Any]
@@ -369,7 +370,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       item.target = self
       menu.addItem(item)
     }
-    menu.addItem(.separator())
+    if let updates { updates.addItems(to: menu) } else { menu.addItem(.separator()) }
     menu.addItem(
       withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q"
@@ -436,6 +437,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     let app = NSMenu()
     app.addItem(withTitle: "Show Pixel Desk", action: #selector(reveal), keyEquivalent: "0")
       .target = self
+    updates = AppUpdates()
+    updates?.addItems(to: app)
     app.addItem(
       withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
@@ -485,6 +488,18 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       let action = body["action"]
     else {
       replyHandler(nil, "Please try again.")
+      return
+    }
+    if action == "openThread" {
+      guard automatic, let id = body["id"],
+        snapshot.sessions.contains(where: { $0.id == id && $0.agent == .codex }),
+        let url = activity.origins[id]?.url
+      else { replyHandler(nil, "This Codex session is no longer available."); return }
+      guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.openai.codex")
+      else { replyHandler(nil, "Install the Codex desktop app to open this chat."); return }
+      NSWorkspace.shared.open([url], withApplicationAt: app, configuration: .init()) { _, error in
+        replyHandler(error == nil ? "" : nil, error == nil ? nil : "Could not open this chat in Codex.")
+      }
       return
     }
     if action == "contribute" {

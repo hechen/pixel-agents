@@ -38,6 +38,8 @@ Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tin
 2. Try the editor and save a GIF, even without a clock. To connect, put the TC002 on the same trusted network as your Mac. Click the connection label, enter its local IP and the last four characters of its device ID, and allow Local Network access if prompted.
 3. Pick a scene and send it. Select **Clock face** to show the time again. For agent activity, turn on **Automatic status** and start a new turn in Codex or Claude Code.
 
+**Updating from 0.9.1 or earlier?** Quit Pixel Desk and replace the app once with [the latest download](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip). Starting with 0.9.2, the app checks daily and asks before installing. Choose **Pixel Desk → Automatic Updates → Install Automatically** for hands-off updates. [Update settings](GUIDE.md#app-updates)
+
 The Mac app runs without Node.js or a vendor account. Calendar and media access are optional. [Release notes and SHA-256](https://github.com/hechen/pixel-desk/releases/latest) · [User guide](GUIDE.md) · [Build from source](GUIDE.md#build-and-test)
 
 ## Ask your agent
@@ -84,7 +86,7 @@ Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create 
 
 <p align="center"><img src="media/sessions.gif" width="648" alt="Four example sessions cycle through editing, building, testing and reading. Orbit finishes a turn."></p>
 
-**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Multiple Codex and Claude Code sessions can work side by side. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
+**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Each row shows the project folder when available. Choose **Open in Codex** to jump to that chat. Project names stay on your Mac. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
 
 <p align="center"><img src="media/pixel-office.gif" width="486" alt="Two characters at desks, with Sprig joining later. Simulated activity."></p>
 

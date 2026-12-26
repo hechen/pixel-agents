@@ -482,3 +482,11 @@ test('large artwork keeps every pixel in the copy fallback',async()=>{
  assert.equal(new URL(draft.url).searchParams.has('body'),false)
  assert.deepEqual((await readSubmission(issueFor(draft.body,p.author),[])).plugin,p)
 })
+
+test('Mac project metadata never changes rendered or exported session frames',()=>{
+ const session={agent:'codex',slot:4,state:'work',activity:'thinking'}
+ const named={...session,project:'Private project',canOpen:true}
+ for(const name of ['','DESK']){
+  assert.deepEqual(sessionFace(named,crew[0],name,0,1),sessionFace(session,crew[0],name,0,1))
+ }
+})
