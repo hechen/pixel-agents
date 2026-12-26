@@ -35,7 +35,7 @@ Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tin
 ## Get started on Mac
 
 1. [Download Pixel Desk](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip) for **macOS 14 or later** on Apple Silicon or Intel. Unzip it, move **Pixel Desk.app** to Applications and open it.
-2. Try the editor and save a GIF, even without a clock. To connect, put the TC002 on the same trusted network as your Mac. Click **Connect a clock…** and allow Local Network access if prompted. Pixel Desk listens for nearby clocks. Select the matching device ID ending and choose **Connect**. If the clock is missing, try **Scan again** or **Enter manually**.
+2. Try the editor and save a GIF, even without a clock. To connect, put the TC002 on the same trusted network as your Mac. Click **Connect a clock…** and allow Local Network access if prompted. Pixel Desk listens for nearby clocks. Select the matching device ID ending and choose **Connect**. Pixel Desk reconnects at launch, even after an IP change, when it can hear the clock on the network. If the clock is missing, try **Scan again** or **Enter manually**.
 3. Pick a scene and send it. Select **Clock face** to show the time again. For agent activity, turn on **Automatic status** and start a new turn in Codex or Claude Code.
 
 **Updating from 0.9.1 or earlier?** Quit Pixel Desk and replace the app once with [the latest download](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip). Starting with 0.9.2, the app checks daily and asks before installing. Choose **Pixel Desk → Automatic Updates → Install Automatically** for hands-off updates. [Update settings](GUIDE.md#app-updates)

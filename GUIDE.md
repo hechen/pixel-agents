@@ -28,9 +28,11 @@ Open the **Pixel Desk** app menu or right-click the menu bar icon.
 
 ### Finding your clock
 
-The Mac and clock need to be on the same trusted network. The factory TC002 announces itself over UDP port 55555. Pixel Desk listens only while the Nearby tab is scanning. It checks the full advertised device ID against the clock before saving the pairing. Connecting leaves the clock display unchanged.
+The Mac and clock need to be on the same trusted network. The factory TC002 announces itself over UDP port 55555. Pixel Desk listens while the Nearby tab scans and when the saved address fails at launch. It checks the full advertised device ID against the clock before saving the pairing. Connecting leaves the clock display unchanged.
 
-If the list is empty, check **System Settings → Privacy & Security → Local Network → Pixel Desk**, then choose **Scan again**. Guest networks and separate subnets can block announcements. Use **Enter manually** with the clock’s local IPv4 address and the last four hexadecimal characters of its device ID. If the router assigns a new address, select the clock again in Nearby. Pixel Desk verifies the full saved ID before writing to the clock.
+After you pair once, Pixel Desk checks the saved address each time it launches. If that address times out or belongs to a different device, the app listens for the same clock for six seconds. It verifies the full device ID at the new address before saving it. A matching four-character ending alone cannot switch your pairing. If the clock is offline or announcements are blocked, Pixel Desk keeps the last saved address.
+
+If the list is empty, check **System Settings → Privacy & Security → Local Network → Pixel Desk**, then choose **Scan again**. Guest networks and separate subnets can block announcements. Use **Enter manually** with the clock’s local IPv4 address and the last four hexadecimal characters of its device ID. Pixel Desk verifies the full saved ID before writing to the clock.
 
 ### Pixel Office
 

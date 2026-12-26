@@ -307,6 +307,7 @@ async function act(action,p=clip){
    if(['check','show','home','connect'].includes(action)){
      el('link').textContent=result;el('link').classList.add('online')
      note(action==='show'?'Sent '+name+' to the clock.':action==='home'?'Clock face selected.':'')
+     if(action==='check')return true
    }else if(action==='load'){
      if(result)importFile(result);else note('')
    }else{
@@ -338,8 +339,8 @@ if(bridge){
      return act('live',JSON.stringify({interval:60,items:[{name:live.title(d).slice(0,48),live:JSON.stringify(d)}]}))
    }catch(e){note(e.message,true)}
  };el('toggle').onclick=()=>act(auto?'stop':'start')
- act('check').then(async()=>{
-   if(window.resumeAutomatic)await act('start')
+ act('check').then(async connected=>{
+   if(connected&&window.resumeAutomatic)await act('start')
    if(window.startPreset==='playlist'&&!list.empty){
      el('runList').click()
    }else if(window.startPreset==='desk'&&list.empty){
