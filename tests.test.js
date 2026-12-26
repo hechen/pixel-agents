@@ -435,3 +435,50 @@ test('website converts editor art to validated animation and four-pose listings'
  pixels[1]=16
  assert.throws(()=>make('frames'))
 })
+
+import {prepareSubmission,readSubmission,decodePreview} from './site/submission.js'
+import {readFileSync} from 'node:fs'
+const registry=JSON.parse(readFileSync('registry.json','utf8')).plugins
+const issueFor=(body,login)=>({state:'open',user:{login},body})
+test('prepares a GitHub issue and round-trips the listing and verified identity',async()=>{
+ for(const p of registry){
+  const {url,body,prefilled}=await prepareSubmission(p,[],'https://github.com/example/feed','Read the local clock. No network calls.')
+  const link=new URL(url)
+  assert.equal(link.origin+link.pathname,'https://github.com/hechen/pixel-desk/issues/new')
+  assert.ok(url.length<=5200)
+  if(prefilled)assert.equal(link.searchParams.get('body'),body)
+  const result=await readSubmission(issueFor(body.replaceAll('\n','\r\n'),p.author.toUpperCase()),[])
+  assert.deepEqual(result.plugin,p)
+  assert.deepEqual(result.catalog.plugins,[p])
+ }
+})
+test('rejects stale, edited or unauthorized submissions and missing feed details',async()=>{
+ const p=manifest({...authoring,type:'card'},null,[])
+ const {body}=await prepareSubmission(p,[])
+ const issue=issueFor(body,p.author)
+ await assert.rejects(readSubmission({...issue,user:{login:'someone-else'}},[]),/author/)
+ await assert.rejects(readSubmission({...issue,state:'closed'},[]))
+ await assert.rejects(readSubmission({...issue,pull_request:{}},[]))
+ await assert.rejects(readSubmission(issueFor(body.replace(p.name,'Other'),p.author),[]))
+ await assert.rejects(readSubmission(issueFor(body.split('I have permission')[0],p.author),[]))
+ await assert.rejects(readSubmission(issue,[p]))
+ const update={...p,version:2}
+ assert.equal((await readSubmission(issueFor((await prepareSubmission(update,[p])).body,p.author),[p])).plugin.version,2)
+ const feed=manifest({...authoring,type:'feed',port:'43791'},null,[])
+ await assert.rejects(prepareSubmission(feed,[]))
+ await assert.rejects(prepareSubmission(feed,[],'https://example.com/?token=private','setup'))
+ await assert.rejects(prepareSubmission(feed,[],'https://example.com/feed',''))
+ await assert.rejects(decodePreview('not:a:preview'))
+})
+test('large artwork keeps every pixel in the copy fallback',async()=>{
+ let seed=7
+ const frames=Array.from({length:32},()=>Array.from({length:832},()=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  return (seed>>>28).toString(16)
+ }).join(''))
+ const p={...manifest({...authoring,type:'card'},null,[]),scene:{type:'frames',frames,delay:120}}
+ const draft=await prepareSubmission(p,[])
+ assert.equal(draft.prefilled,false)
+ assert.equal(new URL(draft.url).searchParams.has('body'),false)
+ assert.deepEqual((await readSubmission(issueFor(draft.body,p.author),[])).plugin,p)
+})

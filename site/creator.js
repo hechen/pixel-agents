@@ -27,7 +27,7 @@ export function manifest(values,draft,listings){
  return checkPlugin({id,name:name.trim(),author:author.trim(),description:description.trim(),version:1,scene:makeScene(values,draft)})
 }
 
-export function creator(el,listings,show,download){
+export function creator(el,listings,show,download,review){
  const form=el('builder'),problem=el('problem')
  const values=()=>Object.fromEntries(new FormData(form))
  let pack=null
@@ -43,6 +43,7 @@ export function creator(el,listings,show,download){
   catch(e){show(null);problem.textContent=e.message}
  }
  el('make').onclick=()=>{el('creator').showModal();preview()}
+ el('submitPlugin').onclick=()=>el('make').click()
  el('useDraft').onclick=()=>{
   try{
    const saved=localStorage.getItem('draft')
@@ -57,12 +58,17 @@ export function creator(el,listings,show,download){
   if(file?.size>65000){show(null);problem.textContent='Choose a pack under 65 KB.';return}
   try{if(file){const text=await file.text();if(e.target.files[0]!==file)return;pack=text}preview()}catch{problem.textContent='Could not read this file.'}
  }
+ el('review').onclick=()=>{
+  if(!form.reportValidity())return
+  try{review(manifest(values(),pack,listings))}
+  catch(e){problem.textContent=e.message}
+ }
  form.onsubmit=e=>{
   e.preventDefault()
   try{
    const p=manifest(values(),pack,listings)
    download(p.id+'.json',JSON.stringify(p,null,2))
-   problem.textContent='Exported '+p.id+'.json. Follow the submission guide to share it.'
+   problem.textContent='Exported '+p.id+'.json. Choose Submit for review to share it.'
   }catch(e){problem.textContent=e.message}
  }
 }

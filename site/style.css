@@ -142,3 +142,21 @@ form input,select{display:block;background:white;font-weight:500;border-radius:8
 }
 @media(max-width:390px){.hero .button{font-size:13px;padding:9px}.hero .button svg{width:17px}.intro p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.mini{transform:none}}
+#reviewName{margin:18px 0 6px}
+#reviewMeta{font:13px var(--mono);overflow-wrap:anywhere}
+#reviewDescription,.notice,#previewJSON{overflow-wrap:anywhere}
+#submission .notice{padding:13px;background:#e5f4ff;border-radius:9px;font-size:14px;margin:16px 0}
+#submission .permission{display:flex;gap:11px;align-items:flex-start;margin:17px 0}
+#consent{width:19px;height:19px;margin:1px 0;flex-shrink:0;accent-color:var(--ink)}
+textarea{font:inherit;font-weight:450;width:100%;resize:vertical;display:block;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #a6ada9;background:#fff}
+#submission details,#long{margin:16px 0}
+#submission summary{cursor:pointer;font-weight:680;font-size:14px}
+#previewJSON,#payload{font:13px/1.6 var(--mono);white-space:pre-wrap}
+#submission [aria-disabled=true]{background:#ebe8dd;box-shadow:none;transform:none;border-color:#b4b5af;color:#646868;cursor:default}
+#fileError,#submissionError{color:#983313;font-weight:650}
+#fileError{font-size:15px;margin-bottom:0}
+@media(max-width:430px){#submission .button,#builder .button{font-size:14px;padding:9px 10px;gap:6px}#submission .buttons,#builder .buttons{gap:9px}}
+
+#submitPlugin{background:#ffe5ce;border-color:#d7a582;white-space:nowrap}
+.filters .marketLinks{flex:none;gap:15px}
+@media(max-width:680px){#market .filters{align-items:flex-start;flex-wrap:wrap;gap:11px}}

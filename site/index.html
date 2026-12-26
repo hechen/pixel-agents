@@ -55,14 +55,14 @@
 <section class="wrap section" id="market">
 <div class="heading"><h2>Plugin marketplace</h2>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="Search plugins" aria-label="Search plugins or creators"></label></div>
-<div class="filters"><div id="filters" role="group" aria-label="Filter plugins"></div><span id="total" role="status"></span></div>
+<div class="filters"><div id="filters" role="group" aria-label="Filter plugins"></div><div class="marketLinks"><span id="total" role="status"></span><button id="submitPlugin">+ Submit a plugin</button></div></div>
 <div id="list" class="shelf"></div>
 <div hidden id="none">No matching plugins. <button class="text" id="reset">Clear filters</button></div>
 </section>
 <section class="maker" id="create"><div class="wrap">
-<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, build a character for Pixel Office, or connect a live feed. Preview it here and submit it on GitHub for review.</p>
+<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, build a character for Pixel Office, or connect a live feed. Preview it here, then confirm your submission on GitHub. No fork or pull request needed.</p>
 <div class="buttons"><button class="button orange" id="make">Create plugin <svg><use href="#go"/></svg></button><button id="sdk" class="button">Download SDK ↓</button></div>
-<div class="resources"><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md">Submission guide ↗</a><a href="https://github.com/hechen/pixel-desk/blob/main/AGENT_SETUP.md">Build with AI ↗</a></div></div>
+<div class="resources"><button class="text" id="upload">Submit plugin JSON</button><input type="file" accept=".json" id="manifest" hidden><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md">Submission guide ↗</a><a href="https://github.com/hechen/pixel-desk/blob/main/AGENT_SETUP.md">Build with AI ↗</a></div><p id="fileError" role="alert" hidden></p></div>
 <div class="mini"><canvas width="520" height="160" id="office" aria-label="Two Pixel Office characters at work"></canvas><div>Pixel Office <span>4 poses · 13 × 13 px</span></div></div>
 </div></section>
 <section class="wrap section" id="collection">
@@ -90,8 +90,30 @@
 <label id="feed" hidden>Local port<input type="number" name="port" min="1024" max="65535" value="43791"><small>This card previews your data. Run a separate loopback server using the TypeScript SDK to supply live values.</small></label>
 <div id="art" hidden><p id="how"></p><div class="resources"><button type="button" class="text" data-editor>Draw in the editor ↗</button><button type="button" class="text" id="useDraft">Use current drawing</button></div><label>Choose a saved .pixel.json pack<input type="file" id="pack" accept=".json"></label></div>
 <p role="status" id="problem"></p>
-<div class="buttons"><button class="button orange" type="submit">Export plugin ↓</button><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="text">Submit for review ↗</a></div>
-<small>Export creates a local JSON file. Add it to the registry in a pull request to publish it.</small>
+<div class="buttons"><button class="button orange" type="button" id="review">Submit for review <svg><use href="#go"/></svg></button><button class="button" type="submit">Export JSON ↓</button></div>
+<small>Review your listing before sharing it. Export JSON keeps a local copy for the <a class="text" href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">pull request route</a>.</small>
 </form></dialog>
+<dialog id="submission" aria-label="Review plugin">
+<div class="top"><span id="reviewHeading">Review submission</span><button data-close aria-label="Close review">×</button></div>
+<section class="inside">
+<div class="screen"><canvas width="520" height="160" id="reviewCanvas" aria-label="Submitted plugin preview"></canvas></div>
+<h3 id="reviewName"></h3><div id="reviewMeta"></div><p id="reviewDescription"></p>
+<form id="confirm">
+<div id="feedNotes" hidden>
+<label>Public source code<input type="url" name="source" maxlength="300" placeholder="https://github.com/user/project"></label>
+<label>Setup and data use<textarea name="setup" maxlength="600" rows="3" placeholder="How to start it, what data it reads and which services it contacts"></textarea></label></div>
+<div class="notice">GitHub will open a public issue draft. Sign in as <strong id="login"></strong>, review it, then choose <strong>Create</strong>. Keep secrets and private data out. A maintainer reviews each submission before publication.</div>
+<label class="permission"><input required type="checkbox" id="consent"><span>I have permission to share this plugin and allow distribution in the Pixel Desk catalog.</span></label>
+<p id="submissionError" role="alert" hidden></p>
+<div id="long" hidden><p>This artwork is too large to prefill. Copy the submission, then paste it into the issue description on GitHub.</p>
+<details><summary>View submission text</summary><textarea id="payload" aria-label="Submission text" readonly rows="5"></textarea></details>
+<button type="button" class="button" id="copyIssue">Copy submission</button></div>
+<div class="buttons"><button type="button" class="button" data-close>Back</button><a id="continue" class="button orange" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg><use href="#hub"/></svg>Continue to GitHub ↗</a></div>
+<small id="submissionStatus" role="status">Confirm permission to continue.</small>
+</form>
+<div id="previewInfo" hidden><small>Unreviewed preview. This page displays data only. Nothing is installed or sent to a clock.</small>
+<details><summary>View plugin JSON</summary><pre id="previewJSON"></pre></details>
+</div>
+</section></dialog>
 <script>/*SITE*/</script>
 </body></html>
