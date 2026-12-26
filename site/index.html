@@ -60,7 +60,7 @@
 <div hidden id="none">No matching plugins. <button class="text" id="reset">Clear filters</button></div>
 </section>
 <section class="maker" id="create"><div class="wrap">
-<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, build a character for Pixel Office, or connect a live feed. Preview it here, then confirm your submission on GitHub. No fork or pull request needed.</p>
+<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, build a character for Pixel Office, or show live data from a program on your Mac. Preview it here, then confirm your submission on GitHub. No fork or pull request needed.</p>
 <div class="buttons"><button class="button orange" id="make">Create plugin <svg><use href="#go"/></svg></button><button id="sdk" class="button">Download SDK ↓</button></div>
 <div class="resources"><button class="text" id="upload">Submit plugin JSON</button><input type="file" accept=".json" id="manifest" hidden><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md">Submission guide ↗</a><a href="https://github.com/hechen/pixel-desk/blob/main/AGENT_SETUP.md">Build with AI ↗</a></div><p id="fileError" role="alert" hidden></p></div>
 <div class="mini"><canvas width="520" height="160" id="office" aria-label="Two Pixel Office characters at work"></canvas><div>Pixel Office <span>4 poses · 13 × 13 px</span></div></div>
@@ -68,7 +68,11 @@
 <section class="wrap section" id="collection">
 <div class="heading"><h2>Inside Pixel Desk</h2><button class="button" data-editor>Open pixel editor <svg><use href="#go"/></svg></button></div>
 <p>Try the built-in displays with sample data, or remix an animation in your browser.</p>
-<div class="filters"><div id="tools"></div></div><div class="shelf" id="builtins"></div>
+<div class="filters"><div id="tools"></div></div>
+<details class="feedGuide"><summary>What is a local feed?</summary>
+<p>Say you’re running 24 tests on your Mac. A small helper program can tell Pixel Desk how many passed. The clock shows “18/24” and a progress bar while you keep working.</p>
+<p>Pixel Desk checks the helper on your Mac about every 10 seconds. Installing the plugin sets up the connection. You start the helper separately. Choose a card, animation or character if you want something that works on its own.</p>
+<a href="https://github.com/hechen/pixel-desk/tree/main/sdk" class="text">Try the Day Progress example ↗</a></details><div class="shelf" id="builtins"></div>
 <button class="button" id="more">Show all packs and effects</button>
 </section>
 </main>
@@ -87,7 +91,7 @@
 <label>Description<input required maxlength="144" name="description" placeholder="What will people see?"></label>
 <div id="lines"><div class="pair"><label>Top row<input name="label" value="READING" maxlength="13"></label><label>Bottom row<input name="value" value="ONE CHAPTER" maxlength="13"></label></div>
 <label>Highlight<select name="accent"><option>cyan</option><option>gold</option><option>green</option><option>pink</option><option>red</option><option>violet</option></select></label></div>
-<label id="feed" hidden>Local port<input type="number" name="port" min="1024" max="65535" value="43791"><small>This card previews your data. Run a separate loopback server using the TypeScript SDK to supply live values.</small></label>
+<label id="feed" hidden>Local port<input type="number" name="port" min="1024" max="65535" value="43791"><small>A local feed lets a program on your Mac show live data, like the number of passing tests. Pixel Desk checks it about every 10 seconds. This card is a sample. Installing the plugin only sets the port.</small></label>
 <div id="art" hidden><p id="how"></p><div class="resources"><button type="button" class="text" data-editor>Draw in the editor ↗</button><button type="button" class="text" id="useDraft">Use current drawing</button></div><label>Choose a saved .pixel.json pack<input type="file" id="pack" accept=".json"></label></div>
 <p role="status" id="problem"></p>
 <div class="buttons"><button class="button orange" type="button" id="review">Submit for review <svg><use href="#go"/></svg></button><button class="button" type="submit">Export JSON ↓</button></div>
@@ -102,7 +106,7 @@
 <div id="feedNotes" hidden>
 <label>Public source code<input type="url" name="source" maxlength="300" placeholder="https://github.com/user/project"></label>
 <label>Setup and data use<textarea name="setup" maxlength="600" rows="3" placeholder="How to start it, what data it reads and which services it contacts"></textarea></label></div>
-<div class="notice">GitHub will open a public issue draft. Sign in as <strong id="login"></strong>, review it, then choose <strong>Create</strong>. Keep secrets and private data out. A maintainer reviews each submission before publication.</div>
+<div class="notice">GitHub will open a public issue draft. Sign in as <strong id="login"></strong>, review it, then choose <strong>Create</strong>. Keep secrets and private data out. GitHub checks your submission and publishes it after owner approval.</div>
 <label class="permission"><input required type="checkbox" id="consent"><span>I have permission to share this plugin and allow distribution in the Pixel Desk catalog.</span></label>
 <p id="submissionError" role="alert" hidden></p>
 <div id="long" hidden><p>This artwork is too large to prefill. Copy the submission, then paste it into the issue description on GitHub.</p>

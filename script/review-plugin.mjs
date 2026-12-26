@@ -1,7 +1,7 @@
 // Review a public issue against the current registry. Never execute contributor code.
 import {appendFileSync,readFileSync,writeFileSync} from 'node:fs'
 import {parseRegistry} from '../sdk/src/registry.js'
-import {readSubmission} from '../site/submission.js'
+import {readSubmission,encodePreview} from '../site/submission.js'
 
 const [number,option]=process.argv.slice(2)
 async function submission(){
@@ -20,8 +20,19 @@ try{
  const title=p.id+' v'+p.version+' by '+p.author
  console.log('Validated '+title+'. Review the artwork, rights and any companion before publishing.')
  if(number==='--event'){
-  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-   '### Validated '+title+'\n\nCheck the preview and distribution rights on the issue. For feeds, review the source and data use separately. This check does not publish anything.\n')
+  if(process.env.GITHUB_STEP_SUMMARY){
+   const code=await encodePreview(p)
+   const prior=current.plugins.find(entry=>entry.id===p.id)
+   const issueURL='https://github.com/hechen/pixel-desk/issues/'+issue.number
+   const previewURL='https://hechen.github.io/pixel-desk/#preview/'+code
+   const summary=[
+    '### '+(prior?'Update from v'+prior.version:'New plugin')+' · '+title,
+    '[Preview the submitted pixels]('+previewURL+') · [Read issue #'+issue.number+']('+issueURL+')',
+    'Check the artwork, authorship and rights.'+(p.scene.type==='feed'?' Inspect the companion source and setup in the issue. No companion code is run.':''),
+    'Choose **Review deployments → plugin-review → Approve and deploy** to publish this version. Reject to keep it out of the marketplace.'
+   ]
+   appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n\n')+'\n')
+  }
  }else if(option==='--save'){
   const path=p.id+'.local.json'
   writeFileSync(path,JSON.stringify(p,null,2)+'\n',{flag:'wx'})
