@@ -2,6 +2,10 @@
 
 Use an original animation, a two-line card or a local feed. The app reads a reviewed JSON catalog from this repository. An install saves the selected version on the Mac. The app never runs code from a listing.
 
+## Submit a Pixel Office character
+
+Use [the character guide](sdk/README.md#pixel-office-characters) to create a four-pose sheet in the editor or TypeScript. Use an ID beginning with `office-` for characters. The validator checks every pose and the reserved rows. Normal animations still use the full 52 × 16 canvas. Generate your own manifest and follow steps 3–5 below using that file. Include all four poses in the PR preview and confirm you have permission to distribute the artwork.
+
 ## Submit a card in five minutes
 
 1. [Fork this repository](https://github.com/hechen/pixel-agents/fork) and clone your fork. Use Node 24 or later.

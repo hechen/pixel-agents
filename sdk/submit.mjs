@@ -1,7 +1,13 @@
+import {checkSheet,isCharacter} from './src/office.js'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {parseRegistry,checkPlugin,checkChanges} from './src/registry.js'
 
-const read=file=>parseRegistry(readFileSync(file,'utf8'))
+function checkOffice(p){ if(isCharacter(p))checkSheet(p.scene) }
+function read(file){
+ const data=parseRegistry(readFileSync(file,'utf8'))
+ data.plugins.forEach(checkOffice)
+ return data
+}
 const [cmd,path,registry='registry.json']=process.argv.slice(2)
 try{
  if(cmd==='check'){
@@ -10,6 +16,7 @@ try{
    console.log('Validated '+data.plugins.length+' plugins.')
  }else if(cmd==='add'&&path){
    const p=checkPlugin(JSON.parse(readFileSync(path,'utf8')))
+   checkOffice(p)
    const data=read(registry)
    const entries=data.plugins.filter(v=>v.id!==p.id)
    entries.push(p)

@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="#pixel-office"><strong>Pixel Office</strong></a> ·
   <a href="#pixel-marketplace"><strong>Plugins</strong></a> ·
   <a href="#put-github-on-your-clock"><strong>GitHub Stats</strong></a> ·
   <a href="examples/mcp/README.md"><strong>MCP</strong></a> ·
@@ -29,6 +30,16 @@
 Pixel Agents works with the **factory firmware**. Leave Ulanzi’s app closed. See when Codex or Claude Code finishes a task, check a GitHub Actions run, then let the clock return to your playlist.
 
 The **Mac app is in private preview**. The [plugin registry](registry.json) and [TypeScript SDK](sdk/README.md) are public. You can build and test a feed today, even without a clock.
+
+## Pixel Office
+
+<p align="center"><img src="media/pixel-office.gif" width="648" alt="Codex and Claude Code work at two desks, finish independently and welcome Sprig. Simulated activity."></p>
+
+**Codex sits on the left. Claude Code sits on the right.** In the private Mac preview (0.7+), open **Agents → Pixel Office** and enable **Automatic status**. Each desk follows new local session events independently. When one agent finishes, its character jumps while the other keeps working. A red cross signals cancellation or an agent error. When both rest, the playlist resumes. With no playlist, the office sleeps.
+
+The built-in watcher needs no hooks or MCP configuration. It reads local session logs and passes only lifecycle states to the app. A completed turn says nothing about whether your tests passed. The animation above uses simulated activity.
+
+**Adopt Sprig** from **Marketplace → Sprig → Install** and choose **Use for Codex** or **Use for Claude**. To make your own, [draw four poses or start with TypeScript](sdk/README.md#pixel-office-characters), then [submit an animation](CONTRIBUTING.md). All artwork is data. Installing a character gives it no access to sessions.
 
 ## Pixel marketplace
 

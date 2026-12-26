@@ -47,3 +47,40 @@ See src/protocol.js for the validator shared with the app. A feed is a separate 
 Use the [submission guide](https://github.com/hechen/pixel-agents/blob/main/CONTRIBUTING.md) and fork the public catalog. The manifest and command line helper are included here. From the root of the fork, copy sdk/examples/card.json to my.local.json. Set your own ID, author, name, description and scene. Run `node sdk/submit.mjs add my.local.json` and `node sdk/submit.mjs check`. Submit the resulting registry.json change for review.
 
 Local feeds can ship a preview and port. Installing a feed never starts a server. Static card and frame plugins work without a companion.
+
+## Pixel Office characters
+
+Mac preview 0.7 understands a four-pose sheet inside an ordinary marketplace animation. This convention is experimental. Older hosts can display the whole sheet. Each frame contains **idle, work, done, error** from left to right, one 13 × 13 square per pose. Keep the last three rows empty for desks and include visible pixels in every pose. Idle means resting. Work covers an active turn. Done marks a finished turn. Error covers cancellation or an observed agent error.
+
+From the public repository root, copy [the Sprig example](examples/office.ts) to a file beside it. Choose your own ID beginning with `office-`, author, name, description and pixel art. The draw callback gets a pose, a zero-based frame number and a dot function. Coordinates run from 0 through 12. Palette index 0 is empty. This example draws a blinking face.
+
+```ts
+import {character} from '../src/office.js'
+
+const scene = character(8, 120, (pose, tick, dot) => {
+  const ink = pose === 'error' ? 6 : pose === 'done' ? 14 : 8
+  const y = pose === 'done' && tick < 4 ? 3 : 5
+  for (let x = 2; x <= 10; x++) {
+    dot(x, y, ink)
+    dot(x, y + 6, ink)
+  }
+  for (const x of [4, 8]) {
+    dot(x, y + 2, ink)
+    if (pose !== 'idle' && tick !== 7) dot(x, y + 3, ink)
+  }
+})
+```
+
+Use 1–32 frames. Both desks share a 32-frame loop sampled every 120 ms. Choose 4, 8, 16 or 32 frames at 120 ms to loop smoothly. Other timing is sampled and may skip frames or restart early. Run `node sdk/examples/office.ts > sprig.local.json` to inspect the generated example. From the standalone SDK folder omit the leading `sdk/`.
+
+### Draw instead of coding
+
+In the Mac app choose **Agents → Pixel Office → Edit sheet**. The four poses occupy columns 0–12, 13–25, 26–38 and 39–51 in rows 0–12. Use only the first 16 palette swatches including the eraser. Click **Save pack**. This exports an editable draft. To publish a general animation, use the full canvas and choose an ID without the office prefix.
+
+```sh
+node sdk/from-pack.mjs my.pixel.json office-moss your-login "Moss" "A tiny green helper." > moss.local.json
+node sdk/submit.mjs add moss.local.json
+node sdk/submit.mjs check
+```
+
+Replace the draft filename, ID, GitHub login and description with your own. In a fork of the public repository, review the registry diff and submit only registry.json. Append a version number after the description for updates. The character receives no session data. Only pixels are installed.
