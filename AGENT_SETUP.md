@@ -9,6 +9,13 @@ Use this guide for the task the user chose. The repository includes the Mac app,
 3. Extract with `ditto -x -k PixelDesk-macOS.zip .`. Run `codesign --verify --deep --strict "Pixel Desk.app"` and `spctl --assess --type execute -vv "Pixel Desk.app"`. Check the identifier is `app.hechen.pixeldesk` and Gatekeeper accepts the notarized Developer ID signature from Chen He. Stop on any mismatch. Keep quarantine and security settings intact.
 4. Install in Applications if writable, or the user's Applications folder. Leave pairing and optional permissions to the user. Do not send anything to a device as part of installation.
 
+## Preview Day Progress
+
+1. Check port `43791` on this Mac. If occupied, verify whether it already serves Day Progress. Reuse a working instance. Leave unrelated processes alone.
+2. If free, review [the example](sdk/examples/desk.ts) and use Node.js 24+ to run `npm start` in `sdk/`. No package installation, account, MCP configuration or clock address is needed. Keep the process available for the preview and avoid installing a login item.
+3. Run `curl -fsS --max-time 3 http://127.0.0.1:43791/pixel-desk/v1`. Check for a version 1 card labeled `DAY PROGRESS` with the percentage for the Mac’s local time.
+4. Give the user the [preview steps](README.md#try-a-local-feed) and explain how to stop the process you started. Leave the live display unchanged unless the user asks to replace it.
+
 ## Connect the MCP server
 
 1. Reuse a clean checkout of [Pixel Desk](https://github.com/hechen/pixel-desk) or clone it to a stable directory. Preserve local changes. Check for Node 24 or later. Review the local server, dependencies and [MCP guide](examples/mcp/README.md).

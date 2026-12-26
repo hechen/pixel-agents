@@ -63,6 +63,15 @@ settings, and test the connection. Show me what works and anything that
 needs a restart. Leave my current clock display alone.
 ```
 
+**Preview a [local feed](#try-a-local-feed) on my Mac**
+
+```text
+Follow AGENT_SETUP.md in https://github.com/hechen/pixel-desk to run
+Day Progress. Check whether it's already running on port 43791 first.
+Verify the percentage, tell me how to preview it and how to stop it.
+Leave my current clock display alone.
+```
+
 **Make my own Pixel Office character**
 
 ```text
@@ -102,11 +111,46 @@ Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create 
 | 16 frames · 170 ms per frame | [View the submission](https://github.com/hechen/pixel-desk/pull/1) |
 | **Night Signal** | **Day Progress** |
 | ![Thirteen columns of light rising and falling](media/night-signal.gif) | ![Day Progress sample showing 68 percent of the day elapsed](media/day-progress.gif) |
-| 16 frames · 110 ms per frame | [Run the local feed](sdk/examples/desk.ts) |
+| 16 frames · 110 ms per frame | [Try Day Progress](#try-a-local-feed) |
 
 [Explore plugins on the web](https://hechen.github.io/pixel-desk/#market) and click **Install** to open a listing in Pixel Desk 0.9.1 or later. Check the author and preview, then confirm **Install** on your Mac. You can also use **Marketplace → Discover → Install** inside the app. [Create a plugin](https://hechen.github.io/pixel-desk/#create) to export your own listing for review.
 
-Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed, start its companion and choose **Set up → Connect**.
+Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed like Day Progress, [start the companion program](#try-a-local-feed) before choosing **Set up → Connect**.
+
+## Try a local feed
+
+A **local feed** lets a program on your Mac supply the numbers or pixels you want to see. A test runner could show **18/24 passed**. [Day Progress](sdk/examples/desk.ts) shows how much of today has elapsed. At noon it reads **50% OF DAY**.
+
+**Seeing “Feed offline” next to a green clock connection?** The green dot means Pixel Desk can reach your clock. The feed needs a separate program on your Mac. Installing Day Progress adds the listing and port number. You start the program yourself.
+
+### Start Day Progress
+
+With Git and [Node.js 24 or later](https://nodejs.org/) installed, paste this into Terminal. If you already have the repository, just run `npm start` inside its `sdk` folder.
+
+```sh
+git clone https://github.com/hechen/pixel-desk.git &&
+cd pixel-desk/sdk &&
+npm start
+```
+
+1. Leave Terminal open. In Pixel Desk, choose **Plugins → Local feed**.
+2. Enter **43791** and click **Connect** or **Retry**. Check the percentage in the Mac preview. You can do this without a clock.
+3. To put it on your clock, click **Start live display** or **Update live display**. Updating replaces whatever is live, including Weather.
+4. To finish, choose **Stop live display** if you started it, then press **Control-C** in the Terminal running the example.
+
+### If the feed stays offline
+
+Open [the local feed](http://127.0.0.1:43791/pixel-desk/v1) in a browser on the same Mac, or run this in a second Terminal window.
+
+```sh
+curl http://127.0.0.1:43791/pixel-desk/v1
+```
+
+- **You see `DAY PROGRESS`** — Check the port in Pixel Desk and click **Retry**. Pixel Desk checks about every ten seconds. The percentage changes roughly every 14 minutes.
+- **Connection refused** — Check the first Terminal for errors. Closing it stops the example. Run `npm start` again in the `sdk` folder.
+- **`EADDRINUSE`** — A program already uses that port. If the response shows Day Progress, use the running copy. Otherwise leave that program alone and try [animated waves](sdk/examples/tide.ts) with `node examples/tide.ts` in the `sdk` folder on port **43792**.
+
+Want your own data? Start with the [local JSON format](sdk/README.md) or [connect an AI agent over MCP](examples/mcp/README.md).
 
 ## Put GitHub on your clock
 
@@ -152,7 +196,7 @@ Choose **Set up → Connect** for the GitHub Stats listing on 0.5, or connect **
 
 The app saves a local copy of the version you choose. You decide when to update. Removing a plugin leaves your artwork and playlists intact.
 
-Listings contain data only. Pixel Desk never downloads and runs a plugin script. A **local feed** lets another program on your Mac send live updates to the clock. For example, a test runner could show **18/24** with a progress bar. Start the helper, then choose **Plugins → Local feed → Connect**. Pixel Desk checks the helper on your Mac about every ten seconds. Review a companion before starting it and keep secrets out of feed responses and submissions.
+Listings contain data only. Pixel Desk never downloads and runs a plugin script. Review a [local feed](#try-a-local-feed) companion before starting it and keep secrets out of feed responses and submissions.
 
 </details>
 
