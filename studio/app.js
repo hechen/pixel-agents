@@ -238,6 +238,11 @@ const showCommunity=community(el('market'),{
  mac:!!bridge,open:openPlugin,onCharacters:desks.install,onStats:live.source.enableStats,
  submit:url=>bridge?bridge.postMessage({action:'contribute'}):window.open(url,'_blank','noopener,noreferrer')
 })
+window.reviewPlugin=id=>{
+ if(typeof id!=='string'||!/^[a-z][a-z0-9-]{2,47}$/.test(id))return
+ switchTab('market')
+ showCommunity.review(id)
+}
 el('findCast').onclick=()=>{
  switchTab('market')
  const search=el('market').querySelector('.community input')

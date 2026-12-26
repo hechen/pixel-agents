@@ -410,3 +410,28 @@ test('each session renders its own 52 × 16 activity page',()=>{
    assert.equal(p.frames[0].length,832)
  }
 })
+
+import {manifest} from './site/creator.js'
+const authoring={name:'Night Read',author:'reader',description:'Read a chapter.',label:'BOOK',value:'ONE CHAPTER',accent:'green'}
+test('website exports standalone cards and local feed previews',()=>{
+ const card=manifest({...authoring,type:'card'},null,[])
+ assert.equal(card.id,'night-read')
+ const feed=manifest({...authoring,type:'feed',port:'43791'},null,[])
+ assert.deepEqual(feed.scene,{type:'feed',port:43791,preview:card.scene})
+ assert.throws(()=>manifest({...authoring,type:'card'},null,[card]))
+ assert.throws(()=>manifest({...authoring,type:'feed',port:'443'},null,[]))
+ assert.throws(()=>manifest({...authoring,type:'card',label:'too long for a tiny display'},null,[]))
+})
+test('website converts editor art to validated animation and four-pose listings',()=>{
+ const pixels=blank()
+ pixels[0]=8
+ const make=type=>manifest({...authoring,type},serialize(pack([pixels])),[])
+ assert.equal(make('frames').scene.frames[0][0],'8')
+ assert.throws(()=>make('character'))
+ for(const x of [13,26,39])pixels[x]=1
+ assert.equal(make('character').id,'office-night-read')
+ pixels[13*52]=1
+ assert.throws(()=>make('character'))
+ pixels[1]=16
+ assert.throws(()=>make('frames'))
+})

@@ -33,7 +33,12 @@ cat > "$contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Pixel Desk</string>
 <key>CFBundleIdentifier</key><string>$identifier</string>
-<key>CFBundleVersion</key><string>9</string>
+<key>CFBundleVersion</key><string>10</string>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLName</key><string>$identifier.marketplace</string>
+<key>CFBundleURLSchemes</key><array><string>pixeldesk</string></array>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+</dict></array>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleExecutable</key><string>PixelDesk</string>
 <key>CFBundlePackageType</key><string>APPL</string>

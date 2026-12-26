@@ -1,72 +1,97 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pixel Desk — Animated faces for your TC002</title>
-<style>
-/*MARKET*/
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#201f1b;background:#f7f5ec;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}a{color:inherit;text-decoration:none}button,a,input,select{touch-action:manipulation}button,a{cursor:pointer}button{background:transparent;font:inherit;color:inherit;border:0}
-:focus-visible{outline:3px solid #0679ba;outline-offset:4px}button:hover,a:hover{opacity:.78}
-.wrap{max-width:1410px;width:90%;margin:auto}header,nav,.brand,.line,.switches,.ctas,footer{display:flex;align-items:center;gap:24px}header,footer,.line{justify-content:space-between}
-header{min-height:82px;border-bottom:1px solid #d3d0c3}.brand{font-weight:760;font-size:22px;gap:10px;letter-spacing:-1px}svg{width:35px;fill:#e74b1c}nav{font-size:15px;font-weight:550}
-.cta,button.box,.actions button{border-radius:10px;background:#22221f;color:#fff;padding:13px 20px;font-weight:560;font-size:15px;display:inline-block}.cta{background:#df4316}.actions button+button,button.box{background:transparent;border:1px solid #c5c2b8;color:#222}
-.hero{display:grid;grid-template-columns:42% 58%;align-items:center;padding:clamp(57px,8vw,126px) 0 clamp(66px,9vw,142px);gap:0}
-.caption{font:600 12px ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#a93a18}h1,h2,h3,p{margin:0}
-h1{font-size:clamp(56px,6.25vw,104px);line-height:.96;letter-spacing:-.055em;font-weight:720;margin:22px 0 24px}
-.hero p{font-size:clamp(17px,1.5vw,21px);max-width:385px;line-height:1.48;color:#54534c;margin-right:15px}
-.ctas{margin-top:28px;gap:12px;flex-wrap:wrap}.ctas .cta{padding:16px 24px}
-.stage{width:95%;margin-left:auto;position:relative;padding:9% 0 7%}
-.device{width:96%;background:linear-gradient(160deg,#292a26,#0c0d0a 60%,#21231f);border-radius:6% / 15%;box-shadow:inset 0 2px 3px #ffffff5c,0 3px 0 #050503,0 8px 0 #1a1a17,0 11px 0 #10110e,0 28px 28px -8px #4d3a2447,0 55px 47px -28px #4a351a4a;position:relative;padding:6% 5%;transform:perspective(1050px) rotateY(-9deg) rotateX(6deg) rotateZ(-4deg);border:2px solid #181814}
-.device canvas{display:block;width:100%;border-radius:4px}.dial{position:absolute;width:5%;height:35%;top:32%;left:100%;background:repeating-linear-gradient(#2b2b2a 0,#474745 2px,#191915 4px);border-radius:0 9px 9px 0;border:1px solid #252522;box-shadow:inset 4px 0 4px #0009,2px 4px 6px #0004}
-.switches{justify-content:center;gap:14px;margin-top:12%;font:13px ui-monospace,monospace}.switches button{height:39px;width:39px;border-radius:50%;border:1px solid #c7c3b5;font-size:18px}.switches span{width:145px;text-align:center}
-#market{border-top:2px solid #24251e;padding:40px 0 70px;scroll-margin-top:20px}
-h2{font-size:clamp(36px,4.7vw,74px);font-weight:700;line-height:1;letter-spacing:-.06em}.line{align-items:flex-end;margin-bottom:25px}.line p{max-width:345px;color:#59594f;line-height:1.45}
-.filters{margin:5px 0 32px}.filters input{max-width:400px}.filters span{margin-left:auto}
-.shelf{grid-template-columns:repeat(3,1fr);gap:48px 28px}.shelf .window{border-radius:17px}
-.shelf .meta{margin-top:19px}.shelf h3{font-size:21px}.actions button{padding:10px 17px;font-size:14px}
-footer{border-top:1px solid #c9c7bc;padding:30px 0;font-size:13px;color:#666259}
-#studio{border:0;width:min(890px,96vw);background:#f6f5ef;padding:0;border-radius:16px;max-height:94dvh}
-#studio::backdrop{background:#1c1d18aa;backdrop-filter:blur(5px)}#studio iframe{border:0;display:block;width:100%;height:min(83dvh,900px)}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-bottom:1px solid #dedbd0;font-size:14px}
-#leave{padding:6px 10px;border:1px solid #ccc9bf;border-radius:6px}#tip{display:none;color:#9d3516}
-@media(max-width:1000px){.shelf{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:46% 54%}.ctas{gap:8px}.ctas button,.ctas .cta{padding:13px}.switches{margin-top:17%}}
-@media(max-width:760px){nav{gap:14px;font-size:14px}nav .box{display:inline-block;padding:8px;font-size:12px}header{flex-wrap:wrap;gap:8px;padding:10px 0}nav{flex-wrap:wrap;gap:10px}.brand{font-size:19px}header{min-height:64px}.hero{display:flex;flex-direction:column;align-items:stretch;padding:46px 0 28px}h1{font-size:clamp(54px,11.5vw,84px);margin:14px 0 17px}.stage{padding:0;width:98%;margin:52px auto 14px}.device{transform:rotateZ(-3deg)}.switches{margin-top:48px;gap:9px}.switches span{width:135px}.line{align-items:start;flex-direction:column;gap:14px}.shelf{grid-template-columns:1fr;gap:35px}.shelf article{max-width:100%}footer{align-items:start;flex-direction:column}.filters span{margin:0}.filters{margin-bottom:20px}.ctas{margin-top:20px}}
-@media(max-width:460px){header{justify-content:center}.brand{width:100%;justify-content:center}nav{width:100%;justify-content:center;gap:25px}.hero{padding-top:28px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.device{transform:none}}
-.livePreview{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;border-top:1px solid #c8c5b9;padding:50px 0 60px}
-.livePreview .window{padding:5%;border-radius:20px;background:#111310}
-.livePreview h2{font-size:clamp(35px,4vw,62px);margin:14px 0}
-.livePreview p{line-height:1.5;max-width:470px;color:#54534c}
-#zoneLabel{text-align:center;margin-top:14px;font:13px ui-monospace,monospace}
-@media(max-width:760px){.livePreview{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding:35px 0}}
-#builtins{border-top:1px solid #c8c5b9;margin-top:58px;padding-top:32px}
-#builtins h3{font-size:26px;letter-spacing:-1px}
-#builtins p{color:#56584e;max-width:620px;line-height:1.5;margin:8px 0 18px}
-#pluginGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
-#pluginGrid button{text-align:left;font-weight:600;background:#eeece2;padding:16px;border:1px solid #d2d0c6;border-radius:14px}
-#pluginGrid button span{display:block;font-weight:400;font-size:14px;margin-top:5px;color:#5a5e50}
-#pluginGrid button:hover{background:#fffefa;opacity:1}
-@media(max-width:830px){#pluginGrid{grid-template-columns:1fr 1fr}}
-@media(max-width:500px){#pluginGrid{grid-template-columns:1fr}}
-</style>
-<div class="wrap">
-<header><a href="#top" class="brand"><svg viewBox="0 0 15 13" aria-hidden="true"><path d="M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z"/><path fill="#fff" d="M4 6h2v4H4zm5 0h2v4H9z"/></svg>Pixel Desk</a><nav><a href="#market">Marketplace</a><button class="box" id="open">Open studio ↗</button></nav></header>
-<main id="top">
+<title>Pixel Desk — Mac app and plugin marketplace for the Ulanzi TC002</title>
+<meta name="description" content="Turn a Ulanzi TC002 into a live pixel display. Explore community plugins, animate pixel art and follow Codex and Claude Code from the Mac menu bar. Free and open source.">
+<meta name="theme-color" content="#fffaf0">
+<link rel="canonical" href="https://hechen.github.io/pixel-desk/">
+<meta property="og:title" content="Pixel Desk — Your desk, in pixels.">
+<meta property="og:description" content="A free Mac app, pixel editor and plugin marketplace for the Ulanzi TC002.">
+<meta property="og:image" content="https://hechen.github.io/pixel-desk/pixel-desk.gif">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 15 13' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23f05521' d='M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z'/%3E%3Cpath fill='white' d='M4 6h2v4H4zm5 0h2v4H9z'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body id="top">
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="bot" viewBox="0 0 15 13"><path fill="#f25923" d="M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z"/><path fill="white" d="M4 6h2v4H4zm5 0h2v4H9z"/></symbol>
+<symbol id="hub" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.8 11.8 0 0 0-3.73 23c.59.1.8-.25.8-.57v-2.21c-3.3.71-4-1.4-4-1.4-.54-1.37-1.32-1.73-1.32-1.73-1.07-.73.08-.72.08-.72 1.19.09 1.82 1.22 1.82 1.22 1.06 1.81 2.78 1.29 3.46.99.11-.76.42-1.29.76-1.59-2.64-.3-5.41-1.32-5.41-5.87 0-1.3.46-2.36 1.22-3.19-.12-.3-.53-1.51.11-3.15 0 0 1-.32 3.26 1.22a11.2 11.2 0 0 1 5.94 0c2.26-1.54 3.26-1.22 3.26-1.22.64 1.64.23 2.85.11 3.15.76.83 1.22 1.89 1.22 3.19 0 4.56-2.78 5.56-5.42 5.85.43.37.8 1.09.8 2.2v3.27c0 .32.22.68.81.56A11.8 11.8 0 0 0 12 .5Z"/></symbol>
+<symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17 1c.1 2.4-2 5.2-4.7 5.1C12 3.7 14.4 1.3 17 1ZM21 17c-.6 1.8-2.7 6-4.9 6-1.4 0-2.1-.9-3.9-.9s-2.7.9-4 .9C6 23 2.5 17 2.5 12.8 2.5 9 4.9 6.2 8 6.2c1.7 0 3 1 4.2 1s2.9-1.2 4.7-1.1c1.7 0 3.4.8 4.5 2.3-3.8 2.2-3.9 6.8-.4 8.6Z"/></symbol>
+<symbol id="next" viewBox="0 0 20 20"><path d="M5 2h4v3h3v3h3v4h-3v3H9v3H5v-4h3v-3h3V9H8V6H5Z" fill="currentColor"/></symbol>
+<symbol id="go" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 10h14m-6-6 6 6-6 6"/></symbol>
+</svg>
+<a class="skip" href="#market">Skip to marketplace</a>
+<header><div class="wrap bar">
+<a href="#top" class="brand"><svg aria-hidden="true"><use href="#bot"/></svg>Pixel Desk</a>
+<nav id="nav"><a href="#market">Marketplace</a><button data-editor>Pixel editor</button><a href="#create">Create a plugin</a><a href="https://github.com/hechen/pixel-desk/blob/main/GUIDE.md">Guide ↗</a></nav>
+<a class="github" href="https://github.com/hechen/pixel-desk" aria-label="Pixel Desk on GitHub"><svg><use href="#hub"/></svg><span>GitHub</span></a>
+<button id="hamburger" aria-controls="nav" aria-label="Navigation" aria-expanded="false">☰</button>
+</div></header>
+<main>
 <section class="hero">
-<div><div class="caption">Mac app　/　Ulanzi TC002</div><h1>Give your<br>clock a life.</h1>
-<p>Mix live weather, world clocks, art and agent activity in a playlist. All on 52&nbsp;×&nbsp;16 LEDs.</p>
-<div class="ctas"><a class="cta" href="https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip">Download for Mac ↓</a><button class="box" id="try">Try the editor</button><button id="editScene" class="box">Remix this scene</button></div></div>
-<div class="stage"><div class="device"><canvas width="1040" height="320" id="demo" role="img" aria-label="Animated clock preview"></canvas><i class="dial"></i></div>
-<div class="switches"><button id="back" aria-label="Previous face">←</button><span id="title" aria-live="polite"></span><button id="forward" aria-label="Next face">→</button><button id="pause" aria-label="Pause animations">Ⅱ</button></div></div>
-</section>
-<section class="livePreview"><div><span class="caption">Live displays</span><h2>Follow two cities.</h2><p>Compare local times, check the weather or count down to your next trip. Add each display to a rotating playlist on your Mac.</p><div class="ctas"><button class="box" id="tryWorld">Try world time</button><button class="box" id="tryWeather">Check weather</button></div></div>
-<div><div class="window"><canvas id="twoCities" width="520" height="160" aria-label="Seattle and Shanghai local time"></canvas></div><div id="zoneLabel"></div></div></section>
-<section id="market"><div class="line"><h2>Marketplace</h2><p>Preview community plugins here. Open Marketplace in the Mac app to install them on your clock setup.</p></div><div id="catalog"></div>
-<div id="builtins"><h3>Live plugins</h3><p>These six displays come with Pixel Desk. Try the timer here or preview the other five with sample data. Connect your own sources in the Mac app.</p>
-<div id="pluginGrid"></div>
-<h3>Build a display</h3><p>Stream a card or animation from a local JSON feed. The experimental TypeScript SDK includes a day tracker and animated waves.</p>
-<button id="sdk" class="box">Download SDK · ZIP ↓</button></div></section></main>
-<footer><span>Pixel Desk · Independent software for the Ulanzi TC002</span><span>macOS 14+ · Apple Silicon and Intel · <a href="https://github.com/hechen/pixel-desk">Source on GitHub ↗</a></span></footer>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap hero-inner">
+<div class="intro">
+<h1><span>Your desk,</span> <span>in pixels.</span></h1>
+<p>Bring your Ulanzi TC002 to life with pixel art, live stats, and tiny AI coworkers. All from your Mac.</p>
+<div class="buttons"><a class="button orange" href="DOWNLOAD"><svg><use href="#apple"/></svg>Download for Mac</a>
+<a class="button" href="#market">Explore plugins <svg class="down"><use href="#go"/></svg></a></div>
+<div class="micro">Free &amp; open source <b>·</b> macOS 14+</div>
 </div>
-<dialog id="studio"><div class="top">Browser studio <button id="leave">Close</button></div><iframe title="Pixel editor" id="editor"></iframe></dialog>
+<div class="showcase">
+<div class="device">
+<canvas id="cat" width="38" height="19" aria-hidden="true"></canvas>
+<i></i><canvas width="1040" height="320" id="demo" role="img" aria-label="Animated display"></canvas>
+</div>
+<div class="remote">
+<button aria-label="Previous preview" id="back"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button>
+<button id="scene" title="Try in the pixel editor"></button>
+<button aria-label="Next preview" id="forward"><svg><use href="#next"/></svg></button>
+<button id="pause" aria-label="Pause animations"></button>
+</div>
+</div></div>
+</section>
+<section class="wrap section" id="market">
+<div class="heading"><h2>Plugin marketplace</h2>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="Search plugins" aria-label="Search plugins or creators"></label></div>
+<div class="filters"><div id="filters" role="group" aria-label="Filter plugins"></div><span id="total" role="status"></span></div>
+<div id="list" class="shelf"></div>
+<div hidden id="none">No matching plugins. <button class="text" id="reset">Clear filters</button></div>
+</section>
+<section class="maker" id="create"><div class="wrap">
+<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, build a character for Pixel Office, or connect a live feed. Preview it here and submit it on GitHub for review.</p>
+<div class="buttons"><button class="button orange" id="make">Create plugin <svg><use href="#go"/></svg></button><button id="sdk" class="button">Download SDK ↓</button></div>
+<div class="resources"><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md">Submission guide ↗</a><a href="https://github.com/hechen/pixel-desk/blob/main/AGENT_SETUP.md">Build with AI ↗</a></div></div>
+<div class="mini"><canvas width="520" height="160" id="office" aria-label="Two Pixel Office characters at work"></canvas><div>Pixel Office <span>4 poses · 13 × 13 px</span></div></div>
+</div></section>
+<section class="wrap section" id="collection">
+<div class="heading"><h2>Inside Pixel Desk</h2><button class="button" data-editor>Open pixel editor <svg><use href="#go"/></svg></button></div>
+<p>Try the built-in displays with sample data, or remix an animation in your browser.</p>
+<div class="filters"><div id="tools"></div></div><div class="shelf" id="builtins"></div>
+<button class="button" id="more">Show all packs and effects</button>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><svg><use href="#bot"/></svg>Pixel Desk</a><span>Independent software for the Ulanzi TC002.</span><a href="https://github.com/hechen/pixel-desk/releases">Releases</a><a href="https://github.com/hechen/pixel-desk/issues">Feedback</a><a href="https://github.com/hechen/pixel-desk/blob/main/LICENSE">MIT license</a></div></footer>
+<dialog id="studio" aria-label="Browser studio"><div class="top">Pixel editor<button data-close aria-label="Close editor">×</button></div><iframe title="Pixel Desk studio" id="editor"></iframe></dialog>
+<dialog id="detail" aria-labelledby="title"><div class="top"><h3 id="title"></h3><button data-close aria-label="Close details">×</button></div>
+<section class="inside"><div class="screen"><canvas id="big" width="1040" height="320"></canvas></div>
+<div id="credit"></div><p id="about"></p><div class="buttons"><a class="button orange" id="install">Install in Pixel Desk ↗</a><button id="copy" class="button">Copy link</button></div>
+<p id="help" role="status"></p><a class="text" href="DOWNLOAD">Download Pixel Desk for Mac ↓</a></section></dialog>
+<dialog id="creator" aria-label="Plugin creator">
+<div class="top">Create a plugin<button data-close aria-label="Close creator">×</button></div>
+<form class="inside" id="builder">
+<div class="screen"><canvas width="520" height="160" id="draft" aria-label="Plugin preview"></canvas></div>
+<label>Plugin type<select name="type"><option value="card">Text card</option><option value="frames">Animation</option><option value="character">Pixel Office character</option><option value="feed">Local feed</option></select></label>
+<div class="pair"><label>Plugin name<input required maxlength="34" name="name" placeholder="Reading break"></label><label>GitHub username<input required maxlength="39" name="author" placeholder="Your login"></label></div>
+<label>Description<input required maxlength="144" name="description" placeholder="What will people see?"></label>
+<div id="lines"><div class="pair"><label>Top row<input name="label" value="READING" maxlength="13"></label><label>Bottom row<input name="value" value="ONE CHAPTER" maxlength="13"></label></div>
+<label>Highlight<select name="accent"><option>cyan</option><option>gold</option><option>green</option><option>pink</option><option>red</option><option>violet</option></select></label></div>
+<label id="feed" hidden>Local port<input type="number" name="port" min="1024" max="65535" value="43791"><small>This card previews your data. Run a separate loopback server using the TypeScript SDK to supply live values.</small></label>
+<div id="art" hidden><p id="how"></p><div class="resources"><button type="button" class="text" data-editor>Draw in the editor ↗</button><button type="button" class="text" id="useDraft">Use current drawing</button></div><label>Choose a saved .pixel.json pack<input type="file" id="pack" accept=".json"></label></div>
+<p role="status" id="problem"></p>
+<div class="buttons"><button class="button orange" type="submit">Export plugin ↓</button><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" class="text">Submit for review ↗</a></div>
+<small>Export creates a local JSON file. Add it to the registry in a pull request to publish it.</small>
+</form></dialog>
 <script>/*SITE*/</script>
-</html>
+</body></html>
