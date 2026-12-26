@@ -36,7 +36,7 @@ Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tin
 
 1. [Download Pixel Desk](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip) for **macOS 14 or later** on Apple Silicon or Intel. Unzip it, move **Pixel Desk.app** to Applications and open it.
 2. Try the editor and save a GIF, even without a clock. To connect, put the TC002 on the same trusted network as your Mac. Click **Connect a clock…** and allow Local Network access if prompted. Pixel Desk listens for nearby clocks. Select the matching device ID ending and choose **Connect**. Pixel Desk reconnects at launch, even after an IP change, when it can hear the clock on the network. If the clock is missing, try **Scan again** or **Enter manually**.
-3. Pick a scene and send it. Select **Clock face** to show the time again. For agent activity, turn on **Automatic status** and start a new turn in Codex or Claude Code.
+3. Pick a scene and send it. Select **Show time** to show the time again. For agent activity, turn on **Automatic status** and start a new turn in Codex or Claude Code.
 
 **Updating from 0.9.1 or earlier?** Quit Pixel Desk and replace the app once with [the latest download](https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip). Starting with 0.9.2, the app checks daily and asks before installing. Choose **Pixel Desk → Automatic Updates → Install Automatically** for hands-off updates. [Update settings](GUIDE.md#app-updates)
 
@@ -91,11 +91,15 @@ Keep prompts, paths and code off the clock. Clear the status when done.
 
 Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create a plugin](CONTRIBUTING.md).
 
+## Give the clock a rest
+
+On macOS, click the moon beside the clock connection. Choose **Repeat every day**, set **10 PM to 9 AM**, pick **Moving pixel** or **Black screen**, and choose **Save**. For one night, leave repeat off and choose **Start now**. [Do Not Disturb](GUIDE.md#do-not-disturb) pauses all displays. Keep the Mac awake, connected and running Pixel Desk at both transitions.
+
 ## Pixel Office
 
 <p align="center"><img src="media/sessions.gif" width="648" alt="Four example sessions cycle through editing, building, testing and reading. Orbit finishes a turn."></p>
 
-**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Each row shows the project folder when available. Choose **Open in Codex** to jump to that chat. Project names stay on your Mac. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
+**Give each session a character.** On your Mac, choose **Agents → Pixel Office → Sessions** and enable **Automatic status**. Send a new message in Codex or Claude Code on this Mac. Activity before monitoring started, Claude web chats and nested Claude Code agents are excluded. Each row shows the project folder when available. Choose **Open in Codex** to jump to that chat. Project names stay on your Mac. Choose a character, set an optional nickname or pin one session. The clock normally rotates every five seconds. Activity labels are inferred from local events. A finished turn does not prove tests passed.
 
 <p align="center"><img src="media/pixel-office.gif" width="486" alt="Two characters at desks, with Sprig joining later. Simulated activity."></p>
 
@@ -115,7 +119,13 @@ Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create 
 
 [Explore plugins on the web](https://hechen.github.io/pixel-desk/#market) and click **Install** to open a listing in Pixel Desk 0.9.1 or later. Check the author and preview, then confirm **Install** on your Mac. You can also use **Marketplace → Discover → Install** inside the app. [Create a plugin](https://hechen.github.io/pixel-desk/#create) to export your own listing for review.
 
-Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed like Day Progress, [start the companion program](#try-a-local-feed) before choosing **Set up → Connect**.
+Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed like Day Progress, [start the companion program](#try-a-local-feed) before choosing **Set up feed → Connect**. Choose **Uninstall…** in **Installed** to remove a plugin. Existing drafts, exported files and playlist copies stay in place.
+
+### Use a saved pack
+
+Try **Marketplace → Built-in → Coffee Break**. **Edit copy** opens the animation in Pixel editor. **+ Playlist** adds a scene without touching your draft. Built-in animations need no installation.
+
+**Save pack…** writes an editable `.pixel.json` file with the pixels and frame timing. Open it with **⌘O** or **Pixel editor → Open pack…**. In 0.9.5, use **Pixel editor → Import**. Undo restores the previous draft during the same session. Choose **Save GIF** for playback or **Send to clock** to display it. **Stop auto & send** turns off automatic agent status after a successful send.
 
 ## Try a local feed
 
@@ -160,7 +170,7 @@ Want your own data? Start with the [local JSON format](sdk/README.md) or [connec
 
 **GitHub Stats** shows stars and forks across the top, open PRs and open issues below. The preview uses sample values. The [public feed](examples/stats.mjs) queries open items separately because [GitHub’s issues endpoints can include pull requests](https://docs.github.com/en/rest/issues/issues).
 
-**Mac app** · Choose **Marketplace → GitHub Stats → Install → Set up**. Enter an owner/repo or paste its GitHub.com URL. Public repositories work without signing in. For a private repository, select **Use GitHub CLI** with an existing local login that can read it. Choose **Connect**, pick all four counts, rotate through them or pin one, then start the live display. Add several repositories to a playlist to track a team.
+**Mac app** · Choose **Marketplace → GitHub Stats → Install → Open GitHub Stats**. Enter an owner/repo or paste its GitHub.com URL. Public repositories work without signing in. For a private repository, select **Use GitHub CLI** with an existing local login that can read it. Choose **Connect**, pick all four counts, rotate through them or pin one, then start the live display. Add several repositories to a playlist to track a team.
 
 **Standalone SDK** · Run the example below with Node 24+ for a public repo. No token or package install required. Replace `hechen/pixel-desk` with your repo.
 

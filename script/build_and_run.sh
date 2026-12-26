@@ -30,14 +30,14 @@ ditto "$sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$cont
 cp "$sparkle/LICENSE" "$contents/Resources/Sparkle-LICENSE"
 lipo -create "${binaries[@]}" -output "$contents/MacOS/PixelDesk"
 strip -S "$contents/MacOS/PixelDesk"
-cp dist/{codex,claude,team}-{done,error,work}.gif dist/Studio.html dist/Activity.js LICENSE "$contents/Resources/"
+cp dist/night-{drift,black}.gif dist/{codex,claude,team}-{done,error,work}.gif dist/Studio.html dist/Activity.js LICENSE "$contents/Resources/"
 cp node_modules/gifenc/LICENSE.md "$contents/Resources/gifenc-LICENSE.md"
 cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Pixel Desk</string>
 <key>CFBundleIdentifier</key><string>$identifier</string>
-<key>CFBundleVersion</key><string>14</string>
+<key>CFBundleVersion</key><string>15</string>
 <key>CFBundleURLTypes</key><array><dict>
 <key>CFBundleURLName</key><string>$identifier.marketplace</string>
 <key>CFBundleURLSchemes</key><array><string>pixeldesk</string></array>

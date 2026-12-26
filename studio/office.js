@@ -35,6 +35,7 @@ export function officeControls({bridge,redraw,note,edit}){
  function sync(){
    el('classicControls').hidden=enabled
    el('officeControls').hidden=!enabled
+   el('officeBar').hidden=!enabled
    el('officeMode').setAttribute('aria-pressed',String(enabled))
    el('classicMode').setAttribute('aria-pressed',String(!enabled))
    for(const [i,menu] of poseMenus.entries()){
@@ -44,7 +45,8 @@ export function officeControls({bridge,redraw,note,edit}){
    el('sessionList').hidden=!split
    el('showSessions').setAttribute('aria-pressed',String(split))
    el('showPair').setAttribute('aria-pressed',String(!split))
-   el('deskHint').textContent=split?(auto?(roster.active?'Project names stay on this Mac. Give a session a nickname of up to 8 characters for the clock.':'Listening for new activity. Resting sessions stay here for 10 minutes.'):bridge?'Enable Automatic status to follow each local session.':'Use the Mac app to track live sessions.'):poseMenus.some(m=>m.value!=='follow')?'Pose overrides affect only this preview and exported frames.':auto?'Following new activity. When both desks rest, your playlist resumes.':bridge?'Enable Automatic status to follow Codex and Claude Code.':'Demo poses only. Use the Mac app to follow local sessions.'
+   el('deskHint').hidden=split&&!roster.count
+   el('deskHint').textContent=split?'Project names stay on this Mac. Nicknames appear on the clock. Resting sessions stay here for 10 minutes.':poseMenus.some(m=>m.value!=='follow')?'Pose overrides affect only this preview and exported frames.':auto?'Following new activity. When both desks rest, your playlist resumes.':bridge?'Enable Automatic status to follow Codex and Claude Code.':'Demo poses only. Use the Mac app to follow local sessions.'
  }
  function select(value){
    enabled=value

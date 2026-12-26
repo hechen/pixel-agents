@@ -48,6 +48,7 @@ struct Rotation: Decodable {
 // gives the same item a fresh interval when activity or quiet hours end.
 struct Playback {
   enum Target: Equatable {
+    case rest(NightSchedule.Screen)
     case clock
     case agent(String)
     case item(Int, Rotation.Item)
@@ -55,6 +56,7 @@ struct Playback {
   private(set) var rotation: Rotation?
   private(set) var index = 0
   private var deadline: TimeInterval?
+  var night: NightSchedule.Screen?
   var agent: String?
   private(set) var quiet = false
   mutating func set(_ next: Rotation?) {
@@ -69,6 +71,11 @@ struct Playback {
     deadline = nil
   }
   mutating func target(at seconds: TimeInterval, minute: Int) -> Target {
+    if let night {
+      quiet = true
+      deadline = nil
+      return .rest(night)
+    }
     quiet = rotation?.quiet?.contains(minute) ?? false
     if quiet || agent != nil || rotation == nil {
       deadline = nil

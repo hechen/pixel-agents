@@ -108,3 +108,53 @@ extension PlaybackTests {
     XCTAssertNil(pager.select([], at: 17))
   }
 }
+
+extension PlaybackTests {
+  func testNightScheduleAcrossMidnightAndRestart() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Los_Angeles"))
+    func date(_ day: Int, _ hour: Int, _ minute: Int = 0) throws -> Date {
+      try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute)))
+    }
+    var plan = NightSchedule()
+    XCTAssertNil(plan.active(at: try date(1, 22), calendar: calendar))
+    plan.enabled = true
+    XCTAssertNil(plan.active(at: try date(1, 21, 59), calendar: calendar))
+    for when in try [date(1, 22), date(2, 0), date(2, 8, 59)] {
+      XCTAssertEqual(plan.active(at: when, calendar: calendar), .drift)
+    }
+    XCTAssertNil(plan.active(at: try date(2, 9), calendar: calendar))
+    plan.enabled = false
+    plan.screen = .black
+    plan.startNow(at: try date(2, 15), calendar: calendar)
+    let saved = try NightSchedule.decode(JSONEncoder().encode(plan))
+    XCTAssertEqual(saved.active(at: try date(3, 8, 59), calendar: calendar), .black)
+    XCTAssertNil(saved.active(at: try date(3, 9), calendar: calendar))
+    XCTAssertNil(saved.active(at: try date(4, 0), calendar: calendar))
+    for bad in [-1, 540, 1440] {
+      plan.start = bad
+      XCTAssertThrowsError(try NightSchedule.decode(JSONEncoder().encode(plan)))
+    }
+  }
+
+  func testNightOverridesEverySourceAndResumesWithoutSkipping() {
+    var p = Playback()
+    p.night = .drift
+    XCTAssertEqual(p.target(at: 0, minute: 1), .rest(.drift))
+    p.set(sample)
+    p.agent = "codex work"
+    XCTAssertEqual(p.target(at: 1, minute: 1), .rest(.drift))
+    p.night = .black
+    XCTAssertEqual(p.target(at: 2, minute: 600), .rest(.black))
+    p.night = nil
+    XCTAssertEqual(p.target(at: 3, minute: 1), .clock)
+    XCTAssertEqual(p.target(at: 4, minute: 540), .agent("codex work"))
+    p.agent = nil
+    let first = p.target(at: 5, minute: 540)
+    p.night = .drift
+    XCTAssertEqual(p.target(at: 10, minute: 600), .rest(.drift))
+    p.night = nil
+    XCTAssertEqual(p.target(at: 999, minute: 600), first)
+    XCTAssertEqual(p.target(at: 1014, minute: 600), .item(1, sample.items[1]))
+  }
+}

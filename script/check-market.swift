@@ -20,10 +20,10 @@ import WebKit
     if(!reloaded)window.reviewPlugin('last-light')
     else el('#library [data-go=market]').click()
     for(let i=0;el('.community .reload').disabled && i<160;i++) await new Promise(r=>setTimeout(r,100))
-    const listing = () => Array.from(document.querySelectorAll('.community article')).find(c=>c.querySelector('h3').textContent==='Last Light')
+    const listing = () => Array.from(document.querySelectorAll('.community > .shelf article')).find(c=>c.querySelector('h3').textContent==='Last Light')
     if(!reloaded){
       ensure(el('.registryStatus').textContent.includes('From GitHub'),'Unavailable')
-      ensure(listing() && document.querySelectorAll('.community article').length===1,'Wrong listing')
+      ensure(listing() && document.querySelectorAll('.community > .shelf article').length===1,'Wrong listing')
       ensure(el('.mine').textContent.endsWith('0'),'Unexpected automatic install')
       listing().querySelector('button').click()
       ensure(el('.mine').textContent.endsWith('1'),'Install failed')
@@ -37,11 +37,25 @@ import WebKit
     listing().querySelector('button').click()
     ensure(!el('#paint').hidden && el('#counter').textContent==='1 / 16','Editor mismatch')
     el('#library [data-go=market]').click()
-    listing().querySelector('button:last-child').click()
+    listing().querySelector('.uninstall').click()
+    ensure(el('#confirmRemoval').open,'No uninstall confirmation')
+    el('#confirmRemoval [value=cancel]').click()
+    await new Promise(r=>setTimeout(r,80))
+    ensure(listing()&&el(shortcut),'Cancel removed plugin')
+    listing().querySelector('.uninstall').click()
+    el('#confirmRemoval [value=uninstall]').click()
+    await new Promise(r=>setTimeout(r,80))
     ensure(!listing()&&!el(shortcut),'Remove failed')
     el('.browse').click()
     ensure(!el('.community input').value,'Search filter leaked into Discover')
-    return 'Restored, opened and removed a 16-frame plugin'
+    el('.included').click()
+    ensure(!el('.builtins').hidden && el('.community > .shelf').hidden,'Mixed views')
+    const coffee=Array.from(document.querySelectorAll('.builtins article')).find(c=>c.querySelector('h3').textContent==='Coffee Break')
+    coffee.querySelector('button:nth-child(2)').click()
+    ensure(!el('#playlist').hidden && el('.scene input').value==='Coffee Break','Playlist copy failed')
+    el('#library [data-go=paint]').click()
+    ensure(el('#counter').textContent==='1 / 16','Playlist copy changed the editor')
+    return 'Restored, edited, canceled uninstall, removed plugin and queued a built-in scene'
     """
     webView.callAsyncJavaScript(script, arguments:["reloaded":reloaded], in:nil, in:.page) { result in
       switch result {

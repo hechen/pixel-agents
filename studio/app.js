@@ -1,3 +1,5 @@
+import {nightControls} from './night.js'
+import {cached} from '../art/live.js'
 import {navigation} from './navigation.js'
 import {plugins} from '../art/plugins.js'
 import {officeControls} from './office.js'
@@ -9,8 +11,9 @@ import {effects,recognize} from '../art/effects.js'
 import {createList} from './playlist.js'
 import {colors,frame,agents,drawText} from '../art/frames.js'
 import {message,pack,blank,parse,serialize,bytes,sequence,catalog} from '../art/packs.js'
-import {marketplace} from './market.js'
+import {marketplace,confirmUninstall} from './market.js'
 const el=id=>document.getElementById(id), bridge=window.webkit?.messageHandlers?.pixel
+const night=nightControls(bridge,note)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 let tab='agents',id='team',state='work',tick=0,auto=false,playing=!reduced,color=8,accent=10
 const label=()=>el('label').value.trim()||undefined
@@ -46,11 +49,8 @@ let clip=current()
 function draw(){
  const data=clip.frames[tick]
  if(tab==='playlist'&&list.isTime){
-    if(list.empty)drawText(data,6,5,'ADD A FACE',4)
-    else{
-      const now=new Date()
-      drawText(data,16,5,[now.getHours(),now.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':'),1)
-    }
+   const now=new Date()
+   drawText(data,16,5,[now.getHours(),now.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':'),1)
  }
  ctx.clearRect(0,0,1040,320)
  for(let i=0;i<data.length;i++){
@@ -66,11 +66,15 @@ function draw(){
 function update(){
  clip=current();tick=Math.min(tick,clip.frames.length-1)
  for(const b of document.querySelectorAll('.grid button'))b.setAttribute('aria-pressed',String(b.id===id||b.id===state))
- const unavailable=tab==='plugins'&&!live.source.ready()
+ const weatherWaiting=tab==='weather'&&!cached(el('city').value)?.at
+ const unavailable=weatherWaiting||tab==='plugins'&&!live.source.ready()
+ const sample=tab==='plugins'&&unavailable&&live.source.demo()
+ const emptyPlaylist=tab==='playlist'&&list.empty
+ const stopAndSend=auto&&!isLive(tab)&&tab!=='agents'&&!list.active&&!window.standalone
  const feed=selected()==='feed',example=feed&&unavailable
  nav.show(selected(),outputKey)
- el('save').hidden=example||tab==='playlist'&&list.isTime
- el('send').hidden=!bridge||example||tab==='playlist'&&list.isTime
+ el('save').hidden=example||emptyPlaylist||tab==='playlist'&&list.isTime
+ el('send').hidden=!bridge||example||unavailable||tab==='playlist'||(tab==='agents'&&auto)||night.active
  el('label').hidden=inOffice()||id==='team'||tab!=='agents'
  el('label').placeholder=agents[id]?.[0]??''
  let description='Message preview'
@@ -85,15 +89,15 @@ function update(){
  el('play').hidden=clip.frames.length===1&&tab!=='paint'
  el('play').textContent=playing?'Ⅱ　Pause':'▶　Play'
  el('track').textContent='52 × 16'+(clip.frames.length>1?' · '+clip.frames.length+' frames':'')
- el('previewKind').textContent=unavailable&&(feed||live.source.demo())?'Sample preview':feed&&live.source.day()?'Demo preview':'Mac preview'
- el('warn').hidden=!unavailable||live.source.demo()
+ el('previewKind').textContent=emptyPlaylist?'Scene preview':sample||example?'Sample preview':feed&&live.source.day()?'Demo preview':'Mac preview'
+ el('warn').hidden=!unavailable||sample||weatherWaiting
  el('warn').textContent=feed?'Feed offline':'Source offline'
  el('auto').hidden=!bridge||tab!=='agents'
- el('queueClip').hidden=tab==='playlist'||example
  el('remix').hidden=tab==='paint'||tab==='playlist'||example
  el('toggle').setAttribute('aria-pressed',String(auto))
  const running=!!window.standalone||list.active
- el('home').hidden=running||auto||!bridge
+ el('night').disabled=busy
+ el('home').hidden=running||auto||night.active||!bridge
  el('home').disabled=busy||!el('link').classList.contains('online')
  el('stopLive').hidden=!running&&!auto
  el('stopLive').disabled=busy
@@ -105,16 +109,21 @@ function update(){
  // Avoid announcing the same playback status on every timer or drawing update.
  if(el('outputLabel').textContent!==prefix)el('outputLabel').textContent=prefix
  if(el('actual').textContent!==status)el('actual').title=el('actual').textContent=status
- el('runList').disabled=!!window.standalone||list.empty
- el('send').disabled=busy||list.active||(!isLive(tab)&&auto)||unavailable
+ el('runList').disabled=list.empty||busy
+ el('send').disabled=busy||list.active||(!isLive(tab)&&auto&&!stopAndSend)||unavailable
  const labelText=output.replace(/^Live · /,'')
  let action=isLive(tab)?'Start live display':'Send to clock'
  if(window.standalone){
    action=output.startsWith('Live · ')?'Replace '+labelText:'Update live display'
    if(outputKey===selected()&&isLive(tab))action='Update live display'
  }
- el('send').textContent=action
+ el('send').textContent=stopAndSend?'Stop auto & send':action
+ el('send').dataset.stopAuto=String(stopAndSend)
+ el('send').title=stopAndSend?'Turn off automatic status and show this scene':unavailable?'Connect this source first':list.active?'Stop playlist playback first':''
+ el('link').disabled=busy||!bridge
+ el('link').title=running||auto?'Stop playback before changing clocks':'Change clock or reconnect'
  el('queueClip').disabled=list.active||unavailable
+ el('queueClip').hidden=tab==='playlist'||unavailable
  el('undo').disabled=!undo.length;el('redo').disabled=!redo.length
  el('del').disabled=clip.frames.length===1
  el('add').disabled=el('copy').disabled=clip.frames.length>=48
@@ -123,6 +132,7 @@ function update(){
 }
 function switchTab(name){
  if(tab==='playlist'&&name!==tab)list.stopPreview()
+ if(tab!==name)el('editor').scrollTop=0
  tab=name;tick=0;playing=tab!=='paint'&&!reduced
  for(const n of ['paint','message','market','agentControls','playlist','weather','world','plugins'])el(n).hidden=(n==='agentControls'?'agents':n)!==tab
  el('editor').hidden=tab==='market'
@@ -131,7 +141,7 @@ function switchTab(name){
  if(isLive(tab))live.refresh()
  el('panel').classList.toggle('painting',tab==='paint')
  if(tab==='paint')timeline()
- note(tab==='playlist'?'':list.active?'Stop playlist playback to send a different scene.':isLive(tab)?(auto?'Agent activity takes priority over the live display.':''):auto?'Automatic status is active. Turn it off to send manually.':tab==='paint'?'Draw on the display. Right-click to erase. Each edit is saved locally.':'')
+ note(tab==='playlist'||tab==='market'||tab==='agents'&&auto?'':list.active?'Stop playlist playback to send a different scene.':isLive(tab)?(auto?'Agent activity takes priority over the live display.':''):auto?(window.standalone?'Stop automatic status to send a scene manually.':''):tab==='paint'?'Draw on the display. Right-click to erase. Each edit is saved locally.':'')
  update()
 }
 function timeline(){
@@ -164,6 +174,11 @@ el('queueClip').onclick=()=>{
  try{if(list.add(title,current()))switchTab('playlist')}catch(e){note(e.message,true)}
 }
 el('remix').onclick=()=>edit(current())
+document.addEventListener('keydown',e=>{
+ if(tab!=='paint'||!e.metaKey||e.key.toLowerCase()!=='z'||e.target.closest('input,select,textarea')||document.querySelector('dialog[open]'))return
+ e.preventDefault()
+ el(e.shiftKey?'redo':'undo').click()
+})
 el('undo').onclick=()=>restore(undo,redo);el('redo').onclick=()=>restore(redo,undo)
 for(const k of ['prev','next','copy','add','del'])el(k).onclick=()=>{
  playing=false;const a=draft.frames
@@ -188,8 +203,14 @@ function palette(id,first,selected,set){
  }
 }
 palette('ink',0,color,i=>color=i);palette('inks',1,accent,i=>accent=i)
+for(const name of ['first','second'])el(name+'Count').textContent=el(name).value.length+'/13'
 for(const name of ['first','second','motion'])el(name).oninput=e=>{
- if(name!=='motion')e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9 .,:!?+&'/-]/g,'')
+ if(name!=='motion'){
+   const raw=e.target.value.toUpperCase()
+   e.target.value=raw.replace(/[^A-Z0-9 .,:!?+&'/-]/g,'').slice(0,13)
+   el(name+'Count').textContent=e.target.value.length+'/13'
+   el('messageWarning').textContent=raw===e.target.value?'':'Unsupported characters were removed.'
+ }
  tick=0;update()
 }
 const canvas=el('panel')
@@ -214,7 +235,14 @@ el('file').onchange=async e=>{
  catch{note('Could not open this pack. The previous draft is unchanged.',true)}
  finally{e.target.value=''}
 }
-el('load').onclick=()=>bridge?act('load'):el('file').click()
+function openPack(){
+ if(busy||el('confirmRemoval').open)return
+ if(el('chooser').open)el('chooser').close()
+ if(bridge)act('load')
+ else el('file').click()
+}
+window.openPack=openPack
+el('load').onclick=openPack
 el('export').onclick=()=>act('export')
 el('saveCharacter').onclick=()=>{
  try{
@@ -232,27 +260,48 @@ function rack(){
  select.setAttribute('aria-label','Installed effects')
  for(const id of installed)select.add(new Option(effects.find(e=>e.id===id).name,id))
  const apply=document.createElement('button'),remove=document.createElement('button')
- apply.textContent='Apply effect';remove.textContent='Uninstall'
+ apply.textContent='Apply effect';remove.textContent='Uninstall…'
  apply.onclick=()=>{
    const effect=effects.find(e=>e.id===select.value)
    const next=effect.apply(draft);edit(next);playing=!reduced;update()
    note(effect.name+' applied. Undo restores your frames.')
  }
- remove.onclick=()=>{installed.delete(select.value);saveEffects();rack()}
+ remove.onclick=()=>uninstall(effects.find(e=>e.id===select.value))
  row.append(select,apply,remove)
 }
 function saveEffects(){try{localStorage.setItem('effects',JSON.stringify([...installed]))}catch{note('Effects are available for this session only.')}}
+function uninstall(effect){
+ confirmUninstall(effect.name,'This removes the effect from Pixel editor.',()=>{
+   installed.delete(effect.id)
+   rack()
+   const message=effect.name+' uninstalled.'
+   showCommunity.sync(message)
+   if(tab!=='market')note(message)
+   saveEffects()
+ })
+}
 function install(effect){
+ const existing=installed.has(effect.id)
  installed.add(effect.id);rack();switchTab('paint')
  el('effects').querySelector('select').value=effect.id
- note(effect.name+' installed. Choose Apply effect to change your draft.');saveEffects()
+ note(effect.name+(existing?' selected.':' installed.')+' Choose Apply effect to change your draft.')
+ if(!existing){saveEffects();showCommunity.sync(effect.name+' installed.')}
 }
 function importFile(text){
- const effect=recognize(text)
- if(effect)install(effect);else edit(parse(text))
+ try{
+   const effect=recognize(text)
+   if(effect)install(effect);else edit(parse(text))
+ }catch{note('Choose a Pixel Desk pack or effect JSON file. Your draft is unchanged.',true)}
 }
 rack()
-marketplace(el('market'),edit,async p=>act('export',p),install)
+function queueScene(p,name){
+ try{if(list.add(name,p))switchTab('playlist')}catch(e){note(e.message,true)}
+}
+const builtins=marketplace(el('market'),{
+ edit,installed,install,uninstall,openPack,
+ save:(p,name)=>act('export',p,name),
+ queue:queueScene
+})
 function openPlugin(item,clip,side){
  if(side===0||side===1){
    desks.choose(item,side)
@@ -276,7 +325,7 @@ function openPlugin(item,clip,side){
  }
 }
 const showCommunity=community(el('market'),{
- mac:!!bridge,open:openPlugin,onInstalled:items=>{
+ builtins,queue:queueScene,mac:!!bridge,open:openPlugin,onInstalled:items=>{
    desks.install(items)
    const enabled=items.some(isStats)
    hasStats=enabled
@@ -295,8 +344,7 @@ window.reviewPlugin=id=>{
 }
 el('findCast').onclick=()=>{
  switchTab('market')
- const search=el('market').querySelector('.community input')
- search.value='office-';search.dispatchEvent(new Event('input'))
+ showCommunity.characters()
 }
 if(!bridge)window.openCommunity=openPlugin
 
@@ -335,15 +383,16 @@ window.receivePlayback=details=>{
  output=details.output||''
  outputKey=details.outputKey||''
  playbackMessage=details.message
+ night.receive(details)
  desks.receive(details)
  auto=details.automatic
  list.receive(details)
  el('queueClip').disabled=list.active
  update()
 }
-async function act(action,p=clip){
+async function act(action,p=clip,packName){
  if(busy)return
- const name=inOffice()?'pixel-office':tab==='agents'?id+'-'+state:'pixel-'+tab
+ const name=packName??(inOffice()?'pixel-office':tab==='agents'?id+'-'+state:'pixel-'+tab)
  const controls=['link','save','send','home','toggle','load','export']
  busy=true;controls.forEach(k=>el(k).disabled=true)
  note(action==='check'?'Connecting…':'Working…')
@@ -355,22 +404,26 @@ async function act(action,p=clip){
    }
    const request={action,name,data}
    if(action==='show'){
+     if(el('send').dataset.stopAuto==='true')request.stopAuto='yes'
      if(window.standalone)request.action='replaceLive'
      request.source=selected()
      request.title=inOffice()?'Pixel Office':el('heading').textContent
    }
    const result=await bridge.postMessage(request)
-   if(['rotation','endRotation','advance','live'].includes(action)){note(action==='live'?'':result);return}
+   if(['rotation','endRotation','advance','live'].includes(action)){
+     note(action==='live'||action==='rotation'?night.active?'Playback will resume after Do Not Disturb.':auto?'Active agents take priority over this display.':'':result)
+     return
+   }
    if(action==='connect'&&!result){note('');return}
    if(['check','show','home','connect'].includes(action)){
      el('link').textContent=result;el('link').classList.add('online')
-     note(action==='show'?'Sent '+name+' to the clock.':action==='home'?'Clock face selected.':'')
+     note(action==='show'?'Sent '+request.title+' to the clock.':action==='home'?'Clock face selected.':'')
      if(action==='check')return true
    }else if(action==='load'){
      if(result)importFile(result);else note('')
    }else{
      if(action==='start'||action==='stop')auto=action==='start'
-     note(result)
+     note(action==='export'&&result?result+' · Reopen it in Pixel editor → Open pack.':action==='start'?'':result)
    }
  }catch(e){
    if(['show','check','home','start'].includes(action)){el('link').textContent='Connect a clock…';el('link').classList.remove('online')}

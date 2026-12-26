@@ -1,6 +1,8 @@
 import {execFileSync} from 'node:child_process'
 import { build } from 'esbuild'
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs'
+import { nightScene } from './art/night.js'
+import { bytes } from './art/packs.js'
 import { gif } from './art/frames.js'
 mkdirSync('dist',{recursive:true})
 await build({entryPoints:['art/activity.js'],bundle:true,format:'iife',globalName:'SessionEvents',platform:'neutral',target:'safari17',outfile:'dist/Activity.js'})
@@ -8,6 +10,7 @@ const {outputFiles:[js]}=await build({entryPoints:['studio/app.js'],bundle:true,
 const read=p=>readFileSync(p,'utf8')
 writeFileSync('dist/Studio.html',read('studio/index.html').replace('/*STUDIO*/',read('studio/studio.css')).replace('/*MARKET*/',read('studio/market.css')).replace('/*BUNDLE*/',()=>js.text)+'\n<!-- gifenc\n'+read('node_modules/gifenc/LICENSE.md')+'-->')
 for(const id of ['codex','claude','team'])for(const state of ['work','done','error'])writeFileSync('dist/'+id+'-'+state+'.gif',gif(id,state))
+for(const mode of ['drift','black'])writeFileSync('dist/night-'+mode+'.gif',bytes(nightScene(mode)))
 // Explicit allowlist keeps personal configuration, dependencies and editor files out.
 const sdk=execFileSync('zip',['-q','-X','-','sdk/README.md','sdk/package.json','sdk/package-lock.json','sdk/tsconfig.json',
   'sdk/src/index.ts','sdk/src/office.js','sdk/examples/office.ts','sdk/test/office.test.ts','sdk/src/protocol.js','sdk/src/registry.js','sdk/submit.mjs','sdk/from-pack.mjs','sdk/examples/card.json','sdk/examples/desk.ts','sdk/examples/tide.ts','sdk/examples/stats-face.js','sdk/test/feed.test.ts','sdk/test/registry.test.ts'])

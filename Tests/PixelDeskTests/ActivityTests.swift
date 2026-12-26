@@ -2,6 +2,33 @@ import XCTest
 @testable import PixelDesk
 
 final class ActivityTests: XCTestCase {
+  func testClaudeFirstRunAfterMonitoringStarts() throws {
+    let fm = FileManager.default
+    let home = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? fm.removeItem(at: home) }
+    try fm.createDirectory(at: home.appendingPathComponent(".codex/sessions"), withIntermediateDirectories: true)
+    let source = try String(contentsOfFile: "dist/Activity.js", encoding: .utf8)
+    let detected = expectation(description: "New Claude project outside original event stream")
+    let watcher = try SessionObserver(home: home, salt: "fixture", source: source) { line, _ in
+      guard let packet = AgentSnapshot(line), !packet.sessions.isEmpty else { return }
+      XCTAssertEqual(packet.sessions.count, 1)
+      XCTAssertEqual(packet.sessions.first?.agent, .claude)
+      detected.fulfill()
+    }
+    try watcher.start()
+    defer { watcher.stop() }
+    Thread.sleep(forTimeInterval: 0.1)
+    let dir = home.appendingPathComponent(".claude/projects/agent-project")
+    try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+    let iso = ISO8601DateFormatter()
+    iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    let event = #"{"type":"user","timestamp":"\#(iso.string(from: Date()))"}"#
+    for file in ["main.jsonl", "agent-nested.jsonl"] {
+      try Data((event + "\n").utf8).write(to: dir.appendingPathComponent(file))
+    }
+    wait(for: [detected], timeout: 10)
+  }
+
   func testLocalSessions() throws {
     let fm = FileManager.default
     let home = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
