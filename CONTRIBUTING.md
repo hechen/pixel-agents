@@ -1,0 +1,42 @@
+# Submit a Pixel Agents plugin
+
+Use an original animation, a two-line card or a local feed. The app reads a reviewed JSON catalog from this repository. An install saves the selected version on the Mac. The app never runs code from a listing.
+
+## Submit a card in five minutes
+
+1. [Fork this repository](https://github.com/hechen/pixel-agents/fork) and clone your fork. Use Node 24 or later.
+2. From the repository root, run `cp sdk/examples/card.json my.local.json`. Edit your copy. Use your GitHub login for `author`, a unique lowercase `id`, and version 1. The example card should describe your own display.
+3. Run the following commands. They only change files in your checkout.
+
+```sh
+node sdk/submit.mjs add my.local.json
+node sdk/submit.mjs check
+git diff -- registry.json
+```
+
+4. Commit **only registry.json** on a branch in your fork. Push it to your fork and [open a pull request](https://github.com/hechen/pixel-agents/compare). Describe the result and include a preview if possible.
+5. A maintainer reviews the author, display, data sources, rights and usability. The automated check validates the proposed registry with the base branch validator. After merge to main, users can choose **Marketplace → Refresh** in the Mac app. GitHub caches may take several minutes to update.
+
+For updates keep the same ID and author, increment the integer version and rerun the commands. Updates require an explicit click. A maintainer may remove a listing. Existing offline installs remain until their users remove them.
+
+## Scene choices
+
+All listings require an ID (3–48 lowercase letters, digits or hyphens, starting with a letter), a name up to 34 characters, an author, a positive integer version, a description up to 144 characters and one scene. Keep metadata plain text. The experimental catalog accepts up to 64 entries and 512 KiB total. Do not add new fields. The shared [validator](sdk/src/registry.js) is authoritative.
+
+- **Card** uses the [sample manifest](sdk/examples/card.json). Use up to 13 supported characters per line.
+- **Animation** uses `{"type":"frames","delay":120,"frames":[...]}`. Each frame is 832 lowercase hex characters. Use the SDK frame helper to create them. Choose 1–32 frames and a delay of 60–1500 ms in 10 ms increments. The host supplies version and expiry for static scenes. See the [palette and frame guide](sdk/README.md).
+- **Feed** uses a preview plus a loopback port. List the public source repository and setup steps in your PR. Include a short, readable setup hint in the description. An installed feed prepares the port. Users first review and start the separate companion themselves and then choose **Connect**. Never ask users to put tokens in a listing.
+
+```json
+{
+  "type": "feed",
+  "port": 43791,
+  "preview": {"type": "card", "label": "DAY PROGRESS", "value": "68% OF DAY", "progress": 0.68, "accent": "gold"}
+}
+```
+
+## Review and reporting
+
+Keep submissions limited to your own entry. No secrets, executables, scripts, remote images, tracking, misleading branding, rapid flashing or unlicensed assets. Avoid private information in the PR and any sample data. Maintainers should verify the contributor controls the listed account before merging updates. Inspect the diff for removals or unrelated edits. Test the display on the 52 × 16 grid. Review any companion source separately.
+
+[Report a broken listing](https://github.com/hechen/pixel-agents/issues/new) with the plugin ID, version and reproduction steps. For a suspected security issue, keep private data and exploit details out of public issues.

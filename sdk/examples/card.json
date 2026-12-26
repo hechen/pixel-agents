@@ -1,0 +1,8 @@
+{
+  "id": "reading-break",
+  "name": "Reading break",
+  "author": "your-github-login",
+  "version": 1,
+  "description": "A quiet reminder to read another chapter.",
+  "scene": {"type": "card", "label": "READING", "value": "ONE CHAPTER", "accent": "green"}
+}

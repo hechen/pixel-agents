@@ -1,0 +1,34 @@
+name: Registry
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check a proposed catalog with the base branch validator
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -eu
+          test -f registry.json && test ! -L registry.json
+          mkdir "$RUNNER_TEMP/base"
+          git archive HEAD^1 sdk registry.json | tar -x -C "$RUNNER_TEMP/base"
+          node "$RUNNER_TEMP/base/sdk/submit.mjs" check registry.json "$RUNNER_TEMP/base/registry.json"
+      - name: Check published catalog and SDK
+        if: github.event_name == 'push'
+        run: |
+          node sdk/submit.mjs check
+          node --test sdk/test/*.test.ts
