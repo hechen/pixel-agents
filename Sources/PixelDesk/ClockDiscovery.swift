@@ -80,3 +80,41 @@ enum ClockDiscovery {
     }
   }
 }
+
+extension ClockDiscovery {
+  // Only used at launch. Explicit pairing still goes through ClockPicker.
+  static func reconnect(
+    at url: URL = Device.configURL,
+    announcements: () -> AsyncThrowingStream<Device.Config, Error> = nearby,
+    verify: (Device.Config) async throws -> String
+  ) async throws -> String {
+    guard let saved = Device.saved(at: url), Device.Config.isLocal(saved.ip),
+          saved.mac.utf8.count == 12, saved.mac.allSatisfy({ $0.isHexDigit }) else {
+      throw Failure("Choose Connect a clock to find your TC002 on Wi-Fi.")
+    }
+    try Task.checkCancellation()
+    if let status = try? await verify(saved) { return status }
+    try Task.checkCancellation()
+
+    // An announcement is a hint. Only the full saved ID, verified at /getBase,
+    // can authorize an address change. Allow a repeat on the old IP after wake.
+    var tried = Set<String>()
+    for try await clock in announcements() {
+      try Task.checkCancellation()
+      guard clock.mac == saved.mac, Device.Config.isLocal(clock.ip),
+            tried.insert(clock.ip).inserted else { continue }
+      if let status = try? await verify(clock) {
+        try Task.checkCancellation()
+        guard Device.saved(at: url) == saved else {
+          throw Failure("Pairing changed. Choose Connect a clock to reconnect.")
+        }
+        if clock != saved { try Device.save(clock, at: url) }
+        return status
+      }
+      if tried.count >= 3 { break }
+    }
+    try Task.checkCancellation()
+    throw Failure("Couldn’t reach TC002 · " + saved.suffix +
+                  ". Check Wi-Fi and Local Network access, then choose Connect a clock.")
+  }
+}

@@ -25,16 +25,30 @@ final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("PixelDesk/clock.json")
   }
-  static func saved() -> Config? {
-    guard let bytes = try? Data(contentsOf: configURL) else { return nil }
+  static func saved(at url: URL = configURL) -> Config? {
+    guard let bytes = try? Data(contentsOf: url) else { return nil }
     return try? JSONDecoder().decode(Config.self, from: bytes)
   }
-  func perform(_ action: String, data: String, candidate: Config? = nil) async throws -> String {
+  static func save(_ config: Config, at url: URL = configURL) throws {
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try JSONEncoder().encode(config).write(to: url, options: .atomic)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+  }
+
+  func reconnect() async throws -> String {
+    try await ClockDiscovery.reconnect { config in
+      try await self.perform("check", data: "", candidate: config, timeout: 2)
+    }
+  }
+
+  func perform(_ action: String, data: String, candidate: Config? = nil,
+               timeout: TimeInterval = 10) async throws -> String {
     guard let config = candidate ?? Self.saved(),
       Config.isLocal(config.ip), [4, 12].contains(config.mac.count)
     else { throw Failure("Choose Connect a clock to find your TC002 on Wi-Fi.") }
     let settings = URLSessionConfiguration.ephemeral
-    settings.timeoutIntervalForRequest = 10
+    settings.timeoutIntervalForRequest = timeout
+    if action == "check" { settings.timeoutIntervalForResource = timeout }
     settings.requestCachePolicy = .reloadIgnoringLocalCacheData
     let session = URLSession(configuration: settings, delegate: self, delegateQueue: nil)
     defer { session.finishTasksAndInvalidate() }
@@ -64,12 +78,7 @@ final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     switch action {
     case "check": break
     case "connect":
-      let parent = Self.configURL.deletingLastPathComponent()
-      try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
-      let contents = try JSONEncoder().encode(Config(ip: config.ip, mac: mac))
-      try contents.write(to: Self.configURL, options: .atomic)
-      try FileManager.default.setAttributes(
-        [.posixPermissions: 0o600], ofItemAtPath: Self.configURL.path)
+      try Self.save(Config(ip: config.ip, mac: mac))
     case "home": _ = try await call("/switchApp", ["type": "tools", "index": 1])
     case "show":
       guard data.count < 59970, let bytes = Data(base64Encoded: data),
@@ -549,7 +558,10 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
         refresh()
       }
       do {
-        if action == "load" {
+        if action == "check" {
+          let connection = try await device.reconnect()
+          replyHandler(connection, nil)
+        } else if action == "load" {
           let panel = NSOpenPanel()
           panel.allowedContentTypes = [.json]
           if await panel.beginSheetModal(for: window) == .OK, let url = panel.url {
