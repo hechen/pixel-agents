@@ -10,7 +10,7 @@ struct Failure: LocalizedError {
 
 // Use one pinned LAN device. Never follow HTTP redirects or return network details to web content.
 final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-  struct Config: Codable { let ip, mac: String }
+  struct Config: Codable, Equatable, Sendable { let ip, mac: String }
   struct Info: Decodable { let mac, appVer, mcuVer: String }
   struct ResultCode: Decodable { let code: Int? }
 
@@ -31,11 +31,8 @@ final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
   }
   func perform(_ action: String, data: String, candidate: Config? = nil) async throws -> String {
     guard let config = candidate ?? Self.saved(),
-      config.ip.range(
-        of: #"^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$"#, options: .regularExpression
-      ) != nil,
-      IPv4Address(config.ip) != nil, [4, 12].contains(config.mac.count)
-    else { throw Failure("Connect a clock using its local IP and four-digit device suffix.") }
+      Config.isLocal(config.ip), [4, 12].contains(config.mac.count)
+    else { throw Failure("Choose Connect a clock to find your TC002 on Wi-Fi.") }
     let settings = URLSessionConfiguration.ephemeral
     settings.timeoutIntervalForRequest = 10
     settings.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -61,7 +58,8 @@ final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     }
     let info = try JSONDecoder().decode(Info.self, from: try await call("/getBase"))
     let mac = info.mac.lowercased().filter({ $0.isHexDigit })
-    guard mac.count == 12, mac == config.mac || (action == "connect" && mac.hasSuffix(config.mac))
+    guard !info.appVer.isEmpty, !info.mcuVer.isEmpty, mac.count == 12,
+      mac == config.mac || (action == "connect" && config.mac.count == 4 && mac.hasSuffix(config.mac))
     else { throw Failure("Different device detected. Nothing was sent.") }
     switch action {
     case "check": break
@@ -568,31 +566,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           guard !automatic && playback.rotation == nil && !sending else {
             throw Failure("Stop automatic status and playback before changing devices.")
           }
-          let alert = NSAlert()
-          alert.messageText = "Connect a TC002"
-          alert.informativeText =
-            "Enter its local IPv4 address and the last four characters of its device ID."
-          let ip = NSTextField(string: Device.saved()?.ip ?? "")
-          ip.placeholderString = "Local IP"
-          let suffix = NSTextField(string: String(Device.saved()?.mac.suffix(4) ?? "").uppercased())
-          suffix.placeholderString = "Device suffix"
-          let fields = NSStackView(views: [ip, suffix])
-          fields.frame = NSRect(x: 0, y: 0, width: 320, height: 28)
-          ip.widthAnchor.constraint(equalToConstant: 200).isActive = true
-          alert.accessoryView = fields
-          alert.addButton(withTitle: "Connect")
-          alert.addButton(withTitle: "Cancel")
-          if await alert.beginSheetModal(for: window) == .alertFirstButtonReturn {
-            let mac = suffix.stringValue.lowercased()
-            guard mac.count == 4, mac.allSatisfy({ $0.isHexDigit }) else {
-              throw Failure("Enter four hexadecimal characters.")
-            }
-            let result = try await device.perform(
-              "connect", data: "", candidate: .init(ip: ip.stringValue, mac: mac))
-            replyHandler(result, nil)
-          } else {
-            replyHandler("", nil)
-          }
+          let result = await ClockPicker.present(on: window, device: device)
+          replyHandler(result ?? "", nil)
         } else if action == "rotation" || action == "live" {
           let next = try Rotation.decode(base64)
           _ = try await device.perform("check", data: "")
