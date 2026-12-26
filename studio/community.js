@@ -66,7 +66,7 @@ function preview(item){
 // The registry cannot select arbitrary native operations. Only this reviewed
 // feed has a built-in client. Older apps can read it directly over loopback.
 export const isStats=item=>item?.id==='github-stats'&&item.author==='hechen'&&item.scene.type==='feed'&&item.scene.port===43794
-export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStats=()=>{}}){
+export function community(host,{open,submit,mac=false,onInstalled=()=>{},onCharacters,onStats}){
  let storage
  try{storage=localStorage}catch{}
  const store=library(storage)
@@ -86,8 +86,9 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
    try{action()}catch(e){status.textContent='Could not save changes. '+e.message}
  }
  function render(){
-   onCharacters(store.installed)
-   onStats(store.installed.some(isStats))
+   onCharacters?.(store.installed)
+   onStats?.(store.installed.some(isStats))
+   onInstalled(store.installed)
    mine.textContent='Installed · '+store.installed.length
    mine.setAttribute('aria-pressed',String(local))
    browse.setAttribute('aria-pressed',String(!local))
@@ -133,7 +134,7 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
          }catch{get('p').textContent='Invalid character sheet. Open to edit the animation.'}
        }
        button(installed.scene.type==='feed'?'Set up':'Open',()=>open(installed,preview(installed)))
-       button('Remove',()=>{store.remove(p.id);render();status.textContent=p.name+' removed. Existing copies and playlists are unchanged.'})
+       button('Remove',()=>{store.remove(p.id);clearReview();render();status.textContent=p.name+' removed. Existing copies and playlists are unchanged.'})
      }
      grid.append(card)
      const clip=preview(p)
@@ -177,6 +178,14 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
  },80)
  render()
  function discover(){if(!requested)reload()}
+ discover.showInstalled=id=>{
+   reviewID=id
+   local=true
+   const p=store.installed.find(item=>item.id===id)
+   search.value=p?.name??''
+   render()
+   section.scrollIntoView({block:'start'})
+ }
  discover.review=id=>{
    reviewID=id
    local=false

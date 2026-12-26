@@ -123,7 +123,9 @@ A **local feed** lets a program on your Mac supply the numbers or pixels you wan
 
 **Seeing “Feed offline” next to a green clock connection?** The green dot means Pixel Desk can reach your clock. The feed needs a separate program on your Mac. Installing Day Progress adds the listing and port number. You start the program yourself.
 
-### Start Day Progress
+**Using Pixel Desk 0.9.5 or later?** Press **⌘K**, type **day** and press **Return**. Choose **Run demo** to preview Day Progress using your Mac’s clock. You can send it or save it to a playlist without installing Node.js. **Exit demo** changes the preview. Use **Stop live display** to stop playback on your clock.
+
+### Start the external Day Progress example
 
 With Git and [Node.js 24 or later](https://nodejs.org/) installed, paste this into Terminal. If you already have the repository, just run `npm start` inside its `sdk` folder.
 
@@ -133,9 +135,9 @@ cd pixel-desk/sdk &&
 npm start
 ```
 
-1. Leave Terminal open. In Pixel Desk, choose **Plugins → Local feed**.
+1. Leave Terminal open. In Pixel Desk, choose **Local feed → Connect a program on this Mac** (on 0.9.4 and earlier, **Plugins → Local feed**).
 2. Enter **43791** and click **Connect** or **Retry**. Check the percentage in the Mac preview. You can do this without a clock.
-3. To put it on your clock, click **Start live display** or **Update live display**. Updating replaces whatever is live, including Weather.
+3. To put it on your clock, click **Start live display**, **Replace** or **Update live display**. Updating replaces whatever is live, including Weather.
 4. To finish, choose **Stop live display** if you started it, then press **Control-C** in the Terminal running the example.
 
 ### If the feed stays offline
@@ -168,7 +170,7 @@ cd pixel-desk
 node examples/stats.mjs hechen/pixel-desk
 ```
 
-Choose **Set up → Connect** for the GitHub Stats listing on 0.5, or connect **Plugins → Local feed** to port **43794**. Without a clock, inspect the response in a second terminal with `curl http://127.0.0.1:43794/pixel-desk/v1`. Counts refresh about every 15 minutes while in use. Large counts are abbreviated on the display. The [original stars and merged PRs demo](examples/github.mjs) still works on 43793.
+Choose **Set up → Connect** for the GitHub Stats listing on 0.5, or connect **Local feed → Connect a program on this Mac** (on 0.9.4 and earlier, **Plugins → Local feed**) to port **43794**. Without a clock, inspect the response in a second terminal with `curl http://127.0.0.1:43794/pixel-desk/v1`. Counts refresh about every 15 minutes while in use. Large counts are abbreviated on the display. The [original stars and merged PRs demo](examples/github.mjs) still works on 43793.
 
 ## Give an agent a desk display
 

@@ -126,6 +126,9 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
   private var busy = false
   private var nextAttempt: TimeInterval = 0
   private var retryDelay: TimeInterval = 2
+  // Keep the last acknowledged output independent of the selection and pending requests.
+  private var output = ""
+  private var outputKey = ""
   private var lastSummary = ""
   private let statusTitle = NSMenuItem(title: "Pixel Desk", action: nil, keyEquivalent: "")
   private let skip = NSMenuItem(
@@ -140,7 +143,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     let running = playback.rotation != nil
     skip.isEnabled = running && !busy
     returnToClock.isEnabled = !busy
-    let summary = "\(sessionRevision)|\(focused?.id ?? "")|\(pager.pin ?? "")|\(snapshot.codex)|\(snapshot.claude)|\(message)|\(running)|\(playback.index)|\(automatic)|\(playback.quiet)"
+    let summary = "\(outputKey)|\(output)|\(sessionRevision)|\(focused?.id ?? "")|\(pager.pin ?? "")|\(snapshot.codex)|\(snapshot.claude)|\(message)|\(running)|\(playback.index)|\(automatic)|\(playback.quiet)"
     guard summary != lastSummary else { return }
     lastSummary = summary
     statusTitle.title = message
@@ -156,7 +159,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           "active": running, "standalone": standalone, "index": playback.index,
           "sessions": snapshot.sessions.map { activity.origins[$0.id]?.row($0) ?? $0.fields }, "focus": focused?.id ?? "",
           "pin": pager.pin ?? "", "automatic": automatic, "codex": snapshot.codex.rawValue, "claude": snapshot.claude.rawValue,
-          "quiet": playback.quiet, "message": message,
+          "quiet": playback.quiet, "message": message, "output": output, "outputKey": outputKey,
         ] as [String: Any]
       ], in: nil, in: .page, completionHandler: nil)
   }
@@ -287,12 +290,30 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           }
           if rendering != officeRevision { last = nil; return }
         }
+        output = title
+        switch target {
+        case .agent: outputKey = "agents"
+        case .clock: outputKey = ""
+        case .item(_, let item):
+          outputKey = "playlist"
+          if standalone, let live = item.live,
+            let config = try? JSONSerialization.jsonObject(with: Data(live.utf8)) as? [String: Any] {
+            switch config["kind"] as? String {
+            case "plugin": outputKey = config["plugin"] as? String ?? ""
+            case "day": outputKey = "feed"
+            case "weather": outputKey = "weather"
+            default: outputKey = "world"
+            }
+          }
+        }
         last = target
         retryDelay = 2
         nextAttempt = ProcessInfo.processInfo.systemUptime + 0.7
         report(title)
       } catch {
         last = nil
+        output = ""
+        outputKey = ""
         nextAttempt = ProcessInfo.processInfo.systemUptime + retryDelay
         report("Retry in \(Int(retryDelay))s · " + error.localizedDescription)
         retryDelay = min(60, retryDelay * 2)
@@ -444,6 +465,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     let app = NSMenu()
     app.addItem(withTitle: "Show Pixel Desk", action: #selector(reveal), keyEquivalent: "0")
       .target = self
+    app.addItem(withTitle: "Quick Switcher…", action: #selector(quickSwitch), keyEquivalent: "k")
+      .target = self
     updates = AppUpdates()
     updates?.addItems(to: app)
     app.addItem(
@@ -469,6 +492,11 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     status.button?.action = #selector(menuClick)
     reveal()
+  }
+  @objc private func quickSwitch() {
+    guard window.attachedSheet == nil else { return }
+    reveal()
+    web.evaluateJavaScript("window.openSwitcher?.()")
   }
   @objc func reveal() {
     window.makeKeyAndOrderFront(nil)
@@ -579,6 +607,11 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
             throw Failure("Stop automatic status and playback before changing devices.")
           }
           let result = await ClockPicker.present(on: window, device: device)
+          if result != nil {
+            output = ""
+            outputKey = ""
+            report("Connected")
+          }
           replyHandler(result ?? "", nil)
         } else if action == "rotation" || action == "live" {
           let next = try Rotation.decode(base64)
@@ -589,7 +622,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           requestClock = false
           nextAttempt = 0
           lastSummary = ""
-          report("Starting playlist…")
+          report(standalone ? "Starting live display…" : "Starting playlist…")
           replyHandler("Playlist scheduled", nil)
         } else if action == "endRotation" {
           standalone = false
@@ -613,8 +646,23 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           requestClock = showingAgent && playback.rotation == nil
           report("Automatic updates off")
           replyHandler("Automatic updates off", nil)
-        } else if (automatic || playback.rotation != nil) && ["home", "show"].contains(action) {
-          throw Failure("Stop automatic status and playlist playback before sending manually.")
+        } else if action == "replaceLive" || action == "show" || action == "home" {
+          let replacing = action == "replaceLive"
+          guard !automatic, replacing ? standalone && playback.rotation != nil : playback.rotation == nil else {
+            throw Failure("Playback changed. Check the clock status before sending.")
+          }
+          while sending { try await Task.sleep(nanoseconds: 100_000_000) }
+          let result = try await device.perform(replacing ? "show" : action, data: base64)
+          if replacing {
+            standalone = false
+            playback.set(nil)
+          }
+          requestClock = false
+          last = nil
+          output = action == "home" ? "Clock face" : body["title"] ?? "Artwork"
+          outputKey = action == "home" ? "" : body["source"] ?? ""
+          report(output)
+          replyHandler(result, nil)
         } else if ["save", "export"].contains(action), let bytes = Data(base64Encoded: base64),
           bytes.count <= 65000,
           action == "export" ? bytes.first == 123 : bytes.starts(with: Data("GIF89a".utf8))
@@ -630,11 +678,6 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
             replyHandler("", nil)
           }
         } else {
-          if ["show", "home"].contains(action) {
-            requestClock = false
-            while sending { try? await Task.sleep(nanoseconds: 100_000_000) }
-            last = nil
-          }
           let result = try await device.perform(action, data: base64)
           replyHandler(result, nil)
         }

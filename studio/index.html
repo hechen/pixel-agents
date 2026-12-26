@@ -4,36 +4,31 @@
 <title>Pixel Desk</title>
 <style>
 *{box-sizing:border-box}body{background:#f6f5ef;color:#22221f;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:0}
-main{max-width:840px;margin:auto;padding:25px 5% 20px}header,.row,footer,.auto{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header{margin-bottom:23px}h1{font-size:24px;letter-spacing:-1px;margin:0;display:flex;gap:10px;align-items:center}
-h1 svg{width:35px;fill:#eb5322}button,input,.pill{font:inherit;color:inherit;border:1px solid #d6d5cd;border-radius:10px;background:#fffefa}
+main{margin:auto}header,.row,footer,.auto{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button,input,.pill{font:inherit;color:inherit;border:1px solid #d6d5cd;border-radius:10px;background:#fffefa}
 button,.pill{font-size:13px;font-weight:550;min-height:39px;padding:0 14px;cursor:pointer;box-shadow:0 1px 1px #1412000b;white-space:nowrap}
 button:hover{border-color:#84857d}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:3px solid #1281e4;outline-offset:2px}
 button[aria-pressed=true]{background:#242421;color:white;border-color:#242421}button:disabled{opacity:.55;cursor:default}button[hidden],[hidden]{display:none!important}
-#screen{border-radius:26px;padding:4.2% 5%;background:linear-gradient(160deg,#282926 0,#111211 50%,#1d1e1b);border:2px solid #363633;box-shadow:inset 0 1px 2px #ffffff4a,0 4px 0 #080907,0 11px 15px -7px #1a18134a}
+#screen{background:linear-gradient(160deg,#282926 0,#111211 50%,#1d1e1b);border:2px solid #363633}
 #panel{width:100%;display:block;border-radius:4px;background:#101110;aspect-ratio:3.25}
 .status{background:none;border:none;box-shadow:none;padding:0;color:#62635b;font:12px ui-monospace,monospace;display:inline-flex;align-items:center;gap:7px}
-.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#99998d}.online:before{background:#169963}.tools{margin:12px 0 14px;color:#616158}
-#play,#save{font-size:13px;color:#45463f;border:none;background:none;box-shadow:none;padding:0 4px}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#99998d}.online:before{background:#169963}
+
 #track{font:11px ui-monospace,monospace;letter-spacing:.5px}
-h2{font-size:14px;margin:0 0 9px;font-weight:600}.group{margin-bottom:19px}
+h2{font-size:14px;margin:0 0 9px;font-weight:600}.group{margin-bottom:12px}
 .grid{display:grid;gap:6px;grid-template-columns:repeat(10,1fr)}.agent{font-size:11px;padding:5px 1px 8px;min-width:0}
 .agent canvas{display:block;width:38px;height:36px;margin:0 auto 3px;image-rendering:pixelated}
 #states{grid-template-columns:repeat(6,1fr)}#states button{padding:0 4px}
-.auto{border-top:1px solid #dcdad2;padding:16px 0}.auto h2{margin:0 0 3px}.sub{font-size:12px;color:#676960;line-height:1.45}
+.auto{border-top:1px solid #dcdad2;padding:10px 0}.auto h2{margin:0 0 3px}.sub{font-size:12px;color:#676960;line-height:1.45}
 #toggle{border-radius:30px;width:48px;min-height:28px;padding:3px;background:#cccac1;border:none;flex:none}
 #toggle:before{content:"";display:block;width:22px;height:22px;background:white;border-radius:50%;box-shadow:0 1px 3px #1112}
 #toggle[aria-pressed=true]{background:#158559}#toggle[aria-pressed=true]:before{margin-left:auto}
-#send{background:#df4918;border-color:#cf4010;color:white}
-footer{flex-wrap:wrap;margin-top:2px}footer button{min-height:43px;flex:1}footer button#send{flex:1.3}input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace;text-transform:uppercase}
+
+input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace;text-transform:uppercase}
 #note{font-size:12px;color:#55564f;min-height:18px;margin-top:10px}#note.bad{color:#b53719}
-@media(max-width:665px){.grid{grid-template-columns:repeat(5,1fr)}#states{grid-template-columns:repeat(3,1fr)}header{flex-wrap:wrap;gap:3px;margin-bottom:12px}main{padding:16px 4%}#screen{border-radius:16px}h1{font-size:21px}#track{font-size:10px}footer button{min-height:44px}.tools{margin-bottom:9px}.status{font-size:11px}.agent{font-size:11px}}
+@media(max-width:665px){.grid{grid-template-columns:repeat(5,1fr)}#states{grid-template-columns:repeat(3,1fr)}#track{font-size:10px}}
 /*MARKET*/
-header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{margin-bottom:12px}
-#tabs{display:flex;gap:4px;margin-bottom:16px;background:#e9e8e1;padding:4px;border-radius:12px;flex-wrap:wrap}
-#tabs button{flex:1;border:0;background:none;min-height:32px;box-shadow:none;padding:0 9px}
-#tabs button[aria-pressed=true]{background:#fff;color:#201f1e;box-shadow:0 1px 3px #2222}
-#remix{float:right;margin-top:-2px;margin-bottom:10px;min-height:33px}
+
 #auto,footer,#note{clear:both}#timeline{display:flex;gap:4px;overflow-x:auto;margin:8px 0;padding-bottom:4px}
 #timeline button{padding:3px;border:2px solid transparent}#timeline button[aria-pressed=true]{border-color:#e75324}
 #timeline canvas{display:block;width:74px;image-rendering:pixelated}
@@ -44,11 +39,10 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 #counter,output{font:12px ui-monospace,monospace}#speed{accent-color:#e74c22;padding:0}
 #message label{display:grid;flex:1;font-size:13px}#message input,#message select{width:100%;min-width:135px;background:white;border:1px solid #ccc;border-radius:8px;height:40px;padding:8px}
 #message .sub{margin:6px 0}#inks{margin-top:8px}
-@media(max-width:600px){#tabs button{font-size:12px;padding:0 4px}.compact label{flex-wrap:wrap}#screen{padding:4% 2%}#ink button,#inks button{width:30px;height:30px}}
+@media(max-width:600px){.compact label{flex-wrap:wrap}#ink button,#inks button{width:30px;height:30px}}
 
-.addRow{justify-content:flex-end;margin-bottom:7px}
-.addRow button,#playlist button,#playlist select{min-height:34px;padding:0 11px}
-#remix{float:none;margin:0}
+#playlist button,#playlist select{min-height:34px;padding:0 11px}
+
 #playlist select{background:#fffefa;border:1px solid #d6d5cd;border-radius:8px;font:inherit}
 .listButtons,.listSettings,#schedule{flex-wrap:wrap;gap:8px}
 #listCount{color:#65665e;font:12px ui-monospace,monospace;margin-right:auto}
@@ -64,19 +58,17 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 .scene button:first-child{background:#111310;color:white;opacity:1;width:88px}
 .scene canvas{display:block;width:100%}
 #emptyList{padding:18px 10px;border:1px dashed #ccc8bb;border-radius:12px;line-height:1.5}
-@media(max-width:530px){#playlist .scene button{padding:0 6px;min-width:27px}.scene input{padding:2px 4px;font-size:12px}.scene button:first-child{width:53px}.scene{gap:3px;padding-left:3px}.scene canvas{width:40px}.listButtons select{max-width:145px}#tabs button{flex:1 0 27%}}
+@media(max-width:530px){#playlist .scene button{padding:0 6px;min-width:27px}.scene input{padding:2px 4px;font-size:12px}.scene button:first-child{width:53px}.scene{gap:3px;padding-left:3px}.scene canvas{width:40px}.listButtons select{max-width:145px}}
 .liveFields{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1}
 .liveFields label{display:grid;gap:7px;font-size:13px;flex:1}
 .liveFields select,.liveFields input{font:inherit;width:100%;min-width:65px;background:white;border:1px solid #ccc;border-radius:9px;height:39px;padding:7px}
 #pairPicker,#datePicker{flex:3;min-width:min(100%,340px)}
 #city,#clockA,#clockB{min-width:136px}
 #zoneInfo,#weatherStatus{font-weight:560;line-height:1.45}
-#units{min-width:56px}.addRow{flex-wrap:wrap}
-#tabs button{padding:0 7px}
-@media(max-width:767px){#tabs button{flex:1 0 21%}#pairPicker,#datePicker{min-width:100%}.liveFields{gap:6px}#clockA,#clockB{min-width:98px}}
-#tabs button{padding:0 4px}
-#pluginPicker{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
-#pluginPicker button{padding:0 4px;font-size:12px;min-height:35px}
+#units{min-width:56px}
+
+@media(max-width:767px){#pairPicker,#datePicker{min-width:100%}.liveFields{gap:6px}#clockA,#clockB{min-width:98px}}
+
 #plugins input{text-transform:none}
 #plugins label.choice{display:flex;align-items:center;height:39px;flex:0 0 auto}
 #plugins input[type=checkbox]{width:16px;height:16px;min-width:16px;accent-color:#cf4010}
@@ -87,14 +79,12 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 #plugins [data-config=actions] label:not(.choice){min-width:130px}
 #plugins .choice{gap:6px}
 #player{min-width:122px}
-@media(max-width:740px){#pluginPicker{grid-template-columns:repeat(3,1fr)}#tabs button{font-size:12px;padding:0 2px}}
-@media(max-width:365px){#tabs button{flex-basis:28%}#pluginPicker{grid-template-columns:repeat(2,1fr)}}
-#pluginPicker.hasStats{grid-template-columns:repeat(7,minmax(0,1fr))}
+
 #plugins [data-config=stats] label:first-child{min-width:min(100%,215px);flex:1.5}
 #statsView{min-width:155px}
-@media(max-width:800px){#pluginPicker.hasStats{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:550px){#pluginPicker.hasStats{grid-template-columns:repeat(3,1fr)}#pluginPicker.hasStats [data-plugin=stats]{grid-column:1/-1}#plugins [data-config=stats] label:first-child{flex-basis:100%}}
-@media(max-width:365px){#pluginPicker.hasStats{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:550px){#plugins [data-config=stats] label:first-child{flex-basis:100%}}
+
 #agentStyle{display:flex;align-items:center;gap:5px;margin-bottom:12px;flex-wrap:wrap}
 #agentStyle button,.desk button{min-height:32px;padding:0 11px}
 #agentStyle #findCast{margin-left:auto;border:0;box-shadow:none;background:none;color:#a33310}
@@ -127,13 +117,31 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 .sessionRow input,.sessionRow select{background:#fffefa;border:1px solid #cccac1;border-radius:7px;height:33px;padding:5px 8px;font-size:13px;min-width:0;width:100%}
 .sessionRow input::placeholder{text-transform:none;font:12px -apple-system,sans-serif}
 @media(max-width:580px){.sessionRow{grid-template-columns:35px 1fr 60px;gap:5px 8px}.sessionRow input{grid-column:1/3;grid-row:2;width:48%}.sessionRow select{grid-column:2/4;grid-row:2;justify-self:end;width:70%}.sessionRow>button{grid-column:3;grid-row:1}#sessionRows{max-height:277px}}
+/*STUDIO*/
 </style>
 <main>
-<header><h1><svg viewBox="0 0 15 13" aria-hidden="true"><path d="M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z"/><path fill="#fff" d="M4 6h2v4H4zm5 0h2v4H9z"/></svg>Pixel Desk</h1><button class="status" id="link">Offline preview</button></header>
-<nav id="tabs" aria-label="Plugins"><button data-tab="agents">Agents</button><button data-tab="paint">Pixel editor</button><button data-tab="message">Messages</button><button data-tab="weather">Weather</button><button data-tab="world">World time</button><button data-tab="plugins">Plugins</button><button data-tab="playlist">Playlist</button><button data-tab="market">Marketplace</button></nav>
+<aside>
+<h1 class="brand"><svg viewBox="0 0 15 13" aria-hidden="true"><path d="M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z"/><path fill="#fff" d="M4 6h2v4H4zm5 0h2v4H9z"/></svg>Pixel Desk</h1>
+<nav id="library" aria-label="Display library"></nav>
+</aside>
+<header id="topline">
+<button id="switch" aria-haspopup="dialog" aria-keyshortcuts="Meta+K" title="Switch display (⌘K)"><span id="heading">Agents</span> <kbd>⌘K</kbd></button>
+<button class="status" id="link">Offline preview</button>
+</header>
+<dialog id="chooser" aria-label="Quick switcher">
+<div><input type="search" placeholder="Find a display or tool" aria-label="Find a display or tool" id="find" autocomplete="off" autofocus><button id="closeCh">Close</button></div>
+<nav id="results" aria-label="Search results"></nav>
+<p id="noMatches" role="status" hidden>No matches. Try another name.</p>
+</dialog>
 <div id="market" hidden></div>
-<div id="editor"><div id="screen"><canvas width="1040" height="320" id="panel" aria-label="Animation preview" role="img"></canvas></div>
-<div class="row tools"><button id="play">Ⅱ　Pause</button><span id="track">52 × 16　/　24 FRAMES</span><button id="save">↓　Save GIF</button></div>
+<div id="editor">
+<div id="pre"><strong id="previewKind">Mac preview</strong><strong id="warn" hidden>Feed offline</strong><span id="track"></span></div>
+<div id="screen"><canvas width="1040" height="320" id="panel" aria-label="Animation preview" role="img"></canvas></div>
+<div id="transport">
+<button id="play">Ⅱ Pause</button><button id="save">↓ Save GIF</button>
+<button id="queueClip" aria-label="Add to playlist" title="Add to playlist">+ Playlist</button>
+<button id="send">Send to clock</button>
+</div>
 <div id="agentControls">
 <div id="agentStyle" role="group" aria-label="Agent display style"><button id="classicMode">Classic</button><button id="officeMode">Pixel Office</button><button id="findCast">Find characters ↗</button></div>
 <div id="officeControls" hidden>
@@ -184,7 +192,17 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 <p class="sub">Live displays update by the minute. GIFs and editor copies capture the current display.</p>
 </section>
 <section id="plugins" hidden>
-<div id="pluginPicker" role="group" aria-label="Live plugins"></div>
+<div id="guide" hidden>
+<div class="setup">
+<div class="pixelSun" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 17 17" fill="currentColor"><path d="M7 0h2v3H7zM2 2h2v2H2zm10 0h2v2h-2zM0 7h3v2H0zm13 0h3v2h-3zM5 6h1V5h4v1h1v4H5zM1 11h14v2H1zm3 3h8v2H4z"/></svg></div>
+<div><h2>Day Progress</h2><div id="guidance"></div></div><button id="try">Run demo</button>
+</div>
+<details id="instructions"><summary>Connect a program on this Mac</summary>
+<p>Start your helper, then enter its port. Pixel Desk checks the feed every 10 seconds. For the SDK example, run <code>npm start</code> in the <code>sdk</code> folder with Node.js 24+ and use port 43791.</p>
+<div class="liveFields"><label>Local feed port<input id="feedPort" type="number" min="1024" max="65535" value="43791"></label>
+<button id="connectFeed">Connect</button></div>
+</details>
+</div>
 <div class="liveFields">
 <div data-config="music" class="liveFields" hidden>
 <label>Player<select id="player"><option value="music">Apple Music</option><option value="spotify">Spotify</option></select></label>
@@ -207,8 +225,6 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 <label>GitHub repository<input id="statsRepo" value="hechen/pixel-desk" placeholder="owner/name or GitHub URL" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
 <label>Display<select id="statsView"><option value="all">All four</option><option value="rotate">Rotate with repo name</option><option value="stars">Stars</option><option value="forks">Forks</option><option value="prs">Open PRs</option><option value="issues">Open issues</option></select></label>
 <label class="choice"><input id="statsCLI" type="checkbox">Use GitHub CLI</label></div>
-<div data-config="feed" class="liveFields" hidden>
-<label>Local feed port<input id="feedPort" type="number" min="1024" max="65535" value="43791"></label></div>
 <button id="connectSource">Connect</button></div>
 <p id="pluginStatus" role="status"></p><p id="pluginHelp" class="sub"></p>
 </section>
@@ -225,10 +241,15 @@ header{margin-bottom:14px}main{padding-top:16px}.auto{padding:10px 0}.group{marg
 </div>
 <p id="listHint" class="sub"></p>
 </section>
-<div class="row addRow"><button id="stopLive" hidden>Stop live display</button><button id="queueClip">+ Add to playlist</button><button id="remix">Edit frames</button></div>
+<div class="row addRow"><button id="remix">Edit frames</button></div>
 <section class="auto" id="auto"><div><h2>Automatic status</h2><div class="sub">Follow new Codex and Claude Code activity on this Mac. Only pixels go to the clock.</div></div><button id="toggle" aria-pressed="false" aria-label="Automatic status"></button></section>
-<footer><input id="label" aria-label="Custom display name, up to eight letters or numbers" maxlength="8" placeholder="Label"/><button id="home">Clock face</button><button id="send">Send to clock</button></footer>
-</div><div role="status" id="note"></div><div class="sub" id="live"></div>
+<footer><input id="label" aria-label="Custom display name, up to eight letters or numbers" maxlength="8" placeholder="Label"/></footer>
+</div>
+<div role="status" id="note"></div>
+<div id="onair">
+<div class="now" role="status"><i></i><span id="outputLabel">Clock</span><strong id="actual"></strong></div>
+<button id="stopLive" hidden>Stop</button><button id="home">Clock face</button>
+</div>
 </main>
 <script>/*BUNDLE*/</script>
 </html>

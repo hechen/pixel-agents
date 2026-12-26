@@ -18,7 +18,7 @@ import WebKit
     const el = selector => document.querySelector(selector)
     const ensure = (test,msg) => {if (!test) throw Error(msg+' / '+el('.registryStatus').textContent)}
     if(!reloaded)window.reviewPlugin('last-light')
-    else el('[data-tab=market]').click()
+    else el('#library [data-go=market]').click()
     for(let i=0;el('.community .reload').disabled && i<160;i++) await new Promise(r=>setTimeout(r,100))
     const listing = () => Array.from(document.querySelectorAll('.community article')).find(c=>c.querySelector('h3').textContent==='Last Light')
     if(!reloaded){
@@ -29,13 +29,18 @@ import WebKit
       ensure(el('.mine').textContent.endsWith('1'),'Install failed')
       return 'Fetched and installed'
     }
-    el('.mine').click()
+    const shortcut='#library [data-go="installed/last-light"]'
+    ensure(el(shortcut),'Missing installed shortcut')
+    el(shortcut).click()
+    ensure(el('.mine').getAttribute('aria-pressed')==='true','Expected installed listing')
     ensure(listing(),'Missing after reload')
     listing().querySelector('button').click()
     ensure(!el('#paint').hidden && el('#counter').textContent==='1 / 16','Editor mismatch')
-    el('[data-tab=market]').click()
+    el('#library [data-go=market]').click()
     listing().querySelector('button:last-child').click()
-    ensure(!listing(),'Remove failed')
+    ensure(!listing()&&!el(shortcut),'Remove failed')
+    el('.browse').click()
+    ensure(!el('.community input').value,'Search filter leaked into Discover')
     return 'Restored, opened and removed a 16-frame plugin'
     """
     webView.callAsyncJavaScript(script, arguments:["reloaded":reloaded], in:nil, in:.page) { result in

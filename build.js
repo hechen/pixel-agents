@@ -6,7 +6,7 @@ mkdirSync('dist',{recursive:true})
 await build({entryPoints:['art/activity.js'],bundle:true,format:'iife',globalName:'SessionEvents',platform:'neutral',target:'safari17',outfile:'dist/Activity.js'})
 const {outputFiles:[js]}=await build({entryPoints:['studio/app.js'],bundle:true,minify:true,write:false,platform:'browser'})
 const read=p=>readFileSync(p,'utf8')
-writeFileSync('dist/Studio.html',read('studio/index.html').replace('/*MARKET*/',read('studio/market.css')).replace('/*BUNDLE*/',()=>js.text)+'\n<!-- gifenc\n'+read('node_modules/gifenc/LICENSE.md')+'-->')
+writeFileSync('dist/Studio.html',read('studio/index.html').replace('/*STUDIO*/',read('studio/studio.css')).replace('/*MARKET*/',read('studio/market.css')).replace('/*BUNDLE*/',()=>js.text)+'\n<!-- gifenc\n'+read('node_modules/gifenc/LICENSE.md')+'-->')
 for(const id of ['codex','claude','team'])for(const state of ['work','done','error'])writeFileSync('dist/'+id+'-'+state+'.gif',gif(id,state))
 // Explicit allowlist keeps personal configuration, dependencies and editor files out.
 const sdk=execFileSync('zip',['-q','-X','-','sdk/README.md','sdk/package.json','sdk/package-lock.json','sdk/tsconfig.json',

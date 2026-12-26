@@ -4,7 +4,7 @@ Experimental v1 · Mac companion 0.4 · 52 × 16 pixels
 
 ## Start here
 
-Use Node 22.18+ with TypeScript stripping enabled, or Node 24+. From the unpacked sdk folder run `npm start`. No dependencies are needed to run the examples. In the Mac app choose **Plugins → Local feed**, enter **43791** and choose **Connect**. The example shows the percentage of today that has elapsed. Choose **Start live display** or add it to your playlist. If a display is already playing, select **Update live display**.
+Use Node 22.18+ with TypeScript stripping enabled, or Node 24+. From the unpacked sdk folder run `npm start`. No dependencies are needed to run the examples. In the Mac app choose **Local feed → Connect a program on this Mac** (on 0.9.4 and earlier, **Plugins → Local feed**), enter **43791** and choose **Connect**. The example shows the percentage of today that has elapsed. Choose **Start live display** or add it to your playlist. If a display is already playing, select **Update live display**.
 
 Try the animated waves with `node examples/tide.ts` and port **43792**. Leave the chosen process running. Stop it with Control-C. The browser preview uses sample data. The Mac app fetches your feed.
 

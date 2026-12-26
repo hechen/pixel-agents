@@ -490,3 +490,29 @@ test('Mac project metadata never changes rendered or exported session frames',()
   assert.deepEqual(sessionFace(named,crew[0],name,0,1),sessionFace(session,crew[0],name,0,1))
  }
 })
+
+import {destinations,matches} from './studio/navigation.js'
+import {dayProgress} from './art/live.js'
+import {plugins as sourceNames} from './art/plugins.js'
+test('Sidebar and quick switcher share one entry for every source',()=>{
+ const ids=destinations.map(item=>item.id)
+ assert.equal(new Set(ids).size,ids.length)
+ for(const key of Object.keys(sourceNames))assert.ok(ids.includes(key))
+ const search=q=>destinations.filter(item=>matches(item,q)).map(item=>item.id)
+ assert.deepEqual(search('  dAy   pro '),['feed'])
+ assert.deepEqual(search('claude'),['agents'])
+ assert.deepEqual(search('stats github'),['stats'])
+ assert.deepEqual(search('nothing like this'),[])
+ assert.equal(matches({id:'installed/a',name:'Night Signal',author:'pixelart'},'pixelart night'),true)
+})
+test('Built-in day progress uses local minutes and survives playlist transport without a port',async()=>{
+ const at=(h,m)=>dayProgress(new Date(2026,0,2,h,m)).frames[0].slice(15*52)
+ assert.equal(at(0,0).filter(v=>v===20).length,0)
+ assert.equal(at(12,0).filter(v=>v===20).length,26)
+ assert.equal(at(23,59).filter(v=>v===20).length,52)
+ const list=transport({items:[{name:'Day Progress',live:{kind:'day',port:43791}}],interval:30})
+ assert.deepEqual(JSON.parse(list.items[0].live),{kind:'day'})
+ const bytes=Buffer.from(await renderLive(list.items[0].live),'base64')
+ assert.equal(bytes.readUInt16LE(6),52)
+ assert.equal(bytes.readUInt16LE(8),16)
+})
