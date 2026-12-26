@@ -5,17 +5,44 @@ import AppKit
 import WebKit
 
 @MainActor final class Probe: NSObject, WKNavigationDelegate {
-  let view = WKWebView(frame:NSRect(x:0,y:0,width:800,height:880))
+  let view: WKWebView = {
+    let config = WKWebViewConfiguration()
+    config.websiteDataStore = .nonPersistent()
+    return WKWebView(frame:NSRect(x:0,y:0,width:800,height:880),configuration:config)
+  }()
   func run(_ url:URL){
     view.navigationDelegate=self
     view.loadFileURL(url,allowingReadAccessTo:url)
   }
   func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) {
     let js = """
+    const el=id=>document.getElementById(id)
+    const check=(ok,reason)=>{ if(!ok)throw new Error(reason) }
+    const key=(target,key,metaKey=false)=>target.dispatchEvent(new KeyboardEvent('keydown',{key,metaKey,bubbles:true}))
+    const search=text=>{
+      key(document,'k',true)
+      check(el('chooser').open,'Missing quick switcher')
+      el('find').value=text
+      el('find').dispatchEvent(new Event('input'))
+    }
+    document.querySelector('#library [data-go=message]').click()
+    el('first').value='DRAFT'
+    search('day')
+    key(el('find'),'Enter')
+    check(!el('chooser').open && el('heading').textContent==='Local feed','Wrong destination')
+    el('try').click()
+    check(el('previewKind').textContent==='Demo preview','Day Progress unavailable')
+    search('no results here')
+    check(!el('noMatches').hidden,'Missing empty state')
+    key(el('find'),'Escape')
+    check(!el('chooser').open && el('heading').textContent==='Local feed','Cancel changed selection')
+    search('messages')
+    key(el('find'),'Enter')
+    check(el('first').value==='DRAFT','Draft changed during navigation')
     const frames = []
     for(const settings of [{kind:'world',id:'SEA',other:'SHA',view:'pair'},
       {kind:'weather',id:'SEA',unit:'F',view:'temp'},
-      {kind:'plugin',plugin:'focus'}]){
+      {kind:'plugin',plugin:'focus'},{kind:'day'}]){
       const encoded = await window.renderLive(JSON.stringify(settings))
       if(!encoded.startsWith('R0lG') || encoded.length>59970) throw new Error('Bad GIF')
       frames.push(encoded.length)

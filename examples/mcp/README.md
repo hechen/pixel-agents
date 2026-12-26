@@ -28,7 +28,7 @@ Use those last two paths to configure your MCP client. For clients that accept a
 }
 ```
 
-Start the server from your MCP client. In Pixel Desk open **Plugins → Local feed** and connect to **43795**. Choose **Start live display**, **Update live display**, or add the feed to a playlist. You can also inspect it without a clock with `curl http://127.0.0.1:43795/pixel-desk/v1`.
+Start the server from your MCP client. In Pixel Desk open **Local feed → Connect a program on this Mac** (on 0.9.4 and earlier, **Plugins → Local feed**) and connect to **43795**. Choose **Start live display**, **Replace**, **Update live display**, or add the feed to a playlist. You can also inspect it without a clock with `curl http://127.0.0.1:43795/pixel-desk/v1`.
 
 Use one server per port. If the client starts multiple sessions, give each its own port and add each feed to the playlist. Stop the client to stop the server. The clock can keep showing its last frame until another display replaces it.
 

@@ -1,3 +1,5 @@
+import {navigation} from './navigation.js'
+import {plugins} from '../art/plugins.js'
 import {officeControls} from './office.js'
 import {community,isStats} from './community.js'
 import {readPlugin} from '../art/plugins.js'
@@ -18,6 +20,21 @@ try{const d=localStorage.getItem('draft');if(d)draft=parse(d)}catch{}
 const msg=()=>message(el('first').value,el('second').value,accent,el('motion').value)
 const list=createList({note,edit,act,bridge,setPreview:()=>{if(tab==='playlist'){tick=0;update()}}})
 const live=controls(()=>tab,()=>{tick=0;update()})
+let hasStats=false,output='',outputKey='',playbackMessage=''
+const selected=()=>tab==='plugins'?live.source.id:tab
+function navigate(key){
+ if(key.startsWith('installed/')){
+   switchTab('market')
+   showCommunity.showInstalled(key.slice('installed/'.length))
+   return
+ }
+ if(Object.hasOwn(plugins,key)){
+   if(key==='stats'&&!hasStats)return
+   live.source.select(key)
+   switchTab('plugins')
+ }else switchTab(key)
+}
+const nav=navigation(navigate)
 const desks=officeControls({bridge,edit,note,redraw:()=>{tick=0;update()}})
 const inOffice=()=>tab==='agents'&&desks.enabled
 function current(){
@@ -49,25 +66,55 @@ function draw(){
 function update(){
  clip=current();tick=Math.min(tick,clip.frames.length-1)
  for(const b of document.querySelectorAll('.grid button'))b.setAttribute('aria-pressed',String(b.id===id||b.id===state))
- el('save').hidden=tab==='playlist'&&list.isTime
- el('send').hidden=!bridge||tab==='playlist'&&list.isTime
+ const unavailable=tab==='plugins'&&!live.source.ready()
+ const feed=selected()==='feed',example=feed&&unavailable
+ nav.show(selected(),outputKey)
+ el('save').hidden=example||tab==='playlist'&&list.isTime
+ el('send').hidden=!bridge||example||tab==='playlist'&&list.isTime
  el('label').hidden=inOffice()||id==='team'||tab!=='agents'
  el('label').placeholder=agents[id]?.[0]??''
- el('panel').setAttribute('aria-label',inOffice()?desks.label():tab==='agents'?id+' · '+state+' animation':tab==='paint'?'Draw on the 52 × 16 grid':isLive(tab)?el(tab==='plugins'?'pluginStatus':tab==='weather'?'weatherStatus':'zoneInfo').textContent:'Message preview')
+ let description='Message preview'
+ if(example)description='Day Progress example, 68 percent of the day'
+ else if(feed&&live.source.day())description='Day Progress, based on your Mac’s current time'
+ else if(inOffice())description=desks.label()
+ else if(tab==='agents')description=id+' · '+state+' animation'
+ else if(tab==='paint')description='Draw on the 52 × 16 grid'
+ else if(tab==='playlist')description='Playlist preview'
+ else if(isLive(tab))description=el(tab==='plugins'?'pluginStatus':tab==='weather'?'weatherStatus':'zoneInfo').textContent
+ el('panel').setAttribute('aria-label',description||'Display preview')
  el('play').hidden=clip.frames.length===1&&tab!=='paint'
  el('play').textContent=playing?'Ⅱ　Pause':'▶　Play'
- el('track').textContent='52 × 16　/　'+clip.frames.length+' FR'+(clip.frames.length>1?'AMES':'AME')
+ el('track').textContent='52 × 16'+(clip.frames.length>1?' · '+clip.frames.length+' frames':'')
+ el('previewKind').textContent=unavailable&&(feed||live.source.demo())?'Sample preview':feed&&live.source.day()?'Demo preview':'Mac preview'
+ el('warn').hidden=!unavailable||live.source.demo()
+ el('warn').textContent=feed?'Feed offline':'Source offline'
+ el('auto').hidden=!bridge||tab!=='agents'
+ el('queueClip').hidden=tab==='playlist'||example
+ el('remix').hidden=tab==='paint'||tab==='playlist'||example
  el('toggle').setAttribute('aria-pressed',String(auto))
- el('home').disabled=auto||busy||list.active||!!window.standalone
- el('send').textContent=isLive(tab)?window.standalone?'Update live display':'Start live display':'Send to clock'
- el('send').disabled=busy||list.active||(!isLive(tab)&&(auto||!!window.standalone))
- el('stopLive').hidden=!window.standalone
+ const running=!!window.standalone||list.active
+ el('home').hidden=running||auto||!bridge
+ el('home').disabled=busy||!el('link').classList.contains('online')
+ el('stopLive').hidden=!running&&!auto
+ el('stopLive').disabled=busy
+ el('stopLive').textContent=running?list.active?'Stop playlist':'Stop live display':'Stop auto'
+ el('onair').hidden=!bridge
+ el('onair').classList.toggle('confirmed',!!output)
+ const prefix=output?'On clock':'Clock'
+ const status=output.replace(/^Live · /,'')||playbackMessage||(el('link').classList.contains('online')?'Connected':'Preview only')
+ // Avoid announcing the same playback status on every timer or drawing update.
+ if(el('outputLabel').textContent!==prefix)el('outputLabel').textContent=prefix
+ if(el('actual').textContent!==status)el('actual').title=el('actual').textContent=status
  el('runList').disabled=!!window.standalone||list.empty
- el('track').textContent=isLive(tab)?'52 × 16　/　LIVE':el('track').textContent
- const unavailable=tab==='plugins'&&!live.source.ready()
- el('send').disabled||=unavailable
+ el('send').disabled=busy||list.active||(!isLive(tab)&&auto)||unavailable
+ const labelText=output.replace(/^Live · /,'')
+ let action=isLive(tab)?'Start live display':'Send to clock'
+ if(window.standalone){
+   action=output.startsWith('Live · ')?'Replace '+labelText:'Update live display'
+   if(outputKey===selected()&&isLive(tab))action='Update live display'
+ }
+ el('send').textContent=action
  el('queueClip').disabled=list.active||unavailable
- if(unavailable)el('track').textContent=live.source.demo()?'52 × 16　/　EXAMPLE':'52 × 16　/　OFFLINE'
  el('undo').disabled=!undo.length;el('redo').disabled=!redo.length
  el('del').disabled=clip.frames.length===1
  el('add').disabled=el('copy').disabled=clip.frames.length>=48
@@ -77,13 +124,8 @@ function update(){
 function switchTab(name){
  if(tab==='playlist'&&name!==tab)list.stopPreview()
  tab=name;tick=0;playing=tab!=='paint'&&!reduced
- for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab))
  for(const n of ['paint','message','market','agentControls','playlist','weather','world','plugins'])el(n).hidden=(n==='agentControls'?'agents':n)!==tab
  el('editor').hidden=tab==='market'
- el('remix').hidden=tab==='paint'||tab==='playlist'
- el('queueClip').parentElement.hidden=tab==='playlist'&&!window.standalone
- el('queueClip').hidden=tab==='playlist'
- el('queueClip').disabled=list.active
  if(tab==='market')showCommunity()
  if(tab==='playlist')list.render()
  if(isLive(tab))live.refresh()
@@ -92,7 +134,6 @@ function switchTab(name){
  note(tab==='playlist'?'':list.active?'Stop playlist playback to send a different scene.':isLive(tab)?(auto?'Agent activity takes priority over the live display.':''):auto?'Automatic status is active. Turn it off to send manually.':tab==='paint'?'Draw on the display. Right-click to erase. Each edit is saved locally.':'')
  update()
 }
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>switchTab(b.dataset.tab)
 function timeline(){
  el('timeline').replaceChildren(...draft.frames.map((f,i)=>{
    const b=document.createElement('button');b.title='Frame '+(i+1);b.setAttribute('aria-label',b.title)
@@ -220,14 +261,14 @@ function openPlugin(item,clip,side){
    return
  }
  if(isStats(item)){
-   live.source.setupStats()
+   live.source.select('stats')
    switchTab('plugins')
    window.scrollTo(0,0)
    return
  }
  if(item.scene.type==='feed'){
-   switchTab('plugins')
    live.source.setupFeed(item.scene.port)
+   switchTab('plugins')
    note('Start the companion for '+item.name+' on this Mac, then choose Connect.')
  }else{
    edit(clip)
@@ -235,7 +276,16 @@ function openPlugin(item,clip,side){
  }
 }
 const showCommunity=community(el('market'),{
- mac:!!bridge,open:openPlugin,onCharacters:desks.install,onStats:live.source.enableStats,
+ mac:!!bridge,open:openPlugin,onInstalled:items=>{
+   desks.install(items)
+   const enabled=items.some(isStats)
+   hasStats=enabled
+   nav.setInstalled(items.filter(item=>!isStats(item)),enabled)
+   if(!enabled&&live.source.id==='stats'){
+     live.source.select('focus')
+     if(tab==='plugins')live.refresh()
+   }
+ },
  submit:url=>bridge?bridge.postMessage({action:'contribute'}):window.open(url,'_blank','noopener,noreferrer')
 })
 window.reviewPlugin=id=>{
@@ -282,10 +332,12 @@ function step(){
 function note(msg,bad=false){el('note').textContent=msg;el('note').classList.toggle('bad',bad)}
 window.receivePlayback=details=>{
  window.standalone=details.active&&details.standalone
+ output=details.output||''
+ outputKey=details.outputKey||''
+ playbackMessage=details.message
  desks.receive(details)
  auto=details.automatic
  list.receive(details)
- el('live').textContent=details.message
  el('queueClip').disabled=list.active
  update()
 }
@@ -301,8 +353,14 @@ async function act(action,p=clip){
      const a=document.createElement('a'),json=action==='export'
      a.href='data:'+(json?'application/json':'image/gif')+';base64,'+data;a.download=name+(json?'.pixel.json':'.gif');a.click();note('Download started.');return
    }
-   const result=await bridge.postMessage({action,name,data})
-   if(['rotation','endRotation','advance','live'].includes(action)){note(action==='live'?'Live display enabled.':result);return}
+   const request={action,name,data}
+   if(action==='show'){
+     if(window.standalone)request.action='replaceLive'
+     request.source=selected()
+     request.title=inOffice()?'Pixel Office':el('heading').textContent
+   }
+   const result=await bridge.postMessage(request)
+   if(['rotation','endRotation','advance','live'].includes(action)){note(action==='live'?'':result);return}
    if(action==='connect'&&!result){note('');return}
    if(['check','show','home','connect'].includes(action)){
      el('link').textContent=result;el('link').classList.add('online')
@@ -331,7 +389,7 @@ switchTab('agents');step()
 if(bridge){
  desks.notify()
  el('link').title='Change clock or reconnect';el('link').onclick=()=>act('connect');el('home').onclick=()=>act('home')
- el('stopLive').onclick=()=>act('endRotation')
+ el('stopLive').onclick=()=>act(window.standalone||list.active?'endRotation':'stop')
  el('send').onclick=()=>{
    if(!isLive(tab))return act('show')
    try{
@@ -370,8 +428,7 @@ if(bridge){
 
 if(!bridge)window.openFace=key=>{
  if(isLive(key)){switchTab(key);return}
- const plugin=[...document.querySelectorAll('[data-plugin]')].find(b=>b.dataset.plugin===key)
- if(plugin){switchTab('plugins');plugin.click();return}
+ if(Object.hasOwn(plugins,key)){navigate(key);return}
  const item=[...catalog,...effects].find(x=>x.id===key)
  if(item)edit(item.make());else switchTab('paint')
 }

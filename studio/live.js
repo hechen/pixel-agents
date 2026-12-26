@@ -31,6 +31,7 @@ export function controls(getTab,redraw){
    return spec({kind:'world',view:mode,id:el('clockA').value,other:el('clockB').value})
  }
  function title(d){
+   if(d.kind==='day')return 'Day Progress'
    if(d.kind==='plugin')return plugins[d.plugin]+(['actions','stats'].includes(d.plugin)?' · '+d.repo:d.plugin==='feed'?' · '+d.port:'')
    return d.kind==='countdown'?d.label:d.kind==='weather'?city(d.id).name+' · '+({temp:'Weather',humidity:'Humidity',wind:'Wind'})[d.view]:d.view==='pair'?d.id+' / '+d.other:city(d.id).name+' · Date'
  }

@@ -1,4 +1,4 @@
-import {pluginSpec,pluginFace,sample,readPlugin} from './plugins.js'
+import {pluginSpec,pluginFace,sample,readPlugin,card} from './plugins.js'
 import {bigNumber} from './numbers.js'
 import {drawText} from './frames.js'
 import {blank,sequence,pack,bytes} from './packs.js'
@@ -31,6 +31,7 @@ export function city(id){
  return c
 }
 export function spec(d){
+ if(d.kind==='day')return {kind:'day'}
  if(d.kind==='plugin')return pluginSpec(d)
  if(d.kind==='weather'&&['C','F'].includes(d.unit)&&['temp','wind','humidity'].includes(d.view))return {kind:'weather',id:city(d.id).id,unit:d.unit,view:d.view}
  if(d.kind==='world'&&['pair','date'].includes(d.view))return {kind:'world',id:city(d.id).id,other:city(d.other).id,view:d.view}
@@ -185,7 +186,12 @@ export function weatherFace(d,r=cached(d.id)){
    return f
  },24),140)
 }
+export function dayProgress(now=new Date()){
+ const progress=(now.getHours()*60+now.getMinutes())/1440
+ return card('DAY PROGRESS',Math.floor(progress*100)+'% OF DAY',20,progress)
+}
 export function instant(d){
+ if(d.kind==='day')return dayProgress()
  if(d.kind==='plugin')return pluginFace(d,sample(d))
  return d.kind==='weather'?weatherFace(d):timeFace(d)}
 export async function renderLive(config){
