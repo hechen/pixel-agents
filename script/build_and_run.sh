@@ -30,6 +30,7 @@ ditto "$sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$cont
 cp "$sparkle/LICENSE" "$contents/Resources/Sparkle-LICENSE"
 lipo -create "${binaries[@]}" -output "$contents/MacOS/PixelDesk"
 strip -S "$contents/MacOS/PixelDesk"
+cp script/synology.py "$contents/Resources/"
 cp dist/night-{drift,black}.gif dist/{codex,claude,team}-{done,error,work}.gif dist/Studio.html dist/Activity.js LICENSE "$contents/Resources/"
 cp node_modules/gifenc/LICENSE.md "$contents/Resources/gifenc-LICENSE.md"
 cat > "$contents/Info.plist" <<PLIST

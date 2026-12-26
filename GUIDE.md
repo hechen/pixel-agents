@@ -38,7 +38,20 @@ Click the moon beside the clock connection. Select **Repeat every day**, choose 
 
 This setting takes priority over agent activity, live displays and playlist quiet hours. The screensaver uses a dim moving pattern. Black screen sends an all-black frame. Both leave hardware power and brightness settings unchanged. At the end, the Mac resumes the active source or restores the last manually sent scene from memory. After quitting, that manual copy is gone and the clock can return to the time instead.
 
-Keep Pixel Desk running with the Mac awake and the clock reachable at both transitions. If the Mac sleeps, the clock can keep showing its last frame or animation until the Mac wakes. Schedule changes are made on the Mac, not stored as timers in the TC002 firmware.
+For Mac-only scheduling, keep Pixel Desk running with the Mac awake and the clock reachable at both transitions. If the Mac sleeps, the clock can keep showing its last frame or animation until the Mac wakes. Schedule changes are made on the Mac, not stored as timers in the TC002 firmware.
+
+#### Optional Synology backup
+
+The NAS can start the screensaver and return to the built-in clock face while the Mac is off. It cannot run Mac plugins or restore a manual scene. Keep the same local time zone on the NAS and Mac, reserve the clock’s IP address in your router and enable Python 3.7 or newer on DSM.
+
+1. Pair the clock. In Do Not Disturb, enable **Repeat every day**, choose the interval and screensaver, then expand **Run while this Mac is off**. Choose **Save & export for Synology…**. This saves the Mac schedule and creates a private Python script containing the clock address, full device ID, interval and screensaver. Do not share it.
+2. Copy the file to a private folder on the NAS. Open [DSM Task Scheduler](https://kb.synology.com/en-uk/DSM/help/DSM/AdminCenter/system_taskscheduler) under **Control Panel**. Choose **Create → Scheduled Task → User-defined script**. Run as a regular user who can read the file. Keep the task disabled during setup.
+3. In Task Settings, enter `python3 "/volume1/your-folder/pixel-night.py" --check` with the actual NAS path. Run once and check the result. This verifies the paired clock without switching displays.
+4. Replace `--check` with `--run`. Schedule the task every day, repeating every minute from 00:00 through 23:59, and enable it. The NAS must be awake and able to reach the clock on the local network. The helper uses local HTTP and opens no listening port.
+
+The helper reserves the custom app name `PDNight` followed by the last four lowercase device ID characters. It checks for this slot on each run. At the end it gives the Mac 12 seconds to resume playback and remove the slot. If the slot remains, the NAS returns the display to the built-in time and removes the slot. Slow wakeups, clock drift or manual overrides may affect which device wins. The helper cannot detect hardware button changes.
+
+**Stop or change the schedule** by disabling the task in DSM first. If the night display remains, run the script once with `--stop`. Turn off or update the schedule on the Mac. Export a new file and replace the old one before re-enabling the task after schedule, pairing or IP changes. **Turn off** in Pixel Desk alone cannot stop an independent NAS task.
 
 ### Finding your clock
 

@@ -79,6 +79,17 @@ final class Device: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     case "check": break
     case "connect":
       try Self.save(Config(ip: config.ip, mac: mac))
+    case "retireNight":
+      // The NAS checks this reserved slot before falling back to the clock face.
+      // Never remove an unrelated slot or modify a different paired clock.
+      guard UserDefaults.standard.string(forKey: "nightBackupClock") == mac else { break }
+      let name = "PDNight" + mac.suffix(4)
+      let list = try await call("/api/customList")
+      if let body = try JSONSerialization.jsonObject(with: list) as? [String: Any],
+        let apps = body["apps"] as? [Any],
+        apps.contains(where: { ($0 as? String ?? (($0 as? [String: Any])?["appName"] as? String)) == name }) {
+        _ = try await call("/api/custom?name=" + name, [:])
+      }
     case "home": _ = try await call("/switchApp", ["type": "tools", "index": 1])
     case "show":
       guard data.count < 59970, let bytes = Data(base64Encoded: data),
@@ -325,7 +336,13 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
         }
         output = title
         if case .rest = target { needsWake = true }
-        else if needsWake { needsWake = false }
+        else if needsWake {
+          if let paired = UserDefaults.standard.string(forKey: "nightBackupClock"),
+            paired == Device.saved()?.mac {
+            _ = try await device.perform("retireNight", data: "")
+          }
+          needsWake = false
+        }
         switch target {
         case .rest: outputKey = ""
         case .agent: outputKey = "agents"
@@ -646,6 +663,23 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           next.until = nil
           if body["now"] == "yes" { next.startNow(at: Date()) }
           let data = try JSONEncoder().encode(next)
+          if body["synology"] == "yes" {
+            guard let clock = Device.saved(),
+              let template = Bundle.main.url(forResource: "synology", withExtension: "py"),
+              let gif = Bundle.main.url(forResource: "night-" + next.screen.rawValue, withExtension: "gif")
+            else { throw Failure("Connect a clock before exporting the NAS task.") }
+            let script = try next.synologyScript(clock: clock, gif: Data(contentsOf: gif),
+                                                 template: String(contentsOf: template, encoding: .utf8))
+            let panel = NSSavePanel()
+            panel.message = "Keep this script private. It includes your clock’s local address and device ID. Copy it to your Synology NAS and follow the instructions inside."
+            panel.nameFieldStringValue = "pixel-night.py"
+            guard await panel.beginSheetModal(for: window) == .OK, let url = panel.url else {
+              replyHandler("", nil)
+              return
+            }
+            try script.write(to: url, options: .atomic)
+            UserDefaults.standard.set(clock.mac, forKey: "nightBackupClock")
+          }
           UserDefaults.standard.set(data, forKey: "nightSchedule")
           nightSchedule = next
           replyHandler(String(decoding: data, as: UTF8.self), nil)
