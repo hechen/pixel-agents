@@ -5,8 +5,8 @@ import {pack,blank} from '../art/packs.js'
 const el=id=>document.getElementById(id)
 const hints={
  stats:'Top row · stars and forks. Bottom row · open PRs and open issues. Refreshes about every 15 minutes. For private repos, select GitHub CLI before connecting. Rotation displays the repo name.',
- music:'Open the selected player on this Mac. Connect allows Pixel Desk to read playback without controlling it.',
- calendar:'Shows the next or current timed event within 24 hours. macOS requires full calendar access to read events. Pixel Desk never edits them.',
+ music:'Open the player, then choose Connect. Allow Automation in System Settings → Privacy & Security to read playback.',
+ calendar:'Shows the next or current timed event within 24 hours. Allow Full Access in System Settings → Privacy & Security → Calendars. Pixel Desk only reads events.',
  focus:'The timer moves through focus and break periods automatically. Reset to change the lengths.',
  system:'CPU, estimated active + wired + compressed memory, and used disk space on this Mac. Updates every 10 seconds.',
  actions:'Latest run on GitHub.com. Checks every two minutes. Choose GitHub CLI for private repositories. Leave filters blank to include all runs.',
@@ -69,7 +69,7 @@ export function pluginControls(getTab,redraw){
  function timerUI(){
    const t=timerRead(),r=focusAt(t,Date.now())
    const running=t.since!==null&&!r.done
-   el('timerStart').textContent=r.done?'Restart':running?'Pause':t.elapsed?'Resume':'Start'
+   el('timerStart').textContent=r.done?'Restart timer':running?'Pause timer':t.elapsed?'Resume timer':'Start timer'
    el('timerSkip').disabled=r.done
    for(const id of Object.values(fields))el(id).disabled=running||t.elapsed>0||r.done
    status((r.done?'Complete':r.phase==='BREAK'?'Break':'Focus')+' · '+r.round+' of '+t.rounds+(running?' · Running':!r.done&&t.elapsed?' · Paused':''))

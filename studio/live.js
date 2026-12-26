@@ -38,6 +38,8 @@ export function controls(getTab,redraw){
  function detail(d){
    if(d.kind==='weather'){
      const r=cached(d.id)
+     el('weatherStatus').classList.toggle('bad',!!r&&!r.at)
+     el('refreshWeather').textContent=r&&!r.at?'Retry':'Refresh'
      el('weatherStatus').textContent=!r?'Updating…':!r.at?'Weather unavailable. Retrying in two minutes.':(r.stale?'Cached · ':'')+r.condition+' · '+value(d,r)+' · '+(d.view==='temp'?Math.round(r.humidity)+'% humidity':value({...d,view:'temp'},r))+' · '+local(d.id,r.at).time+' in '+city(d.id).name
    }else{
      el('zoneInfo').textContent=d.kind==='countdown'?remaining(d.target,Date.now())+' · Uses your Mac’s time zone':(d.view==='pair'?[d.id,d.other]:[d.id]).map(id=>city(id).name+' · '+local(id,Date.now()).date+' '+local(id,Date.now()).time).join('   /   ')

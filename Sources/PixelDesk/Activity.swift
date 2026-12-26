@@ -70,7 +70,7 @@ final class SessionObserver: @unchecked Sendable {
 
   init(home: URL, salt: String, source: String, report: @escaping (String, [String: SessionOrigin]) -> Void) throws {
     roots = ["codex": ".codex/sessions", "claude": ".claude/projects"].mapValues {
-      let path = home.appendingPathComponent($0).path
+      let path = (Self.physical(home.path) ?? home.path) + "/" + $0
       return (Self.physical(path) ?? path) + "/"
     }
     self.report = report
@@ -114,12 +114,13 @@ final class SessionObserver: @unchecked Sendable {
         stream = nil
         throw Failure("Unable to start local updates.")
       }
+      let watchingClaude = paths.contains(roots["claude"] ?? "")
       let timer = DispatchSource.makeTimerSource(queue: queue)
       self.timer = timer
       timer.schedule(deadline: .now(), repeating: 1, leeway: .milliseconds(100))
       var tick = 0
       timer.setEventHandler { [weak self] in
-        self?.poll(reconcile: tick % 5 == 0)
+        self?.poll(reconcile: tick % 5 == 0, scanClaude: tick % (watchingClaude ? 30 : 5) == 0)
         tick += 1
       }
       timer.resume()
@@ -141,7 +142,24 @@ final class SessionObserver: @unchecked Sendable {
     }
   }
 
-  private func poll(reconcile: Bool) {
+  // A notification may be coalesced, or Claude Code may first run after
+  // monitoring starts. Only consider top-level logs in real project folders.
+  private func discoverClaude() {
+    guard let root = roots["claude"] else { return }
+    let fm = FileManager.default
+    for project in (try? fm.contentsOfDirectory(atPath: root)) ?? [] {
+      let dir = root + project
+      var info = stat()
+      guard lstat(dir, &info) == 0, (info.st_mode & S_IFMT) == S_IFDIR,
+            Self.physical(dir) == dir else { continue }
+      for name in (try? fm.contentsOfDirectory(atPath: dir)) ?? [] where name.hasSuffix(".jsonl") {
+        pending.insert(dir + "/" + name)
+      }
+    }
+  }
+
+  private func poll(reconcile: Bool, scanClaude: Bool) {
+    if scanClaude { discoverClaude() }
     if reconcile {
       pending.formUnion(cursors.keys)
       // Coalesced filesystem notifications can miss a new Codex log.
@@ -171,7 +189,7 @@ final class SessionObserver: @unchecked Sendable {
 
   private func tail(_ path: String) {
     guard let agent = roots.first(where: { path.hasPrefix($0.value) })?.key,
-          !path.contains("/subagents/"), !path.contains("/agent-") else { return }
+          !path.contains("/subagents/"), !(path as NSString).lastPathComponent.hasPrefix("agent-") else { return }
     var info = stat()
     guard lstat(path, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else {
       cursors.removeValue(forKey: path)

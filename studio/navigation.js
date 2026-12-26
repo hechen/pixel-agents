@@ -76,7 +76,10 @@ export function navigation(select){
    for(const parent of [library,results])for(const section of parent.children){
      section.hidden=!section.querySelector('button:not([hidden])')
    }
-   el('noMatches').hidden=!!results.querySelector('button:not([hidden])')
+   const first=results.querySelector('button:not([hidden])')
+   el('noMatches').hidden=!!first
+   results.querySelector('.suggested')?.classList.remove('suggested')
+   first?.classList.add('suggested')
  }
  function highlight(id,air){
    current=id;playing=air
@@ -89,7 +92,7 @@ export function navigation(select){
    }
  }
  function open(){
-   if(dialog.open)return
+   if(document.querySelector('dialog[open]'))return
    find.value='';filter()
    dialog.showModal()
    results.scrollTop=0

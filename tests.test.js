@@ -516,3 +516,15 @@ test('Built-in day progress uses local minutes and survives playlist transport w
  assert.equal(bytes.readUInt16LE(6),52)
  assert.equal(bytes.readUInt16LE(8),16)
 })
+
+test('Night display uses a dark frame or a moving low-light GIF within the clock limit',async()=>{
+ const {nightScene}=await import('./art/night.js')
+ const {bytes}=await import('./art/packs.js')
+ const black=nightScene('black'),drift=nightScene('drift')
+ assert.ok(black.frames[0].every(v=>v===0))
+ assert.equal(drift.frames.length,48)
+ for(const p of [black,drift])assert.ok(bytes(p).length<44970)
+ for(const f of drift.frames)assert.equal(f.filter(Boolean).length,5)
+ for(let i=0;i<832;i++)assert.ok(drift.frames.some(f=>f[i]===0))
+ assert.throws(()=>nightScene('unknown'))
+})

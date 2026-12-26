@@ -115,6 +115,14 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
   private var focused: OfficeSession?
   private var sessionRevision = 0
   private var playback = Playback()
+  private var nightSchedule = (UserDefaults.standard.data(forKey: "nightSchedule")
+    .flatMap { try? NightSchedule.decode($0) }) ?? NightSchedule()
+  private var connected = false
+  private var manual: (gif: String, title: String, key: String)?
+  // Only remember that the clock needs waking. Never persist the user's pixels.
+  private var needsWake = UserDefaults.standard.bool(forKey: "nightOnClock") {
+    didSet { UserDefaults.standard.set(needsWake, forKey: "nightOnClock") }
+  }
   private var ticker: Timer?
   private var last: Playback.Target?
   private var lastPeriod = -1
@@ -142,7 +150,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
   private func report(_ message: String) {
     let running = playback.rotation != nil
     skip.isEnabled = running && !busy
-    returnToClock.isEnabled = !busy
+    returnToClock.isEnabled = !busy && playback.night == nil
     let summary = "\(outputKey)|\(output)|\(sessionRevision)|\(focused?.id ?? "")|\(pager.pin ?? "")|\(snapshot.codex)|\(snapshot.claude)|\(message)|\(running)|\(playback.index)|\(automatic)|\(playback.quiet)"
     guard summary != lastSummary else { return }
     lastSummary = summary
@@ -159,13 +167,14 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           "active": running, "standalone": standalone, "index": playback.index,
           "sessions": snapshot.sessions.map { activity.origins[$0.id]?.row($0) ?? $0.fields }, "focus": focused?.id ?? "",
           "pin": pager.pin ?? "", "automatic": automatic, "codex": snapshot.codex.rawValue, "claude": snapshot.claude.rawValue,
-          "quiet": playback.quiet, "message": message, "output": output, "outputKey": outputKey,
+          "quiet": playback.quiet, "night": playback.night != nil, "message": message, "output": output, "outputKey": outputKey,
         ] as [String: Any]
       ], in: nil, in: .page, completionHandler: nil)
   }
 
   private func updateTimer() {
-    if playback.rotation != nil || requestClock || (automatic && playback.agent != nil) {
+    let scheduled = connected && (nightSchedule.enabled || nightSchedule.until.map { $0 > Date() } == true || needsWake || playback.night != nil)
+    if scheduled || playback.rotation != nil || requestClock || (automatic && playback.agent != nil) {
       if ticker == nil {
         ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
           Task { @MainActor in self?.refresh() }
@@ -188,19 +197,31 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       focused = selected
       playback.agent = selected?.label ?? snapshot.label(office: office, hasPlaylist: playback.rotation != nil)
     }
+    let night = connected ? nightSchedule.active(at: Date()) : nil
+    if playback.night != night {
+      playback.night = night
+      nextAttempt = 0
+      retryDelay = 2
+      report(night == nil ? "Resuming display…" : "Starting Do Not Disturb…")
+    }
     updateTimer()
-    guard !sending, !busy, playback.rotation != nil || playback.agent != nil || requestClock else {
+    guard !sending, !busy, playback.rotation != nil || playback.agent != nil || requestClock
+      || night != nil || (connected && needsWake) else {
       return
     }
     let now = ProcessInfo.processInfo.systemUptime
     let dc = Calendar.current.dateComponents([.hour, .minute], from: Date())
     let target = playback.target(at: now, minute: (dc.hour ?? 0) * 60 + (dc.minute ?? 0))
+    let restore = needsWake && !automatic && playback.rotation == nil ? manual : nil
     let title: String
     switch target {
-    case .agent(let label): title = "Auto · " + label.capitalized
+    case .rest(let screen): title = "Do Not Disturb · " + (screen == .drift ? "Moving pixel" : "Black screen")
+    case .agent(let label):
+      title = followsSessions && snapshot.live.isEmpty
+        ? "Pixel Office · Standby" : "Auto · " + label.capitalized
     case .item(let index, let item):
       title = standalone ? "Live · " + item.name : "Playlist · \(index+1) · " + item.name
-    case .clock: title = playback.quiet ? "Quiet hours · Clock face" : "Clock face"
+    case .clock: title = restore?.title ?? (playback.quiet ? "Quiet hours · Clock face" : "Clock face")
     }
     let cadence: Int
     if case .item(_, let item) = target, let descriptor = item.live {
@@ -216,7 +237,10 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       liveDue = false
     }
     if target == last && !liveDue {
-      if target == .clock { requestClock = false }
+      if target == .clock {
+        requestClock = false
+        if manual != nil && !automatic && playback.rotation == nil { return }
+      }
       report(title)
       return
     }
@@ -234,8 +258,17 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       }
       do {
         switch target {
+        case .rest(let screen):
+          guard let file = Bundle.main.url(forResource: "night-" + screen.rawValue, withExtension: "gif")
+          else { throw Failure("Missing screensaver. Reinstall Pixel Desk.") }
+          let gif = try Data(contentsOf: file).base64EncodedString()
+          _ = try await device.perform("show", data: gif)
         case .clock:
-          _ = try await device.perform("home", data: "")
+          if let restore {
+            _ = try await device.perform("show", data: restore.gif)
+          } else {
+            _ = try await device.perform("home", data: "")
+          }
           requestClock = false
         case .item(_, let item):
           var data = item.gif
@@ -291,9 +324,12 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           if rendering != officeRevision { last = nil; return }
         }
         output = title
+        if case .rest = target { needsWake = true }
+        else if needsWake { needsWake = false }
         switch target {
+        case .rest: outputKey = ""
         case .agent: outputKey = "agents"
-        case .clock: outputKey = ""
+        case .clock: outputKey = restore?.key ?? ""
         case .item(_, let item):
           outputKey = "playlist"
           if standalone, let live = item.live,
@@ -369,6 +405,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
   }
   @objc private func resetDisplay() {
     guard !busy else { return }
+    manual = nil
     stopAuto()
     standalone = false
     playback.set(nil)
@@ -393,7 +430,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     menu.addItem(withTitle: "Open Pixel Desk", action: #selector(reveal), keyEquivalent: "")
       .target = self
     skip.isEnabled = !busy && playback.rotation != nil
-    returnToClock.isEnabled = !busy
+    returnToClock.isEnabled = !busy && playback.night == nil
     for item in [skip, returnToClock] {
       item.target = self
       menu.addItem(item)
@@ -433,6 +470,11 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
   private var web: WKWebView!
   func applicationDidFinishLaunching(_ notification: Notification) {
     let config = WKWebViewConfiguration()
+    if let data = try? JSONEncoder().encode(nightSchedule) {
+      config.userContentController.addUserScript(WKUserScript(
+        source: "window.nightSchedule = " + String(decoding: data, as: UTF8.self),
+        injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
     if UserDefaults.standard.bool(forKey: "auto") || CommandLine.arguments.contains("--resume-auto")
     {
       config.userContentController.addUserScript(
@@ -459,6 +501,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       window.setContentSize(NSSize(width: min(810, r.width), height: min(880, r.height - 45)))
     }
     window.center()
+    window.setFrameAutosaveName("PixelDeskStudio")
     let page = Bundle.main.url(forResource: "Studio", withExtension: "html")!
     web.loadFileURL(page, allowingReadAccessTo: page)
     let bar = NSMenu()
@@ -473,6 +516,9 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       withTitle: "Quit Pixel Desk", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
     bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
+    let fileMenu = NSMenu(title: "File")
+    fileMenu.addItem(withTitle: "Open Pack…", action: #selector(openPack), keyEquivalent: "o").target = self
+    bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = fileMenu
     let edit = NSMenu(title: "Edit")
     for (name, key) in [
       ("Undo", "z"), ("Cut", "x"), ("Copy", "c"), ("Paste", "v"), ("Select All", "a"),
@@ -492,6 +538,11 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     status.button?.action = #selector(menuClick)
     reveal()
+  }
+  @objc private func openPack() {
+    guard window.attachedSheet == nil else { return }
+    reveal()
+    web.evaluateJavaScript("window.openPack?.()")
   }
   @objc private func quickSwitch() {
     guard window.attachedSheet == nil else { return }
@@ -588,9 +639,19 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       do {
         if action == "check" {
           let connection = try await device.reconnect()
+          connected = true
           replyHandler(connection, nil)
+        } else if action == "night" {
+          var next = try NightSchedule.decode(Data(base64.utf8))
+          next.until = nil
+          if body["now"] == "yes" { next.startNow(at: Date()) }
+          let data = try JSONEncoder().encode(next)
+          UserDefaults.standard.set(data, forKey: "nightSchedule")
+          nightSchedule = next
+          replyHandler(String(decoding: data, as: UTF8.self), nil)
         } else if action == "load" {
           let panel = NSOpenPanel()
+          panel.message = "Choose a Pixel Desk animation pack or effect (.json)."
           panel.allowedContentTypes = [.json]
           if await panel.beginSheetModal(for: window) == .OK, let url = panel.url {
             let file = try FileHandle(forReadingFrom: url)
@@ -603,11 +664,19 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
             replyHandler("", nil)
           }
         } else if action == "connect" {
+          guard playback.night == nil else {
+            throw Failure("Turn off Do Not Disturb before changing clocks.")
+          }
           guard !automatic && playback.rotation == nil && !sending else {
             throw Failure("Stop automatic status and playback before changing devices.")
           }
+          let previousDevice = Device.saved()?.mac
           let result = await ClockPicker.present(on: window, device: device)
           if result != nil {
+            if previousDevice != Device.saved()?.mac { needsWake = false }
+            last = nil
+            connected = true
+            manual = nil
             output = ""
             outputKey = ""
             report("Connected")
@@ -616,6 +685,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
         } else if action == "rotation" || action == "live" {
           let next = try Rotation.decode(base64)
           _ = try await device.perform("check", data: "")
+          connected = true
+          manual = nil
           standalone = action == "live"
           playback.set(next)
           lastPeriod = -1
@@ -637,7 +708,9 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
         } else if action == "start" {
           _ = try await device.perform("check", data: "")
           try activity.start { [weak controller = self] line in controller?.change(line) }
+          connected = true
           automatic = true
+          manual = nil
           UserDefaults.standard.set(true, forKey: "auto")
           replyHandler("Watching for new activity", nil)
         } else if action == "stop" {
@@ -648,11 +721,16 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           replyHandler("Automatic updates off", nil)
         } else if action == "replaceLive" || action == "show" || action == "home" {
           let replacing = action == "replaceLive"
-          guard !automatic, replacing ? standalone && playback.rotation != nil : playback.rotation == nil else {
+          let stopAndSend = action == "show" && body["stopAuto"] == "yes"
+          guard automatic == stopAndSend, replacing ? standalone && playback.rotation != nil : playback.rotation == nil else {
             throw Failure("Playback changed. Check the clock status before sending.")
           }
           while sending { try await Task.sleep(nanoseconds: 100_000_000) }
+          guard nightSchedule.active(at: Date()) == nil else {
+            throw Failure("Do Not Disturb is active. Change the schedule to send now.")
+          }
           let result = try await device.perform(replacing ? "show" : action, data: base64)
+          if stopAndSend { stopAuto() }
           if replacing {
             standalone = false
             playback.set(nil)
@@ -661,6 +739,8 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           last = nil
           output = action == "home" ? "Clock face" : body["title"] ?? "Artwork"
           outputKey = action == "home" ? "" : body["source"] ?? ""
+          manual = action == "home" ? nil : (base64, output, outputKey)
+          if needsWake { needsWake = false }
           report(output)
           replyHandler(result, nil)
         } else if ["save", "export"].contains(action), let bytes = Data(base64Encoded: base64),
@@ -668,6 +748,9 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
           action == "export" ? bytes.first == 123 : bytes.starts(with: Data("GIF89a".utf8))
         {
           let panel = NSSavePanel()
+          if action == "export" {
+            panel.message = "Save an editable animation. Reopen the JSON file with File → Open Pack."
+          }
           panel.nameFieldStringValue =
             (body["name"] ?? "Animation") + (action == "save" ? ".gif" : ".pixel.json")
           panel.allowedContentTypes = action == "save" ? [.gif] : [.json]

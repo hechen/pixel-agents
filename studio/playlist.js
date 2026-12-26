@@ -29,7 +29,10 @@ export function createList({note,edit,setPreview,act,bridge}){
  const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
  const minute=id=>Math.floor(el(id).valueAsNumber/60000)
  const current=()=>list.items[selected]
- const scene=()=>current()?.live?instant(current().live):current()?.source?parse(current().source):pack([blank()])
+ const picker=el('pickFace')
+ const candidate=()=>catalog.find(x=>x.id===picker.value)
+ let sampleClip
+ const scene=()=>!list.items.length&&sampleClip?sampleClip:current()?.live?instant(current().live):current()?.source?parse(current().source):pack([blank()])
  function save(){
    try{localStorage.setItem(key,JSON.stringify(list))}catch{note('Storage unavailable. Changes are in memory only.',true)}
  }
@@ -47,7 +50,7 @@ export function createList({note,edit,setPreview,act,bridge}){
    b.onclick=fn;b.disabled=disabled
    return b
  }
- let prefetch=''
+ let prefetch='',lastStandalone=false
  function render(){
    const weather=current()?.live
    if(weather?.kind==='weather'&&prefetch!==weather.id){
@@ -60,8 +63,13 @@ export function createList({note,edit,setPreview,act,bridge}){
    }
    const locked=active||preview, n=list.items.length
    selected=Math.min(selected,Math.max(0,n-1))
-   el('runList').textContent=active?'Stop playlist':preview?'Stop preview':bridge?'Play on clock':'Preview playlist'
-   el('runList').disabled=!n||!!window.standalone
+   el('runList').textContent=active?'Stop playlist':preview?'Stop preview':bridge?window.standalone?'Replace live display':'Play on clock':'Preview playlist'
+   el('runList').disabled=!n
+   el('skipScene').hidden=n<2
+   el('runList').hidden=el('listSettings').hidden=el('sceneList').hidden=!n
+   el('listCount').hidden=!n
+   el('listHint').hidden=!n
+   el('listHint').textContent=active?'Stop the playlist to edit its scenes and timing.':window.standalone?'Playing this playlist replaces the current live display.':bridge?'Keep Pixel Desk running to rotate scenes. Active agents take priority.':'Preview this list here. Use the Mac app for live scheduling and the clock face.'
    el('skipScene').disabled=n<2
    el('undoRemoval').hidden=!removed||locked||n>=16
    el('pickFace').disabled=locked||n>=16
@@ -108,8 +116,25 @@ export function createList({note,edit,setPreview,act,bridge}){
  el('undoRemoval').onclick=()=>{if(!removed)return;list.items.splice(removed.i,0,removed.item);selected=removed.i;removed=null;save();render()}
  for(const n of intervals)el('interval').add(new Option(seconds(n),n))
  for(const item of catalog)el('pickFace').add(new Option(item.name,item.id))
+ function previewChoice(){
+   sampleClip=candidate()?.make()
+   for(const b of el('starters').children)b.setAttribute('aria-pressed',String(b.dataset.scene===picker.value))
+   if(!list.items.length)setPreview()
+ }
+ for(const id of ['train','coffee','peak']){
+   const item=catalog.find(i=>i.id===id)
+   const b=button(item.name,'Preview '+item.name,()=>{picker.value=id;previewChoice()})
+   b.dataset.scene=id
+   const c=document.createElement('canvas');c.width=520;c.height=160
+   matrix(c,item.make().frames[0]);b.prepend(c)
+   el('starters').append(b)
+ }
+ picker.onchange=previewChoice
+ picker.value='train'
+ sampleClip=candidate().make()
+ el('starters').firstChild.setAttribute('aria-pressed','true')
  el('addFace').onclick=()=>{
-   const item=catalog.find(x=>x.id===el('pickFace').value)
+   const item=candidate()
    add(item?.name??'Clock face',item?.make()??null)
  }
  el('interval').onchange=e=>{list.interval=+e.target.value;save()}
@@ -132,15 +157,16 @@ export function createList({note,edit,setPreview,act,bridge}){
  }
  el('skipScene').onclick=()=>active?act('advance'):step()
  el('schedule').hidden=!bridge
- el('listHint').textContent=bridge?'The Mac app rotates these scenes while it runs. Agent status takes priority.':'Preview this list here. Use the Mac app for live scheduling and the clock face.'
  return {
    add,scene,render,stopPreview,
+   get sample(){return !list.items.length&&!!sampleClip},
    get active(){return active},
-   get isTime(){return !current()?.live&&!current()?.source},
+   get isTime(){return !this.sample&&!current()?.live&&!current()?.source},
    get live(){return current()?.live},
    get empty(){return !list.items.length},
    receive(d){
-     const changed=active!==(d.active&&!d.standalone)||d.active&&selected!==d.index
+     const changed=active!==(d.active&&!d.standalone)||d.active&&selected!==d.index||d.standalone!==lastStandalone
+     lastStandalone=d.standalone
      active=d.active&&!d.standalone
      if(active)selected=d.index
      if(changed)render()

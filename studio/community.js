@@ -1,7 +1,7 @@
 import {isCharacter,checkSheet} from '../sdk/src/office.js'
 import {registryURL,registryLimit,repository,parseRegistry,checkChanges,checkPlugin} from '../sdk/src/registry.js'
 import {packetScene} from '../art/plugins.js'
-import {matrix} from './market.js'
+import {matrix,confirmUninstall} from './market.js'
 
 const catalogKey='market.registry.v1',installedKey='market.installed.v1'
 const empty=()=>({schema:1,plugins:[]})
@@ -66,38 +66,53 @@ function preview(item){
 // The registry cannot select arbitrary native operations. Only this reviewed
 // feed has a built-in client. Older apps can read it directly over loopback.
 export const isStats=item=>item?.id==='github-stats'&&item.author==='hechen'&&item.scene.type==='feed'&&item.scene.port===43794
-export function community(host,{open,submit,mac=false,onInstalled=()=>{},onCharacters,onStats}){
+export function community(host,{open,submit,builtins,queue,mac=false,onInstalled=()=>{},onCharacters,onStats}){
  let storage
  try{storage=localStorage}catch{}
  const store=library(storage)
  const section=document.createElement('section')
  section.className='community'
- section.innerHTML='<div class="communityTitle"><h2>Community plugins</h2><button type="button" class="submitPlugin">Submit a plugin ↗</button></div><div class="registryTools"><button class="browse">Discover</button><button class="mine">Installed</button><input type="search" aria-label="Search community plugins" placeholder="Search plugins or authors"><button class="reload">Refresh</button></div><p class="registryStatus" role="status"></p><div class="shelf"></div><p class="registryEmpty" hidden></p>'
- const heading=document.createElement('h2')
- heading.textContent='Built-in packs and effects'
- heading.className='bundledTitle'
- host.prepend(section,heading)
+ section.innerHTML=`
+   <div class="registryTools"><div role="group" aria-label="Marketplace view"><button class="browse">Discover</button><button class="mine">Installed</button><button class="included">Built-in</button></div>
+   <input type="search" aria-label="Search marketplace" placeholder="Search plugins or authors"><button class="reload">Refresh</button></div>
+   <div class="communityTitle"><h2>Community plugins</h2><select aria-label="Plugin type"><option value="">All types</option><option value="animation">Animations</option><option value="character">Characters</option><option value="feed">Live data</option></select><button type="button" class="submitPlugin">Submit a plugin ↗</button></div>
+   <p class="registryStatus" role="status"></p><div class="shelf"></div><p class="registryEmpty" hidden></p>`
+ host.prepend(section)
+ section.append(builtins.section)
  const find=selector=>section.querySelector(selector)
  const grid=find('.shelf'),status=find('.registryStatus'),search=find('input')
  const refresh=find('.reload'),mine=find('.mine'),browse=find('.browse')
- let requested=false,local=false,loading=false,cards=[],reviewID=null
+ const included=find('.included'),type=find('.communityTitle select')
+ let requested=false,view='discover',loading=false,cards=[],reviewID=null
+ let registryMessage='',feedback=''
  find('.submitPlugin').onclick=()=>submit(repository+'/blob/main/CONTRIBUTING.md')
  function run(action){
-   try{action()}catch(e){status.textContent='Could not save changes. '+e.message}
+   try{action()}catch(e){status.textContent=feedback='Could not save changes. '+e.message}
  }
  function render(){
    onCharacters?.(store.installed)
    onStats?.(store.installed.some(isStats))
    onInstalled(store.installed)
-   mine.textContent='Installed · '+store.installed.length
+   const local=view==='installed',bundled=view==='builtins'
+   mine.textContent='Installed · '+(store.installed.length+builtins.count)
+   included.setAttribute('aria-pressed',String(bundled))
+   find('.communityTitle').hidden=bundled
+   find('.communityTitle h2').textContent=local?'Installed plugins and effects':'Community plugins'
+   find('.submitPlugin').hidden=local
+   refresh.hidden=bundled
+   type.hidden=local
+   search.placeholder=bundled?'Search built-in items':local?'Search installed items':'Search plugins or authors'
+   status.textContent=feedback||(bundled?'':local?'Open a plugin to use it, or uninstall it from this '+(mac?'Mac.':'browser.'):registryMessage)
    mine.setAttribute('aria-pressed',String(local))
-   browse.setAttribute('aria-pressed',String(!local))
+   browse.setAttribute('aria-pressed',String(view==='discover'))
    const q=search.value.toLowerCase().trim()
-   const list=(local?store.installed:store.listings).filter(p=>
-     reviewID ? p.id===reviewID : [p.name,p.author,p.description,p.id,p.scene.type].join(' ').toLowerCase().includes(q))
+   const count=builtins.filter(reviewID?'discover':view,q)
+   const list=bundled?[]:(local?store.installed:store.listings).filter(p=>
+     reviewID ? p.id===reviewID : (local||!type.value||type.value===(isCharacter(p)?'character':p.scene.type==='feed'?'feed':'animation'))&&[p.name,p.author,p.description,p.id,p.scene.type].join(' ').toLowerCase().includes(q))
    const msg=find('.registryEmpty')
-   msg.hidden=!!list.length
-   msg.textContent=reviewID?(loading?'Checking GitHub…':'This plugin is unavailable. Choose Discover to browse all plugins.'):q?'No matches.':local?'Choose Discover to install a plugin.':loading?'Checking GitHub…':'No plugins available. Try Refresh.'
+   msg.hidden=!!(list.length+count)
+   grid.hidden=!list.length
+   msg.textContent=reviewID?(loading?'Checking GitHub…':'This plugin is unavailable. Choose Discover to browse all plugins.'):q||bundled||type.value?'No matches.':local?'Choose Discover to install a plugin.':loading?'Checking GitHub…':'No plugins available. Try Refresh.'
    grid.replaceChildren()
    cards=list.map(p=>{
      const installed=store.installed.find(v=>v.id===p.id)
@@ -113,18 +128,30 @@ export function community(host,{open,submit,mac=false,onInstalled=()=>{},onChara
      get('small').textContent='v'+p.version
      get('.byline').textContent='@'+p.author+' · '+(isCharacter(p)?'Pixel Office character':mac&&isStats(p)?'GitHub.com':feed?'Local feed · '+p.scene.port:p.scene.type==='frames'?'Animation':'Card')
      get('p').textContent=mac&&isStats(p)?'Track stars, forks, open PRs and open issues for a repository. Includes an optional private repo connection.':p.description
-     function button(text,fn){
+     if(installed&&!conflict){
+       get('small').textContent='✓ Installed · v'+installed.version
+       get('small').className='installed'
+     }
+     function button(text,fn,style=''){
        const b=document.createElement('button')
-       b.textContent=text;b.onclick=()=>run(fn);get('.actions').append(b)
+       b.textContent=text;b.className=style;b.onclick=()=>run(fn);get('.actions').append(b)
      }
      function install(){
        store.install(p.id)
+       feedback=p.name+(update?' updated':' installed')+(mac?' on this Mac.':' in this browser.')
        render()
-       status.textContent=p.name+(update?' updated':' installed')+(mac?' on this Mac.':' in this browser. Open the Mac marketplace to install there.')
+       grid.querySelector('[data-plugin="'+p.id+'"] button')?.focus({preventScroll:true})
      }
+     card.dataset.plugin=p.id
      if(reviewID)card.dataset.review=reviewID
      if(conflict)get('p').textContent='The author of this listing has changed. Manage the previous version under Installed.'
-     else if(!installed)button('Install',install)
+     else if(!installed){
+       button('Install',install)
+       const hint=document.createElement('span')
+       hint.className='installHint'
+       hint.textContent=isCharacter(p)?'Adds a Pixel Office character':isStats(p)?'Adds GitHub Stats':feed?'Requires a local program':'Adds to your library'
+       get('.actions').append(hint)
+     }
      else{
        if(update)button('Update to v'+listing.version,install)
        if(isCharacter(installed)){
@@ -133,8 +160,17 @@ export function community(host,{open,submit,mac=false,onInstalled=()=>{},onChara
            for(const [i,name] of ['Codex','Claude'].entries())button('Use for '+name,()=>open(installed,preview(installed),i))
          }catch{get('p').textContent='Invalid character sheet. Open to edit the animation.'}
        }
-       button(installed.scene.type==='feed'?'Set up':'Open',()=>open(installed,preview(installed)))
-       button('Remove',()=>{store.remove(p.id);clearReview();render();status.textContent=p.name+' removed. Existing copies and playlists are unchanged.'})
+       button(isStats(installed)?'Open GitHub Stats':installed.scene.type==='feed'?'Set up feed':isCharacter(installed)?'Edit sheet':'Edit copy',()=>open(installed,preview(installed)))
+       if(!isCharacter(installed)&&installed.scene.type!=='feed')button('+ Playlist',()=>queue(preview(installed),installed.name))
+       button('Uninstall…',()=>confirmUninstall(p.name,
+         isCharacter(installed)?'Desks using this character will return to their default character.':
+         'This removes the plugin from your library.',()=>run(()=>{
+           store.remove(p.id)
+           clearReview()
+           feedback=p.name+' uninstalled.'
+           render()
+           mine.focus({preventScroll:true})
+         })),'uninstall')
      }
      grid.append(card)
      const clip=preview(p)
@@ -145,7 +181,7 @@ export function community(host,{open,submit,mac=false,onInstalled=()=>{},onChara
  async function reload(){
    if(loading)return
    loading=true;requested=true;refresh.disabled=true
-   status.textContent='Checking GitHub…'
+   registryMessage='Checking GitHub…'
    render()
    try{
      let next
@@ -154,19 +190,30 @@ export function community(host,{open,submit,mac=false,onInstalled=()=>{},onChara
        next=await downloadRegistry(fetch,true)
      }
      store.refresh(next)
-     status.textContent='From GitHub · '+store.listings.length+' plugins · '+(mac?'Installed versions stay on this Mac.':'Installs stay in this browser.')
+     registryMessage='From GitHub · '+store.listings.length+' plugins · '+(mac?'Installed versions stay on this Mac.':'Installs stay in this browser.')
    }catch{
-     status.textContent='Could not refresh from GitHub. '+(store.listings.length?'Showing saved listings.':'Saved installs remain available.')
+     registryMessage='Could not refresh from GitHub. '+(store.listings.length?'Showing saved listings.':'Saved installs remain available.')
    }finally{refresh.disabled=false;loading=false;render()}
  }
  function clearReview(){
    if(reviewID)search.value=''
    reviewID=null
  }
- browse.onclick=()=>{clearReview();local=false;render()}
-
- mine.onclick=()=>{clearReview();local=true;render()}
- search.oninput=()=>{reviewID=null;render()};refresh.onclick=reload
+ function choose(next,kind=''){
+   clearReview()
+   feedback=''
+   view=next
+   search.value=''
+   type.value=kind
+   host.scrollTop=0
+   render()
+ }
+ browse.onclick=()=>choose('discover')
+ mine.onclick=()=>choose('installed')
+ included.onclick=()=>choose('builtins')
+ builtins.section.addEventListener('filter',()=>{feedback='';render()})
+ type.onchange=search.oninput=()=>{reviewID=null;feedback='';host.scrollTop=0;render()}
+ refresh.onclick=()=>{feedback='';reload()}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  setInterval(()=>{
    if(document.hidden||!section.offsetWidth||reduced.matches||window.skipMotion)return
@@ -177,18 +224,22 @@ export function community(host,{open,submit,mac=false,onInstalled=()=>{},onChara
    }
  },80)
  render()
- function discover(){if(!requested)reload()}
+ function discover(){if(!requested)reload();else render()}
+ discover.sync=message=>{feedback=message;render()}
+ discover.characters=()=>choose('discover','character')
  discover.showInstalled=id=>{
+   type.value=''
    reviewID=id
-   local=true
+   feedback='';view='installed'
    const p=store.installed.find(item=>item.id===id)
    search.value=p?.name??''
    render()
    section.scrollIntoView({block:'start'})
  }
  discover.review=id=>{
+   type.value=''
    reviewID=id
-   local=false
+   feedback='';view='discover'
    search.value=id
    render()
    if(!loading)reload()

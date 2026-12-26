@@ -5,7 +5,7 @@ import {poses} from '../sdk/src/office.js'
 const el=id=>document.getElementById(id)
 const storageKey='office-session-settings-v1'
 export function sessionList({notify,redraw,note,bridge}){
- let rows=[],focus='',pin='',options=crew,cache
+ let automatic=false,rows=[],focus='',pin='',options=crew,cache
  let preferences=new Map()
  try{preferences=new Map(JSON.parse(localStorage.getItem(storageKey)??'[]'))}catch{}
  const character=s=>options.find(m=>m.id===preferences.get(s.id)?.member)??defaultMember(s)
@@ -54,10 +54,24 @@ export function sessionList({notify,redraw,note,bridge}){
    }
    return row
  }
+ function drawFace(canvas,person,state){
+   const ctx=canvas.getContext('2d'),frame=person.scene.frames[0],pose=poses.indexOf(state)
+   for(let y=0;y<13;y++)for(let x=0;x<13;x++){
+     ctx.fillStyle=colors[parseInt(frame[y*52+pose*13+x],16)]
+     ctx.fillRect(x,y,1,1)
+   }
+ }
+ el('emptyCast').querySelectorAll('canvas').forEach((canvas,i)=>drawFace(canvas,crew[i],'idle'))
  const nodes=new Map()
  function sync(){
+   el('emptyOffice').hidden=!!rows.length
+   el('sessionBar').hidden=!rows.length
+   if(!rows.length){
+     el('emptyTitle').textContent=automatic?'Ready for your next prompt':bridge?'Automatic status is off':'Previewing Pixel Office'
+     el('emptyHelp').textContent=automatic?'Send a message in Codex or Claude Code on this Mac. Each session gets its own character.':bridge?'Turn on Automatic status above to see each local session as a character.':'Open the Mac app to follow your local Codex and Claude Code sessions.'
+   }
    el('sessionCount').textContent=live().length+' active · '+(rows.length-live().length)+' resting'
-   el('sessionMode').textContent=pin?'Pinned · '+title(rows.find(s=>s.id===pin)):live().length>1?'Rotating every 5s':live().length?'Live':'Waiting for activity'
+   el('sessionMode').textContent=pin?'Pinned · '+title(rows.find(s=>s.id===pin)):live().length>1?'Rotating every 5s':live().length?'Live':'At rest'
    el('sessionMode').disabled=!pin
    if(pin)el('sessionMode').textContent+=' · Unpin'
    for(const [id,row] of nodes)if(!rows.some(s=>s.id===id)){row.remove();nodes.delete(id)}
@@ -83,21 +97,18 @@ export function sessionList({notify,redraw,note,bridge}){
      button.textContent=pin===s.id?'Unpin':'Pin'
      button.setAttribute('aria-label',button.textContent+' '+name)
      button.setAttribute('aria-pressed',String(pin===s.id))
-     const ctx=row.querySelector('canvas').getContext('2d')
-     const frame=person.scene.frames[0],pose=poses.indexOf(s.activity==='waiting'?'idle':s.state)
-     for(let y=0;y<13;y++)for(let x=0;x<13;x++){
-       ctx.fillStyle=colors[parseInt(frame[y*52+pose*13+x],16)]
-       ctx.fillRect(x,y,1,1)
-     }
+     drawFace(row.querySelector('canvas'),person,s.activity==='waiting'?'idle':s.state)
    }
  }
  el('sessionMode').onclick=()=>{pin='';notify();sync()}
  return {
+   get count(){return rows.length},
    get pin(){return pin},
    get active(){return live().length>0},
    get label(){const s=selected();return title(s)+' · '+s.activity},
    setOptions(members){options=[...crew,...members.slice(2)];cache=null;sync()},
    receive(d){
+     automatic=!!d.automatic
      rows=d.automatic?d.sessions??[]:[]
      focus=d.focus??'';pin=rows.some(s=>s.id===d.pin)?d.pin:''
      sync()

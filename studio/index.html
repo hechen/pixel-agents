@@ -4,7 +4,7 @@
 <title>Pixel Desk</title>
 <style>
 *{box-sizing:border-box}body{background:#f6f5ef;color:#22221f;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:0}
-main{margin:auto}header,.row,footer,.auto{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.row,footer,.auto{display:flex;align-items:center;justify-content:space-between;gap:10px}
 button,input,.pill{font:inherit;color:inherit;border:1px solid #d6d5cd;border-radius:10px;background:#fffefa}
 button,.pill{font-size:13px;font-weight:550;min-height:39px;padding:0 14px;cursor:pointer;box-shadow:0 1px 1px #1412000b;white-space:nowrap}
 button:hover{border-color:#84857d}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:3px solid #1281e4;outline-offset:2px}
@@ -50,7 +50,7 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 #hours input{width:116px;padding:4px;height:35px;text-transform:none}
 #quiet{height:auto;width:auto;accent-color:#d04414}
 #runList{background:#22221f;color:white}
-#sceneList{margin:12px 0;max-height:235px;overflow:auto}
+#sceneList{margin:12px 0;padding:3px}
 .scene{display:flex;align-items:center;gap:6px;border-left:3px solid transparent;padding:5px 4px 5px 9px}
 .scene.current{border-color:#eb5322;background:#eceae2}
 .scene input{height:34px;font:14px -apple-system,sans-serif;text-transform:none;border:none;background:transparent;min-width:0;flex:1}
@@ -85,9 +85,7 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 
 @media(max-width:550px){#plugins [data-config=stats] label:first-child{flex-basis:100%}}
 
-#agentStyle{display:flex;align-items:center;gap:5px;margin-bottom:12px;flex-wrap:wrap}
 #agentStyle button,.desk button{min-height:32px;padding:0 11px}
-#agentStyle #findCast{margin-left:auto;border:0;box-shadow:none;background:none;color:#a33310}
 #desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .desk{padding:12px;background:#eeede6;border-radius:12px}
 .desk h2{margin:0;display:flex;align-items:center;gap:7px}
@@ -99,15 +97,15 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 .desk button{min-height:26px;font-size:12px}
 #deskHint{margin:10px 0}
 @media(max-width:660px){#desks{grid-template-columns:1fr;gap:7px}#agentStyle button{padding:0 6px;font-size:12px}.desk{padding:9px}.desk .liveFields{margin-top:5px}}
-#officeBar,#sessionBar{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+#sessionBar{display:flex;align-items:center;gap:6px}
 #officeBar button,#sessionBar button,.sessionRow button{min-height:30px;padding:0 10px;font-size:12px}
 #sessionBar{justify-content:space-between;margin:0;font-size:13px}
 #sessionBar button{background:none;border:none;box-shadow:none;color:#a33812}
 #sessionBar button:disabled{opacity:1;color:#565951}
-#sessionRows{display:grid;gap:4px;max-height:235px;overflow:auto}
+#sessionRows{display:grid;gap:4px;padding:3px}
 .sessionRow{display:grid;grid-template-columns:38px minmax(126px,1.7fr) minmax(92px,1fr) minmax(100px,1.2fr) 56px;gap:10px;align-items:center;padding:6px 10px;border:1px solid transparent;background:#eeede6;border-radius:10px}
 .sessionRow[data-status=idle]{order:1}.sessionRow[data-status=idle] span{color:#64645b}.sessionRow.featured{border-color:#e8b296;background:#fff6ed}
-.sessionRow canvas{width:38px;image-rendering:pixelated;padding:3px;background:black;border-radius:7px}
+.sessionRow canvas,#emptyCast canvas{width:38px;image-rendering:pixelated;padding:3px;background:black;border-radius:7px}
 .sessionInfo{display:grid;gap:2px;font-size:13px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .sessionInfo bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#53564e;font-size:12px}
 .sessionInfo .openThread{grid-column:1;grid-row:auto;justify-self:start;background:none;border:none;box-shadow:none;color:#ab390e;padding:0;min-height:21px;font-size:12px}
@@ -116,7 +114,6 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 .sessionRow[data-status=error] span{color:#b22d21}
 .sessionRow input,.sessionRow select{background:#fffefa;border:1px solid #cccac1;border-radius:7px;height:33px;padding:5px 8px;font-size:13px;min-width:0;width:100%}
 .sessionRow input::placeholder{text-transform:none;font:12px -apple-system,sans-serif}
-@media(max-width:580px){.sessionRow{grid-template-columns:35px 1fr 60px;gap:5px 8px}.sessionRow input{grid-column:1/3;grid-row:2;width:48%}.sessionRow select{grid-column:2/4;grid-row:2;justify-self:end;width:70%}.sessionRow>button{grid-column:3;grid-row:1}#sessionRows{max-height:277px}}
 /*STUDIO*/
 </style>
 <main>
@@ -126,27 +123,58 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 </aside>
 <header id="topline">
 <button id="switch" aria-haspopup="dialog" aria-keyshortcuts="Meta+K" title="Switch display (⌘K)"><span id="heading">Agents</span> <kbd>⌘K</kbd></button>
-<button class="status" id="link">Offline preview</button>
+<div id="devices"><button id="night" hidden aria-haspopup="dialog" aria-label="Do Not Disturb"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16"><path fill="currentColor" d="M6 1h4v2H7v3h1v2h2v1h3V6h2v5h-2v2h-2v2H5v-2H3v-2H1V5h2V3h3z"/></svg><span>Do Not Disturb</span></button><button class="status" id="link">Offline preview</button></div>
 </header>
+<dialog id="nightSettings" aria-labelledby="nightTitle">
+<form id="nightForm"><h2 id="nightTitle">Do Not Disturb</h2>
+<p>Pause clock updates from all displays. Keep Pixel Desk running and your Mac awake and connected for the start and end times.</p>
+<label class="daily"><input id="nightDaily" type="checkbox"> Repeat every day</label>
+<div class="liveFields"><label>From<input required type="time" id="nightStart"></label><label>Until<input required type="time" id="nightEnd"></label></div>
+<div class="liveFields"><label>During Do Not Disturb<select id="nightStyle"><option value="drift">Screensaver · Moving pixel</option><option value="black">Black screen</option></select></label></div>
+<div class="window"><canvas width="520" height="160" id="nightSample" aria-label="Screensaver preview"></canvas></div>
+<p>Times follow this Mac. Start now runs until the end time. The previous display resumes afterward.</p>
+<div id="nightError" role="alert"></div>
+<div class="nightActions"><button type="submit" id="nightOff" formnovalidate>Turn off</button><button type="button" id="nightCancel">Cancel</button><button type="submit" id="nightNow">Start now</button><button type="submit" id="nightSave">Save</button></div>
+</form></dialog>
 <dialog id="chooser" aria-label="Quick switcher">
-<div><input type="search" placeholder="Find a display or tool" aria-label="Find a display or tool" id="find" autocomplete="off" autofocus><button id="closeCh">Close</button></div>
+<div><input type="search" placeholder="Find a display or tool" aria-label="Find a display or tool" id="find" autocomplete="off" autofocus><button id="closeCh" aria-label="Close switcher">Esc</button></div>
 <nav id="results" aria-label="Search results"></nav>
 <p id="noMatches" role="status" hidden>No matches. Try another name.</p>
 </dialog>
+<dialog id="confirmRemoval" aria-labelledby="removeTitle" aria-describedby="removeDetail">
+<form method="dialog"><h2 id="removeTitle"></h2><p id="removeDetail"></p>
+<div><button value="cancel" autofocus>Cancel</button><button value="uninstall">Uninstall</button></div></form>
+</dialog>
 <div id="market" hidden></div>
 <div id="editor">
+<div id="stage">
 <div id="pre"><strong id="previewKind">Mac preview</strong><strong id="warn" hidden>Feed offline</strong><span id="track"></span></div>
 <div id="screen"><canvas width="1040" height="320" id="panel" aria-label="Animation preview" role="img"></canvas></div>
 <div id="transport">
 <button id="play">Ⅱ Pause</button><button id="save">↓ Save GIF</button>
+<button id="remix">Edit frames</button>
 <button id="queueClip" aria-label="Add to playlist" title="Add to playlist">+ Playlist</button>
 <button id="send">Send to clock</button>
 </div>
+</div>
+<div id="settings">
 <div id="agentControls">
-<div id="agentStyle" role="group" aria-label="Agent display style"><button id="classicMode">Classic</button><button id="officeMode">Pixel Office</button><button id="findCast">Find characters ↗</button></div>
+<section class="auto" id="auto"><div><h2>Automatic status</h2><div class="sub">Follow Codex and Claude Code on this Mac. Only pixels go to the clock.</div></div><button id="toggle" aria-pressed="false" aria-label="Automatic status"></button></section>
+<div id="agentModes">
+<div id="agentStyle" role="group" aria-label="Agent display style"><button id="classicMode">Classic</button><button id="officeMode">Pixel Office</button></div>
+<div id="officeBar" hidden role="group" aria-label="Office layout"><button id="showSessions">Sessions</button><button id="showPair">Two desks</button></div>
+<button id="findCast">Find characters</button>
+</div>
 <div id="officeControls" hidden>
-<div id="officeBar" role="group" aria-label="Office layout"><button id="showSessions">Sessions</button><button id="showPair">Two desks</button></div>
-<div id="sessionList" hidden><div id="sessionBar"><strong id="sessionCount"></strong><button id="sessionMode"></button></div><div id="sessionRows"></div></div>
+<div id="sessionList" hidden>
+<div id="emptyOffice" hidden>
+<div id="emptyCast" aria-hidden="true"><canvas width="13" height="13"></canvas><canvas width="13" height="13"></canvas></div>
+<div><h2 id="emptyTitle"></h2><div class="sub" id="emptyHelp"></div>
+<details id="sessionHelp"><summary>How session detection works</summary>
+<p>Pixel Desk watches for new activity in local Codex and Claude Code logs. After a restart, send a new message in the session you want to see. Claude web chats and nested Claude Code agents don’t appear here.</p>
+<p>Project names stay on this Mac. The clock shows activity and an optional nickname. Resting sessions remain in the list for 10 minutes.</p>
+</details></div></div>
+<div id="sessionBar" hidden><strong id="sessionCount"></strong><button id="sessionMode"></button></div><div id="sessionRows"></div></div>
 <div id="desks">
 <section class="desk"><div class="row"><h2>Codex</h2><button id="editLeft" aria-label="Edit Codex character sheet">Edit sheet</button></div>
 <div class="liveFields"><label>Character<select aria-label="Codex character" id="leftDesk"></select></label><label>Activity<select aria-label="Codex activity" id="leftPose"></select></label></div></section>
@@ -157,19 +185,22 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 <section class="group"><h2>Activity</h2><div id="states" class="grid"></div></section></div>
 </div>
 <div id="paint" hidden>
+<div id="packTools"><div><h2>Animation pack</h2><div class="sub">Save editable frames and timing as JSON. Use Save GIF for playback.</div></div>
+<button id="load" aria-keyshortcuts="Meta+O">Open pack…</button><button id="export">Save pack…</button></div>
 <div class="row compact"><div class="row"><button id="prev" aria-label="Previous frame">‹</button><span id="counter"></span><button id="next" aria-label="Next frame">›</button></div>
 <div class="row"><button id="copy">Duplicate</button><button id="add">Blank</button><button id="del">Delete</button></div></div>
 <div id="timeline" aria-label="Frames"></div>
 <div class="row compact"><div id="ink"></div><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div></div>
 <div class="row compact expand"><label>Frame delay <input type="range" min="60" max="1500" step="10" id="speed"><output id="ms"></output></label>
-<button id="load">Import</button><button id="export">Save pack</button><button id="saveCharacter" title="Save or replace My character in Pixel Office">Save character</button></div>
+<button id="saveCharacter" title="Save or replace My character in Pixel Office">Save character</button></div>
+<details id="characterHelp" class="sub"><summary>Drawing a Pixel Office character</summary>Draw four 13 × 13 poses across each frame, in this order — idle, working, done and error. Leave the bottom three rows empty. Use the first 16 colors, including the eraser. Save character replaces My character on this Mac.</details>
 <div class="row compact" id="effects"><span class="sub">Add effects from Marketplace.</span></div>
 <input type="file" id="file" accept=".json" hidden>
 </div>
 <div id="message" hidden>
-<div class="row compact"><label>First line<input id="first" value="ON AIR" maxlength="13" autocomplete="off"></label><label>Second line<input id="second" maxlength="13" value="BACK AT 4" autocomplete="off"></label>
+<div class="row compact"><label><span>First line <small id="firstCount"></small></span><input id="first" value="ON AIR" maxlength="13" autocomplete="off"></label><label><span>Second line <small id="secondCount"></small></span><input id="second" maxlength="13" value="BACK AT 4" autocomplete="off"></label>
 <label>Animation<select id="motion"><option value="sparkle">Sparkle</option><option value="pulse">Pulse</option><option value="slide">Drift</option><option value="still">Still</option></select></label></div>
-<div id="inks"></div><p class="sub">Use up to 13 English letters, digits or punctuation marks per line. Open in the editor to add details.</p></div>
+<div id="inks"></div><div id="messageWarning" role="status"></div><p class="sub">Use up to 13 English letters, digits or punctuation marks per line. Choose Edit frames to draw on the message.</p></div>
 <section id="weather" class="liveForm" hidden>
 <div class="liveFields">
 <label>Weather in<select id="city"></select></label>
@@ -229,26 +260,26 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 <p id="pluginStatus" role="status"></p><p id="pluginHelp" class="sub"></p>
 </section>
 <section id="playlist" hidden>
+<div id="emptyList"><h2>Start your playlist</h2><p>Pick a scene to preview it, then choose Add scene. You can also use + Playlist from another display.</p><div id="starters"></div></div>
 <div class="row listButtons"><select id="pickFace" aria-label="Choose a scene"><option value="time">Clock face</option></select>
 <button id="addFace">Add scene</button><span id="listCount"></span><button id="undoRemoval" hidden>Undo removal</button>
 <button id="skipScene">Next</button><button id="runList">Play on clock</button></div>
-<p id="emptyList">Start with a scene above, or add a drawing, message or agent from another tab.</p>
+
 <div id="sceneList"></div>
-<div class="row listSettings">
+<div class="row listSettings" id="listSettings">
 <label>Show each for <select id="interval"></select></label>
-<div id="schedule" class="row"><label><input id="quiet" type="checkbox"> Quiet hours</label>
+<div id="schedule" class="row"><label><input id="quiet" type="checkbox"> Playlist quiet hours</label>
 <div id="hours" hidden><input type="time" id="fromHour" aria-label="Quiet from" value="22:00"> – <input type="time" id="toHour" aria-label="Quiet until" value="07:00"></div></div>
 </div>
 <p id="listHint" class="sub"></p>
 </section>
-<div class="row addRow"><button id="remix">Edit frames</button></div>
-<section class="auto" id="auto"><div><h2>Automatic status</h2><div class="sub">Follow new Codex and Claude Code activity on this Mac. Only pixels go to the clock.</div></div><button id="toggle" aria-pressed="false" aria-label="Automatic status"></button></section>
-<footer><input id="label" aria-label="Custom display name, up to eight letters or numbers" maxlength="8" placeholder="Label"/></footer>
+<footer><label for="label">Name on clock</label><input id="label" aria-label="Custom display name, up to eight letters or numbers" maxlength="8" placeholder="Label"/></footer>
+</div>
 </div>
 <div role="status" id="note"></div>
 <div id="onair">
 <div class="now" role="status"><i></i><span id="outputLabel">Clock</span><strong id="actual"></strong></div>
-<button id="stopLive" hidden>Stop</button><button id="home">Clock face</button>
+<button id="stopLive" hidden>Stop</button><button id="home">Show time</button>
 </div>
 </main>
 <script>/*BUNDLE*/</script>
