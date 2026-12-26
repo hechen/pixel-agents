@@ -136,7 +136,8 @@ function card(host,name,kind,desc,clip,caption,action,open,save){
  get('.screen').setAttribute('aria-label','Preview '+name)
  get('.tag').textContent=get('.tag').dataset.kind=kind
  get('p').textContent=desc
- get('.by').textContent=caption
+ if(host===el('builtins'))button(get('.by'),caption,open).className='text'
+ else get('.by').textContent=caption
  let b
  if(typeof save==='string'){
   b=document.createElement('a')
@@ -180,7 +181,7 @@ for(const [id,name] of Object.entries({weather:'Weather',world:'World time',...p
 }
 const builtins=[...catalog,...effects].map(item=>{
  const clip=item.make()
- return card(el('builtins'),item.name,item.category,item.description,clip,'Remix in editor →',item.apply?'Save effect':'Save pack',()=>editor(item),()=>{
+ return card(el('builtins'),item.name,item.category,item.description,clip,item.apply?'Try effect →':'Remix in editor →',item.apply?'Save effect':'Save pack',()=>editor(item),()=>{
   download(item.id+(item.apply?'.effect.json':'.pixel.json'),item.apply?recipe(item):serialize(clip))
  })
 })
