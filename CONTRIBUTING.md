@@ -13,7 +13,7 @@ Use an original animation, a two-line card or a local feed. The app reads a revi
 3. Confirm you can share the work, then choose **Continue to GitHub**. Sign in as the listed creator. GitHub opens a draft issue. Large animations may require **Copy submission** and one paste into the issue body.
 4. Check the draft and choose **Create** on GitHub. This makes the submission public. Keep the generated body intact so the validator can match the preview, metadata and author. Put additional notes in a comment. Follow the issue for review.
 
-A maintainer reviews the listing before it can reach the catalog. Opening a draft never publishes a plugin. You can submit an update through **Submit plugin JSON** with the same author and ID and a higher version. If you prefer to work in Git, **Export JSON** saves a copy for the pull request route below.
+GitHub checks your submission automatically. Once the repository owner approves it, GitHub updates the Mac catalog, publishes the website and closes the issue after verifying both copies. Opening a draft never publishes a plugin. You can submit an update through **Submit plugin JSON** with the same author and ID and a higher version. If you prefer to work in Git, **Export JSON** saves a copy for the pull request route below.
 
 ## Submit a Pixel Office character
 
@@ -54,7 +54,15 @@ All listings require an ID (3–48 lowercase letters, digits or hyphens, startin
 
 ## Review a website submission
 
-Find [submission issues](https://github.com/hechen/pixel-desk/issues?q=is%3Aissue+is%3Aopen+%22%5BPlugin%5D%22+in%3Atitle). The [read-only check](https://github.com/hechen/pixel-desk/actions/workflows/submission.yml) runs on opened, edited and reopened issues. Check the latest revision before accepting a listing. Review the issue author, distribution rights, pixel art and any feed source. Treat all issue text as untrusted data.
+1. Open the [plugin review queue](https://github.com/hechen/pixel-desk/actions/workflows/submission.yml) and select the latest run for the issue. The first job checks the GitHub author, consent, preview, scene, version and catalog limits. Invalid submissions stop here.
+2. Use **Preview the submitted pixels** in the run summary. Check the artwork, authorship and distribution rights. For feeds, inspect the companion source and setup instructions in the linked issue. Treat all submission text as untrusted. The automation never runs a contributor’s helper.
+3. Choose **Review deployments → plugin-review → Approve and deploy**. This is the only approval required. Choose **Reject** to stop publication.
+
+The publisher verifies the repository owner’s approval for this run, checks the original submission against the current issue and updates only `registry.json` on `main`. It preserves unrelated changes. GitHub Pages rebuilds from main. The issue closes after the approved listing is verified in both [the Mac catalog](registry.json) and [the deployed catalog](https://hechen.github.io/pixel-desk/registry.json).
+
+An edit or reopen starts another review. If the listing changed meanwhile, have the creator submit against the updated catalog. If deployment or verification fails after a catalog update, the listing may already be visible on Mac. Re-run the failed jobs to finish publication. Repeating the same publication will not duplicate the entry.
+
+### Optional local inspection
 
 From an up-to-date checkout, use Node 24+ and replace 42 with the issue number.
 
@@ -63,7 +71,7 @@ node script/review-plugin.mjs 42
 node script/review-plugin.mjs 42 --save
 ```
 
-The second command saves a validated snapshot as `<id>.local.json` without overwriting an existing file. Inspect that exact copy. Use the website’s **Submit plugin JSON** to preview the saved file, then close the dialog. If accepted, create a branch, run `node sdk/submit.mjs add <id>.local.json` with the actual filename, validate and inspect the registry diff. Commit only `registry.json` and reference the issue in the PR with `Closes #42`. After merge, GitHub Pages rebuilds and Mac users can refresh Marketplace.
+The second command saves a validated snapshot as `<id>.local.json` without overwriting an existing file. Preview it with **Submit plugin JSON** and close the dialog. This leaves the submission and catalog unchanged.
 
 ## Review and reporting
 

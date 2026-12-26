@@ -98,7 +98,7 @@ function show(p){
  if(!p)return
  el('title').textContent=p.name
  el('credit').textContent='@'+p.author+' · '+category(p)+' · v'+p.version
- el('about').textContent=about(p)+(p.scene.type==='feed'&&p.id!=='github-stats'?' Requires a separate local feed on port '+p.scene.port+'.':'')
+ el('about').textContent=about(p)+(p.scene.type==='feed'&&p.id!=='github-stats'?' Run this plugin’s helper on your Mac, then connect to port '+p.scene.port+'. Pixel Desk checks it about every 10 seconds. Installing the plugin only saves its settings.':'')
  el('install').href='pixeldesk://install/'+p.id
  el('copy').textContent='Copy link'
  el('help').textContent='Requires Pixel Desk 0.9.1 or later on Mac. Review the listing in the app and choose Install.'

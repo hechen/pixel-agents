@@ -132,7 +132,7 @@ Choose **Set up → Connect** for the GitHub Stats listing on 0.5, or connect **
 
 - **Draw a scene.** Paint a frame, duplicate it and move a few pixels. Export an editable pack or a looping GIF.
 - **Build a feed.** Start with [Day Progress](sdk/examples/desk.ts) on port `43791` or [animated waves](sdk/examples/tide.ts) on `43792`. Any language that serves the [local JSON format](sdk/README.md) works.
-- **Share it.** Choose **Submit a plugin** on the [website](https://hechen.github.io/pixel-desk/#market), review your listing and confirm the prefilled public issue on GitHub. You can also [submit by pull request](CONTRIBUTING.md#submit-by-pull-request). After review and merge, users can refresh Marketplace to install it.
+- **Share it.** Choose **Submit a plugin** on the [website](https://hechen.github.io/pixel-desk/#market), review your listing and confirm the prefilled public issue on GitHub. GitHub checks your submission and [publishes it after approval](CONTRIBUTING.md#review-a-website-submission). Users can then refresh Marketplace to install it. You can also [submit by pull request](CONTRIBUTING.md#submit-by-pull-request).
 
 <details>
 <summary><strong>What else can the Mac app display?</strong></summary>
@@ -150,7 +150,7 @@ Choose **Set up → Connect** for the GitHub Stats listing on 0.5, or connect **
 
 The app saves a local copy of the version you choose. You decide when to update. Removing a plugin leaves your artwork and playlists intact.
 
-Listings contain data only. Pixel Desk never downloads and runs a plugin script. Local feeds use a fixed path on your Mac’s loopback interface. Review a companion before starting it and keep secrets out of feed responses and submissions.
+Listings contain data only. Pixel Desk never downloads and runs a plugin script. A **local feed** lets another program on your Mac send live updates to the clock. For example, a test runner could show **18/24** with a progress bar. Start the helper, then choose **Plugins → Local feed → Connect**. Pixel Desk checks the helper on your Mac about every ten seconds. Review a companion before starting it and keep secrets out of feed responses and submissions.
 
 </details>
 

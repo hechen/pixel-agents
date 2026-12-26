@@ -9,7 +9,7 @@ const hints={
  focus:'The timer moves through focus and break periods automatically. Reset to change the lengths.',
  system:'CPU, estimated active + wired + compressed memory, and used disk space on this Mac. Updates every 10 seconds.',
  actions:'Latest run on GitHub.com. Checks every two minutes. Choose GitHub CLI for private repositories. Leave filters blank to include all runs.',
- feed:'Start the TypeScript example with npm start in the SDK folder. Only JSON from 127.0.0.1 on this Mac is accepted.'
+ feed:'Show live updates from a program on this Mac, like 18/24 tests passed. Start the helper, enter its port and choose Connect. Pixel Desk checks it every 10 seconds. Try Day Progress with npm start in the SDK folder on port 43791.'
 }
 const examples={
  stats:{stars:1832,forks:96,prs:18,issues:74},

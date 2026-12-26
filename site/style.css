@@ -160,3 +160,6 @@ textarea{font:inherit;font-weight:450;width:100%;resize:vertical;display:block;p
 #submitPlugin{background:#ffe5ce;border-color:#d7a582;white-space:nowrap}
 .filters .marketLinks{flex:none;gap:15px}
 @media(max-width:680px){#market .filters{align-items:flex-start;flex-wrap:wrap;gap:11px}}
+.feedGuide{margin:-4px 0 26px;max-width:670px;font-size:15px}
+.feedGuide summary{font-weight:730;cursor:pointer}
+.feedGuide p{margin:10px 0;color:#4a5662}
