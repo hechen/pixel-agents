@@ -7,11 +7,14 @@
 <meta name="description" content="Turn a Ulanzi TC002 into a live pixel display. Explore community plugins, animate pixel art and follow Codex and Claude Code from the Mac menu bar. Free and open source.">
 <meta name="theme-color" content="#fffaf0">
 <link rel="canonical" href="https://hechen.github.io/pixel-desk/">
+<link rel="alternate" hreflang="en" href="https://hechen.github.io/pixel-desk/">
+<link rel="alternate" hreflang="x-default" href="https://hechen.github.io/pixel-desk/">
 <meta property="og:title" content="Pixel Desk — Your desk, in pixels.">
 <meta property="og:description" content="A free Mac app, pixel editor and plugin marketplace for the Ulanzi TC002.">
 <meta property="og:image" content="https://hechen.github.io/pixel-desk/pixel-desk.gif">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 15 13' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23f05521' d='M6 0h3v2H8v1h4v1h1v2h2v4h-2v2h-2v1H4v-1H2v-2H0V6h2V4h1V3h4V2H6Z'/%3E%3Cpath fill='white' d='M4 6h2v4H4zm5 0h2v4H9z'/%3E%3C/svg%3E">
 <style>/*CSS*/</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "inLanguage": "en", "@id": "https://hechen.github.io/pixel-desk/#app", "url": "https://hechen.github.io/pixel-desk/", "name": "Pixel Desk", "author": {"@type": "Person", "name": "Chen He", "url": "https://hechen.app/"}, "operatingSystem": "macOS 14 or later", "applicationCategory": "UtilitiesApplication", "identifier": {"@type": "PropertyValue", "propertyID": "Bundle ID", "value": "app.hechen.pixeldesk"}, "installUrl": "DOWNLOAD", "downloadUrl": "DOWNLOAD", "sameAs": ["https://hechen.app/apps/pixel-desk/", "https://github.com/hechen/pixel-desk"], "description": "Control a Ulanzi TC002 over Wi-Fi with the original firmware or draw pixel animations on a Mac without a clock."}</script>
 </head>
 <body id="top">
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -37,7 +40,7 @@
 <p>Bring your Ulanzi TC002 to life with pixel art, live stats, and tiny AI coworkers. All from your Mac.</p>
 <div class="buttons"><a class="button orange" href="DOWNLOAD"><svg><use href="#apple"/></svg>Download for Mac</a>
 <a class="button" href="#market">Explore plugins <svg class="down"><use href="#go"/></svg></a></div>
-<div class="micro">Free &amp; open source <b>·</b> macOS 14+</div>
+<div class="micro">Free &amp; open source <b>·</b> macOS 14+ · <a href="https://hechen.app/zh-cn/apps/pixel-desk/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div>
 </div>
 <div class="showcase">
 <div class="device">
@@ -67,13 +70,21 @@
 </div></section>
 <section class="wrap section" id="collection">
 <div class="heading"><h2>Inside Pixel Desk</h2><button class="button" data-editor>Open pixel editor <svg><use href="#go"/></svg></button></div>
-<p>Try the built-in displays with sample data, or remix an animation in your browser.</p>
+<p id="example">Try a two-frame sunrise without a clock. Open the pixel editor, draw a sun on the 52 × 16 grid and move it up a row in the next frame. Press play to preview it.</p>
 <div class="filters"><div id="tools"></div></div>
 <details class="feedGuide"><summary>What is a local feed?</summary>
 <p>Say you’re running 24 tests on your Mac. A small helper program can tell Pixel Desk how many passed. The clock shows “18/24” and a progress bar while you keep working.</p>
 <p>Pixel Desk checks the helper on your Mac about every 10 seconds. Installing the plugin sets up the connection. You start the helper separately. Choose a card, animation or character if you want something that works on its own.</p>
 <a href="https://github.com/hechen/pixel-desk/tree/main/sdk" class="text">Try the Day Progress example ↗</a></details><div class="shelf" id="builtins"></div>
 <button class="button" id="more">Show all packs and effects</button>
+</section>
+<section class="wrap section" aria-labelledby="clock-help">
+<h2 id="clock-help">From your Mac to your clock</h2>
+<details class="feedGuide"><summary>Do I need to flash the TC002?</summary>
+<p>No. Keep the original firmware and use the same trusted network on both devices. In Pixel Desk, choose Connect a clock… and match the device ID ending. Send a scene or choose Show time to return to the clock.</p></details>
+<details class="feedGuide"><summary>How do I show Codex or Claude Code activity?</summary>
+<p>Turn on Automatic status in the Mac app and start a new turn. Pixel Office shows a character working on the display.</p></details>
+<p>Pixel Desk by Chen He · <a class="text" href="https://hechen.app/apps/pixel-desk/support/">Mac setup guide</a> · <a class="text" href="https://hechen.app/zh-cn/apps/pixel-desk/support/" lang="zh-Hans">中文帮助</a></p>
 </section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#top"><svg><use href="#bot"/></svg>Pixel Desk</a><span>Independent software for the Ulanzi TC002.</span><a href="https://github.com/hechen/pixel-desk/releases">Releases</a><a href="https://github.com/hechen/pixel-desk/issues">Feedback</a><a href="https://github.com/hechen/pixel-desk/blob/main/LICENSE">MIT license</a></div></footer>
