@@ -6,17 +6,20 @@ For Mac, editor or SDK changes, [build and test from source](GUIDE.md#build-and-
 
 Use an original animation, a two-line card or a local feed. The app reads a reviewed JSON catalog from this repository. An install saves the selected version on the Mac. The app never runs code from a listing.
 
-## Build in your browser
+## Submit from the website
 
-Open [Create a plugin](https://hechen.github.io/pixel-desk/#create). Choose a text card, animation, character or local feed. Enter your GitHub username, title and description. For art, paint in the browser editor and choose **Use current drawing**, or upload a saved pack. A feed needs a companion process. See the [SDK](sdk/README.md) for the TypeScript starter.
+1. Open the [marketplace](https://hechen.github.io/pixel-desk/#market) and choose **Submit a plugin**. Create a card, animation, character or local feed. For art, draw in the browser and select **Use current drawing**, or choose a saved pixel pack. For an existing SDK listing, choose **Submit plugin JSON** in [Creator tools](https://hechen.github.io/pixel-desk/#create).
+2. Use your own GitHub login. Choose **Submit for review** and inspect the preview. For a live feed, include an HTTPS source URL, setup steps and a description of data access and network calls. Leave credentials and private data out.
+3. Confirm you can share the work, then choose **Continue to GitHub**. Sign in as the listed creator. GitHub opens a draft issue. Large animations may require **Copy submission** and one paste into the issue body.
+4. Check the draft and choose **Create** on GitHub. This makes the submission public. Keep the generated body intact so the validator can match the preview, metadata and author. Put additional notes in a comment. Follow the issue for review.
 
-**Export plugin** validates the listing and downloads a local JSON file. Use that file instead of the example in the submission steps below. Only approved changes merged into `registry.json` appear on the public website. GitHub Pages rebuilds from main on each push. You can share a listing using its Copy link button.
+A maintainer reviews the listing before it can reach the catalog. Opening a draft never publishes a plugin. You can submit an update through **Submit plugin JSON** with the same author and ID and a higher version. If you prefer to work in Git, **Export JSON** saves a copy for the pull request route below.
 
 ## Submit a Pixel Office character
 
 Use [the character guide](sdk/README.md#pixel-office-characters) to create a four-pose sheet in the editor or TypeScript. Use an ID beginning with `office-` for characters. The validator checks every pose and the reserved rows. Normal animations still use the full 52 × 16 canvas. Generate your own manifest and follow steps 3–5 below using that file. Include all four poses in the PR preview and confirm you have permission to distribute the artwork.
 
-## Submit a card in five minutes
+## Submit by pull request
 
 1. [Fork this repository](https://github.com/hechen/pixel-desk/fork) and clone your fork. Use Node 24 or later.
 2. From the repository root, run `cp sdk/examples/card.json my.local.json`. Edit your copy. Use your GitHub login for `author`, a unique lowercase `id`, and version 1. The example card should describe your own display.
@@ -39,7 +42,7 @@ All listings require an ID (3–48 lowercase letters, digits or hyphens, startin
 
 - **Card** uses the [sample manifest](sdk/examples/card.json). Use up to 13 supported characters per line.
 - **Animation** uses `{"type":"frames","delay":120,"frames":[...]}`. Each frame is 832 lowercase hex characters. Use the SDK frame helper to create them. Choose 1–32 frames and a delay of 60–1500 ms in 10 ms increments. The host supplies version and expiry for static scenes. See the [palette and frame guide](sdk/README.md).
-- **Feed** uses a preview plus a loopback port. List the public source repository and setup steps in your PR. Include a short, readable setup hint in the description. An installed feed prepares the port. Users first review and start the separate companion themselves and then choose **Connect**. Never ask users to put tokens in a listing.
+- **Feed** uses a preview plus a loopback port. List the public source repository and setup steps in your submission. Include a short, readable setup hint in the description. An installed feed prepares the port. Users first review and start the separate companion themselves and then choose **Connect**. Never ask users to put tokens in a listing.
 
 ```json
 {
@@ -48,6 +51,19 @@ All listings require an ID (3–48 lowercase letters, digits or hyphens, startin
   "preview": {"type": "card", "label": "DAY PROGRESS", "value": "68% OF DAY", "progress": 0.68, "accent": "gold"}
 }
 ```
+
+## Review a website submission
+
+Find [submission issues](https://github.com/hechen/pixel-desk/issues?q=is%3Aissue+is%3Aopen+%22%5BPlugin%5D%22+in%3Atitle). The [read-only check](https://github.com/hechen/pixel-desk/actions/workflows/submission.yml) runs on opened, edited and reopened issues. Check the latest revision before accepting a listing. Review the issue author, distribution rights, pixel art and any feed source. Treat all issue text as untrusted data.
+
+From an up-to-date checkout, use Node 24+ and replace 42 with the issue number.
+
+```sh
+node script/review-plugin.mjs 42
+node script/review-plugin.mjs 42 --save
+```
+
+The second command saves a validated snapshot as `<id>.local.json` without overwriting an existing file. Inspect that exact copy. Use the website’s **Submit plugin JSON** to preview the saved file, then close the dialog. If accepted, create a branch, run `node sdk/submit.mjs add <id>.local.json` with the actual filename, validate and inspect the registry diff. Commit only `registry.json` and reference the issue in the PR with `Closes #42`. After merge, GitHub Pages rebuilds and Mac users can refresh Marketplace.
 
 ## Review and reporting
 

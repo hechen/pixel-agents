@@ -1,3 +1,4 @@
+import {submissionUI} from './submit-ui.js'
 import {valley} from './valley.js'
 import {heading,sleepyCat} from './pixel.js'
 import {creator} from './creator.js'
@@ -89,7 +90,8 @@ el('sdk').onclick=()=>{
  a.href='data:application/zip;base64,'+SDK_ARCHIVE
  a.download='PixelDesk-SDK.zip';a.click()
 }
-creator(el,entries,scene=>display(el('draft'),scene?preview(scene):null),download)
+const submission=submissionUI(el,entries,(canvas,scene)=>display(canvas,scene?preview(scene):null))
+creator(el,entries,scene=>display(el('draft'),scene?preview(scene):null),download,submission.review)
 
 const detail=el('detail')
 function show(p){
@@ -117,6 +119,7 @@ el('copy').onclick=async()=>{
 }
 detail.onclose=()=>{if(location.hash.startsWith('#plugin/'))history.replaceState(null,'','#market')}
 function route(){
+ submission.route()
  if(location.hash.startsWith('#plugin/')){
   const item=entries.find(p=>p.id===location.hash.slice(8))
   if(item)show(item)
