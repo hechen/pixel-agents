@@ -380,6 +380,27 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
     menu.removeAllItems()
   }
 
+  // A link can only select a reviewed catalog entry. Installation stays user initiated.
+  private var pendingListing: String?
+  private var studioReady = false
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard urls.count == 1, let id = MarketplaceLink.pluginID(urls[0]) else { return }
+    pendingListing = id
+    presentListing()
+  }
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    studioReady = true
+    presentListing()
+  }
+  private func presentListing() {
+    guard studioReady, let id = pendingListing else { return }
+    pendingListing = nil
+    reveal()
+    web.callAsyncJavaScript("window.reviewPlugin(id)", arguments: ["id": id], in: nil, in: .page) {
+      [weak self] result in
+      if case .failure = result { self?.report("Open Marketplace and search for " + id) }
+    }
+  }
   private var web: WKWebView!
   func applicationDidFinishLaunching(_ notification: Notification) {
     let config = WKWebViewConfiguration()

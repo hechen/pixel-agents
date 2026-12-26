@@ -80,7 +80,7 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
  const find=selector=>section.querySelector(selector)
  const grid=find('.shelf'),status=find('.registryStatus'),search=find('input')
  const refresh=find('.reload'),mine=find('.mine'),browse=find('.browse')
- let requested=false,local=false,loading=false,cards=[]
+ let requested=false,local=false,loading=false,cards=[],reviewID=null
  find('.submitPlugin').onclick=()=>submit(repository+'/blob/main/CONTRIBUTING.md')
  function run(action){
    try{action()}catch(e){status.textContent='Could not save changes. '+e.message}
@@ -93,10 +93,10 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
    browse.setAttribute('aria-pressed',String(!local))
    const q=search.value.toLowerCase().trim()
    const list=(local?store.installed:store.listings).filter(p=>
-     [p.name,p.author,p.description,p.id,p.scene.type].join(' ').toLowerCase().includes(q))
+     reviewID ? p.id===reviewID : [p.name,p.author,p.description,p.id,p.scene.type].join(' ').toLowerCase().includes(q))
    const msg=find('.registryEmpty')
    msg.hidden=!!list.length
-   msg.textContent=q?'No matches.':local?'Choose Discover to install a plugin.':loading?'Checking GitHub…':'No plugins available. Try Refresh.'
+   msg.textContent=reviewID?(loading?'Checking GitHub…':'This plugin is unavailable. Choose Discover to browse all plugins.'):q?'No matches.':local?'Choose Discover to install a plugin.':loading?'Checking GitHub…':'No plugins available. Try Refresh.'
    grid.replaceChildren()
    cards=list.map(p=>{
      const installed=store.installed.find(v=>v.id===p.id)
@@ -121,6 +121,7 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
        render()
        status.textContent=p.name+(update?' updated':' installed')+(mac?' on this Mac.':' in this browser. Open the Mac marketplace to install there.')
      }
+     if(reviewID)card.dataset.review=reviewID
      if(conflict)get('p').textContent='The author of this listing has changed. Manage the previous version under Installed.'
      else if(!installed)button('Install',install)
      else{
@@ -157,9 +158,14 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
      status.textContent='Could not refresh from GitHub. '+(store.listings.length?'Showing saved listings.':'Saved installs remain available.')
    }finally{refresh.disabled=false;loading=false;render()}
  }
- browse.onclick=()=>{local=false;render()}
- mine.onclick=()=>{local=true;render()}
- search.oninput=render;refresh.onclick=reload
+ function clearReview(){
+   if(reviewID)search.value=''
+   reviewID=null
+ }
+ browse.onclick=()=>{clearReview();local=false;render()}
+
+ mine.onclick=()=>{clearReview();local=true;render()}
+ search.oninput=()=>{reviewID=null;render()};refresh.onclick=reload
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  setInterval(()=>{
    if(document.hidden||!section.offsetWidth||reduced.matches||window.skipMotion)return
@@ -170,5 +176,14 @@ export function community(host,{open,submit,mac=false,onCharacters=()=>{},onStat
    }
  },80)
  render()
- return ()=>{if(!requested)reload()}
+ function discover(){if(!requested)reload()}
+ discover.review=id=>{
+   reviewID=id
+   local=false
+   search.value=id
+   render()
+   if(!loading)reload()
+   section.scrollIntoView({block:'start'})
+ }
+ return discover
 }

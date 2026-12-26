@@ -17,12 +17,14 @@ import WebKit
     let script = """
     const el = selector => document.querySelector(selector)
     const ensure = (test,msg) => {if (!test) throw Error(msg+' / '+el('.registryStatus').textContent)}
-    el('[data-tab=market]').click()
+    if(!reloaded)window.reviewPlugin('last-light')
+    else el('[data-tab=market]').click()
     for(let i=0;el('.community .reload').disabled && i<160;i++) await new Promise(r=>setTimeout(r,100))
     const listing = () => Array.from(document.querySelectorAll('.community article')).find(c=>c.querySelector('h3').textContent==='Last Light')
     if(!reloaded){
       ensure(el('.registryStatus').textContent.includes('From GitHub'),'Unavailable')
-      ensure(listing(),'Listing missing')
+      ensure(listing() && document.querySelectorAll('.community article').length===1,'Wrong listing')
+      ensure(el('.mine').textContent.endsWith('0'),'Unexpected automatic install')
       listing().querySelector('button').click()
       ensure(el('.mine').textContent.endsWith('1'),'Install failed')
       return 'Fetched and installed'

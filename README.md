@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="https://hechen.github.io/pixel-desk/"><strong>Try Pixel Desk</strong></a> ·
   <a href="https://github.com/hechen/pixel-desk/releases/latest/download/PixelDesk-macOS.zip"><strong>↓ Download for Mac</strong></a> ·
   <a href="#ask-your-agent"><strong>Start with AI</strong></a> ·
   <a href="#pixel-office"><strong>Pixel Office</strong></a> ·
@@ -29,7 +30,7 @@
   <a href="https://github.com/hechen/pixel-desk/pulse"><strong>GitHub Pulse</strong></a>
 </p>
 
-Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tiny office. Pixel Desk uses the **factory firmware**. The [Mac app](Sources/PixelDesk), [marketplace](registry.json), [SDK](sdk/README.md) and [MCP server](examples/mcp) are open source under the [MIT license](LICENSE).
+Turn a Ulanzi TC002 into a weather station, world clock, pixel art canvas or tiny office. Pixel Desk uses the **factory firmware**. The [Mac app](Sources/PixelDesk), [marketplace](https://hechen.github.io/pixel-desk/#market), [SDK](sdk/README.md) and [MCP server](examples/mcp) are open source under the [MIT license](LICENSE).
 
 ## Get started on Mac
 
@@ -101,7 +102,9 @@ Prefer manual setup? See [MCP configuration](examples/mcp/README.md) or [create 
 | ![Thirteen columns of light rising and falling](media/night-signal.gif) | ![Day Progress sample showing 68 percent of the day elapsed](media/day-progress.gif) |
 | 16 frames · 110 ms per frame | [Run the local feed](sdk/examples/desk.ts) |
 
-In Pixel Desk 0.5 or later, open **Marketplace → Discover → Install**. Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed, start its companion and choose **Set up → Connect**.
+[Explore plugins on the web](https://hechen.github.io/pixel-desk/#market) and click **Install** to open a listing in Pixel Desk 0.9.1 or later. Check the author and preview, then confirm **Install** on your Mac. You can also use **Marketplace → Discover → Install** inside the app. [Create a plugin](https://hechen.github.io/pixel-desk/#create) to export your own listing for review.
+
+Find your plugin under **Installed**. Open an animation to edit individual frames, send it to the clock or add it to a playlist. For a feed, start its companion and choose **Set up → Connect**.
 
 ## Put GitHub on your clock
 

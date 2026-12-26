@@ -2,7 +2,7 @@
   "name": "pixel-desk",
   "private": true,
   "license": "MIT",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "type": "module",
   "scripts": {
     "build": "node build.js",
@@ -15,6 +15,7 @@
     "gifenc": "^1.0.3"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
     "esbuild": "^0.28.2"
   }
 }

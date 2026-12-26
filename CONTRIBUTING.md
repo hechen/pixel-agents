@@ -6,6 +6,12 @@ For Mac, editor or SDK changes, [build and test from source](GUIDE.md#build-and-
 
 Use an original animation, a two-line card or a local feed. The app reads a reviewed JSON catalog from this repository. An install saves the selected version on the Mac. The app never runs code from a listing.
 
+## Build in your browser
+
+Open [Create a plugin](https://hechen.github.io/pixel-desk/#create). Choose a text card, animation, character or local feed. Enter your GitHub username, title and description. For art, paint in the browser editor and choose **Use current drawing**, or upload a saved pack. A feed needs a companion process. See the [SDK](sdk/README.md) for the TypeScript starter.
+
+**Export plugin** validates the listing and downloads a local JSON file. Use that file instead of the example in the submission steps below. Only approved changes merged into `registry.json` appear on the public website. GitHub Pages rebuilds from main on each push. You can share a listing using its Copy link button.
+
 ## Submit a Pixel Office character
 
 Use [the character guide](sdk/README.md#pixel-office-characters) to create a four-pose sheet in the editor or TypeScript. Use an ID beginning with `office-` for characters. The validator checks every pose and the reserved rows. Normal animations still use the full 52 × 16 canvas. Generate your own manifest and follow steps 3–5 below using that file. Include all four poses in the PR preview and confirm you have permission to distribute the artwork.
