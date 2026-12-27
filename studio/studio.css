@@ -320,3 +320,18 @@ footer label{font-size:13px}
 .motionActions{margin-top:15px;padding-top:14px;justify-content:flex-end;border-top:1px solid var(--edge)}
 #motionReset{margin-right:auto}
 @media(max-width:585px){.motionMonitor{flex-basis:100%;display:flex;align-items:center;gap:12px}#motionPreview{width:65%;margin:0}.motionMonitor .sub{display:none}}
+
+.stageSources{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:12px 0 9px}
+.stageSources .liveFields{min-width:min(100%,220px);max-width:320px}
+.stageSources label,.stageDialog label{min-width:0}
+#browseStages{color:var(--accent);font-size:12px;border:none;box-shadow:none;padding:0;background:none;min-height:25px}
+#browseStages:hover{text-decoration:underline}
+.stageDialog{width:min(440px,94vw);max-height:93vh;padding:20px;border-radius:16px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);box-shadow:0 20px 60px #0003;overflow-wrap:anywhere}
+.stageDialog::backdrop{background:#12131273}
+.stageDialog h2{font-size:18px;letter-spacing:-.35px}
+.stageDialog canvas{display:block;width:100%;border:10px solid #111310;border-radius:12px;margin:14px 0}
+.stageDialog p{font-size:13px;line-height:1.45}
+.stageDialog [role=alert]{color:var(--accent)}
+#applyConfirm,#shareContinue{background:var(--accent);color:var(--paper);border-color:var(--accent);white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#motionShare,#shareBack{margin-right:auto}
+#motionReset{margin-right:0}

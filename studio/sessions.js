@@ -127,7 +127,12 @@ export function sessionList({notify,redraw,note,bridge,editStage}){
    get pin(){return pin},
    get active(){return live().length>0},
    get label(){const s=selected();return title(s)+' · '+s.activity},
-   setOptions(members){
+   applyStage(item,done){
+     library.apply(item,()=>{cache=null;sync();done()})
+   },
+   setOptions(members,items){
+     const updated=library.setInstalled(items)
+     if(updated){cache=null;sync();notify();redraw()}
      const next=[...crew,...members.slice(2)]
      if(next.length===options.length&&next.every((m,i)=>m===options[i]))return
      options=next;library.install(options);cache=null;sync()

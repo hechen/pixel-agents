@@ -1,6 +1,7 @@
 // Review a public issue against the current registry. Never execute contributor code.
 import {appendFileSync,readFileSync,writeFileSync} from 'node:fs'
-import {parseRegistry} from '../sdk/src/registry.js'
+import {isStage,stageTitle} from '../sdk/src/stages.js'
+import {parseRegistry,catalogFile} from '../sdk/src/registry.js'
 import {readSubmission,encodePreview} from '../site/submission.js'
 
 const [number,option]=process.argv.slice(2)
@@ -14,10 +15,10 @@ async function submission(){
  return res.json()
 }
 try{
- const current=parseRegistry(readFileSync('registry.json','utf8'))
+ const current={plugins:[1,2].flatMap(v=>parseRegistry(readFileSync(catalogFile(v),'utf8'),v).plugins)}
  const issue=await submission()
  const {plugin:p}=await readSubmission(issue,current.plugins)
- const title=p.id+' v'+p.version+' by '+p.author
+ const title=p.id+' v'+p.version+' by '+p.author+(isStage(p)?' · Pixel Office · '+stageTitle(p.scene.stage):'')
  console.log('Validated '+title+'. Review the artwork, rights and any companion before publishing.')
  if(number==='--event'){
   if(process.env.GITHUB_STEP_SUMMARY){

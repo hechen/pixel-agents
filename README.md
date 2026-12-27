@@ -105,6 +105,8 @@ On macOS, click the moon beside the clock connection. Choose **Repeat every day*
 
 **Two desks** keeps Codex on the left and Claude Code on the right. Both layouts work without MCP or hooks. The watcher reads local logs. Only artwork, activity labels and optional nicknames appear on the clock. Both previews use simulated sessions.
 
+**Change one stage** in **Agents → Pixel Office → Sessions → Stage animations**. Browse the marketplace for **Heart Hop**, choose **Install in Pixel Office…** and pick a character to celebrate completed tasks. To share your own, open **Edit animation → Share…**. [See how to submit, switch and restore animations](GUIDE.md#pixel-office).
+
 **Adopt Sprig** from **Marketplace → Sprig → Install** and choose **Use for Codex** or **Use for Claude**. To make your own, [draw four poses or start with TypeScript](sdk/README.md#pixel-office-characters), then [submit an animation](CONTRIBUTING.md). All artwork is data. Installing a character gives it no access to sessions.
 
 ## Pixel marketplace

@@ -55,7 +55,36 @@ import WebKit
     ensure(!el('#playlist').hidden && el('.scene input').value==='Coffee Break','Playlist copy failed')
     el('#library [data-go=paint]').click()
     ensure(el('#counter').textContent==='1 / 16','Playlist copy changed the editor')
-    return 'Restored, edited, canceled uninstall, removed plugin and queued a built-in scene'
+    // Seed a local edit, then try and remove a marketplace animation for the same slot.
+    el('#library [data-go=agents]').click()
+    el('#showSessions').click()
+    el('#stageLibrary').open=true
+    el('#stageName').value='done'
+    el('#stageName').onchange()
+    el('#editStage').click()
+    el('#motion-copy').click()
+    el('#motionSave').click()
+    const original=el('#stageInfo').textContent
+    ensure(original.startsWith('Custom'),'Custom animation not saved')
+    const sample='[data-plugin="stage-heart-hop"]'
+    el('#browseStages').click()
+    ensure(el(sample),'Missing v2 stage')
+    el(sample+' button').click()
+    ensure(el('#applyStage').open,'No stage assignment prompt')
+    el('#applyCancel').click()
+    ensure(el('#stageInfo').textContent===original,'Install changed the active animation')
+    await new Promise(r=>setTimeout(r,80))
+    el(sample+' button').click()
+    el('#applyConfirm').click()
+    ensure(el('#stageSource').value==='stage-heart-hop','Apply failed')
+    ensure(el('#stageName').value==='done'&&!el('#sessionList').hidden,'Wrong stage or mode')
+    el('#library [data-go=market]').click()
+    el('.mine').click()
+    el(sample+' .uninstall').click()
+    el('#confirmRemoval [value=uninstall]').click()
+    await new Promise(r=>setTimeout(r,80))
+    ensure(!el(sample)&&el('#stageInfo').textContent===original,'Lost original animation')
+    return 'Verified v1 editing, playlist, v2 stage install, later, apply and custom restoration'
     """
     webView.callAsyncJavaScript(script, arguments:["reloaded":reloaded], in:nil, in:.page) { result in
       switch result {

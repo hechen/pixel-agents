@@ -59,7 +59,7 @@ export function officeControls({bridge,redraw,note,edit,editStage}){
      if(!isCharacter(item))return false
      try{checkSheet(item.scene);return true}catch{return false}
    })]
-   roster.setOptions(members)
+   roster.setOptions(members,items)
    const next=cast()
    ids=next.map(p=>p.id)
    selectors.forEach((menu,i)=>{
@@ -94,6 +94,9 @@ export function officeControls({bridge,redraw,note,edit,editStage}){
  sync()
  return {
    get enabled(){return enabled},install,notify,
+   applyStage(item,done){
+     roster.applyStage(item,()=>{split=true;select(true);done()})
+   },
    animate(time){if(split)roster.animate(time)},
    saveDraft(draft){
      const frames=draft.frames.map(frame=>{

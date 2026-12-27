@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Verify owner approval and update only registry.json
+      - name: Verify owner approval and update the matching catalog
         env:
           GH_TOKEN: ${{ github.token }}
         run: node script/publish-plugin.mjs publish

@@ -1,5 +1,5 @@
 // Shared by the browser and the read-only GitHub issue check.
-import {checkChanges,checkPlugin,parseRegistry,repository} from '../sdk/src/registry.js'
+import {schemaFor,checkChanges,checkPlugin,parseRegistry,repository} from '../sdk/src/registry.js'
 import {checkSheet,isCharacter} from '../sdk/src/office.js'
 
 const prefix='https://hechen.github.io/pixel-desk/#preview/'
@@ -18,13 +18,15 @@ export function checkEntry(entry){
 }
 export function proposedCatalog(p,plugins){
  checkEntry(p)
+ const schema=schemaFor(p)
+ plugins=plugins.filter(v=>schemaFor(v)===schema)
  const prior=plugins.find(v=>v.id===p.id)
  if(prior){
   if(prior.author!==p.author)throw Error('This ID belongs to a different creator.')
   if(prior.version>=p.version)throw Error('Use a higher version for an update or choose a different ID.')
  }
  const next=[...plugins.filter(v=>v.id!==p.id),p].sort((a,b)=>a.id<b.id?-1:1)
- return checkChanges({schema:1,plugins},parseRegistry(JSON.stringify({schema:1,plugins:next},null,2)+'\n'))
+ return checkChanges({schema,plugins},parseRegistry(JSON.stringify({schema,plugins:next},null,2)+'\n',schema))
 }
 function notes(p,source,setup){
  if(p.scene.type!=='feed')return {}
@@ -37,14 +39,16 @@ function notes(p,source,setup){
 }
 
 // Keep common 52 × 16 sheets short enough for a prefilled URL.
-export async function encodePreview(p){
- const bytes=encoder.encode(JSON.stringify(checkEntry(p)))
+export const encodePreview=p=>encodeData(checkEntry(p))
+export const decodePreview=async code=>checkEntry(await decodeData(code))
+export async function encodeData(p){
+ const bytes=encoder.encode(JSON.stringify(p))
  if(bytes.length>limit)throw Error('Listing too large.')
  const compressed=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))
  const data=new Uint8Array(await new Response(compressed).arrayBuffer())
  return btoa(String.fromCharCode(...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
-export async function decodePreview(code){
+export async function decodeData(code){
  if(!/^[a-zA-Z0-9_-]{1,48000}$/.test(code))throw Error('Invalid preview link.')
  const bytes=Uint8Array.from(atob(code.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
@@ -59,7 +63,7 @@ export async function decodePreview(code){
    size+=value.length
   }
  }finally{await reader.cancel().catch(()=>{})}
- return checkEntry(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buffer.subarray(0,size))))
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buffer.subarray(0,size)))
 }
 function bodyFor(p,extra,code){
  const {scene,...details}=p

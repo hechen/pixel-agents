@@ -1,6 +1,6 @@
 import {appendFileSync,readFileSync} from 'node:fs'
 import {setTimeout as delay} from 'node:timers/promises'
-import {parseRegistry} from '../sdk/src/registry.js'
+import {parseRegistry,catalogFile,schemaFor} from '../sdk/src/registry.js'
 import {approvedJob,project} from './publication.mjs'
 
 const env=process.env
@@ -21,10 +21,10 @@ async function publicRegistry(p){
  for(let attempt=0;attempt<12;attempt++){
   if(attempt)await delay(5000)
   try{
-   const response=await fetch('https://hechen.github.io/pixel-desk/registry.json?verify='+env.GITHUB_RUN_ID+'-'+attempt,
+   const response=await fetch('https://hechen.github.io/pixel-desk/'+catalogFile(schemaFor(p))+'?verify='+env.GITHUB_RUN_ID+'-'+attempt,
     {redirect:'error',signal:AbortSignal.timeout(5000)})
    if(response.ok){
-    const data=parseRegistry(await response.text())
+    const data=parseRegistry(await response.text(),schemaFor(p))
     if(data.plugins.some(v=>v.id===p.id&&v.version===p.version))return data
    }
   }catch{ /* allow the CDN to propagate */ }
@@ -34,7 +34,7 @@ async function publicRegistry(p){
 
 const p=await approvedJob({
  event:JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8')),
- initial:parseRegistry(readFileSync('registry.json','utf8')),
+ initial:{plugins:[1,2].flatMap(v=>parseRegistry(readFileSync(catalogFile(v),'utf8'),v).plugins)},
  runId:env.GITHUB_RUN_ID,api,mode,publicRegistry
 })
 const message=mode==='publish'?'Saved in the Mac registry':'Verified on Pages'

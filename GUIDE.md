@@ -71,6 +71,14 @@ Sessions rotate every five seconds. Completions and errors can interrupt for thr
 
 These edits stay separate from your regular Pixel editor draft and marketplace character sheets. Idle animations appear in resting rows on the Mac. Resting sessions stay out of the clock rotation.
 
+**Install a stage animation.** Open **Stage animations → Browse stage animations**. You can also filter **Marketplace → Discover** by **Stage animations**. Choose **Install in Pixel Office…** on a listing such as **Heart Hop**. Pick a character and choose **Apply** to switch to Sessions and use it for the listed stage. **Later** keeps the download in **Marketplace → Installed** without changing the display. Choose **Use in Pixel Office…** there when ready.
+
+For example, apply Heart Hop to Byte for Done. Other stages and other characters stay as they were. In **Stage animations**, select Byte and Done, then use **Animation** to switch back to your earlier custom animation or the default. **Edit a copy** lets you make a local version. Saving it replaces your custom version for that character and stage. **Marketplace → Installed → Uninstall…** removes the downloaded animation and restores the custom or default animation wherever the download was active.
+
+**Share your work.** In the stage editor choose **Share… → Open marketplace**. The draft contains only the 20 × 16 artwork, timing and stage. Pixel Desk adds the demo label for preview. No project, prompt, nickname or session identifier travels with the draft. Sharing the draft leaves your local save unchanged.
+
+Enter a name, description and GitHub username, then choose **Submit for review**. Check the preview and distribution permission. Continue to GitHub and choose **Create** to make a public issue. For a large animation use **Copy submission** and paste it into the issue. A maintainer reviews it before publication. You can also choose **Share… → Save pack…** and select that file in the website’s **Pixel Office stage animation** form. Choose the stage again when using a pack.
+
 Choose **Two desks** for the original layout. The character on the left follows Codex. The right desk follows Claude Code. Each desk aggregates local sessions, with working sessions taking priority on that desk. A finished or failed turn stays visible for eight seconds. When both desks are idle, a running playlist or live display resumes. Without a playlist, the characters sleep. Quiet hours still take priority. Choose **Classic** for the original agent animations. Changing a character or style updates the automatic display. The activity selectors only override previews, exports and copied frames.
 
 Select **Find characters** to browse the marketplace. Install Sprig, then choose **Use for Codex** or **Use for Claude**. You can also choose an installed character from either desk. Removing one restores the default on affected desks. Clear the marketplace search to see other plugins.

@@ -631,6 +631,15 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithR
       }
       return
     }
+    if action == "shareStage" {
+      guard let code = body["code"], let url = MarketplaceLink.stageDraft(code),
+            NSWorkspace.shared.open(url) else {
+        replyHandler(nil, "Could not open the stage draft.")
+        return
+      }
+      replyHandler("", nil)
+      return
+    }
     if action == "contribute" {
       let guide = URL(string: "https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md")!
       NSWorkspace.shared.open(guide)

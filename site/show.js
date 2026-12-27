@@ -8,14 +8,17 @@ import {catalog,serialize} from '../art/packs.js'
 import {effects,recipe} from '../art/effects.js'
 import {packetScene,plugins} from '../art/plugins.js'
 import {isCharacter} from '../sdk/src/office.js'
+import {isStage,stageTitle} from '../sdk/src/stages.js'
+import {stagePreview} from '../art/market-stage.js'
+import stageData from '../registry-v2.json'
 import {checkRegistry} from '../sdk/src/registry.js'
 import data from '../registry.json'
 
-const entries=checkRegistry(data).plugins
+const entries=[...checkRegistry(data).plugins,...checkRegistry(stageData,2).plugins]
 const el=id=>document.getElementById(id)
-const preview=scene=>packetScene({...scene.type==='feed'?scene.preview:scene,version:1,expires:1000},0)
-const category=p=>isCharacter(p)?'Character':({feed:'Live data',frames:'Animation',card:'Card'})[p.scene.type]
-const about=p=>p.id==='github-stats'?'Track stars, forks, open PRs, and issues for any GitHub repository.':p.description
+const preview=scene=>scene.type==='stage'?stagePreview(scene):packetScene({...scene.type==='feed'?scene.preview:scene,version:1,expires:1000},0)
+const category=p=>isStage(p)?'Stage':isCharacter(p)?'Character':({feed:'Live data',frames:'Animation',card:'Card'})[p.scene.type]
+const about=p=>isStage(p)?stageTitle(p.scene.stage)+' · '+p.description:p.id==='github-stats'?'Track stars, forks, open PRs, and issues for any GitHub repository.':p.description
 const clips=new Map()
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 let playing=!motion.matches
@@ -49,11 +52,20 @@ setInterval(tick,80)
 const modal=el('studio'),studio=el('editor')
 function editor(item){
  modal.showModal()
- const open=()=>studio.contentWindow.openFace(item?.id)
+ const open=()=>{
+   studio.contentWindow.shareStageDraft=async code=>{
+     await stageDraft(code)
+     modal.close()
+   }
+   studio.contentWindow.openFace(item?.id,item?.stage)
+ }
  if(studio.contentWindow.openFace)open()
  else{studio.onload=open;studio.srcdoc=STUDIO_PAGE}
 }
-for(const b of document.querySelectorAll('[data-editor]'))b.onclick=()=>editor()
+for(const b of document.querySelectorAll('[data-editor]'))b.onclick=()=>{
+ const fields=el('builder').elements
+ editor(b.closest('#art')&&fields.namedItem('type').value==='stage'?{id:'stages',stage:fields.namedItem('stage').value}:undefined)
+}
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{
  if(e.target!==dialog)return
@@ -91,7 +103,7 @@ el('sdk').onclick=()=>{
  a.download='PixelDesk-SDK.zip';a.click()
 }
 const submission=submissionUI(el,entries,(canvas,scene)=>display(canvas,scene?preview(scene):null))
-creator(el,entries,scene=>display(el('draft'),scene?preview(scene):null),download,submission.review)
+const stageDraft=creator(el,entries,scene=>display(el('draft'),scene?preview(scene):null),download,submission.review)
 
 const detail=el('detail')
 function show(p){
@@ -101,7 +113,7 @@ function show(p){
  el('about').textContent=about(p)+(p.scene.type==='feed'&&p.id!=='github-stats'?' Run this plugin’s helper on your Mac, then connect to port '+p.scene.port+'. Pixel Desk checks it about every 10 seconds. Installing the plugin only saves its settings.':'')
  el('install').href='pixeldesk://install/'+p.id
  el('copy').textContent='Copy link'
- el('help').textContent='Requires Pixel Desk 0.9.1 or later on Mac. Review the listing in the app and choose Install.'
+ el('help').textContent=isStage(p)?'Use the latest Pixel Desk. Choose Install in Pixel Office, then pick a character for '+stageTitle(p.scene.stage)+'.':'Requires Pixel Desk 0.9.1 or later on Mac. Review the listing in the app and choose Install.'
  display(el('big'),preview(p.scene))
  if(!detail.open)detail.showModal()
 }
@@ -110,6 +122,7 @@ function select(p){
  show(p)
 }
 el('install').onclick=()=>{
+ if(location.hash.startsWith('#plugin/stage-'))return
  el('help').textContent='Allow your browser to open Pixel Desk, then choose Install. If nothing opens, download the latest Mac app or search Marketplace for “'+el('title').textContent+'”.'
 }
 el('copy').onclick=async()=>{
@@ -119,6 +132,12 @@ el('copy').onclick=async()=>{
 }
 detail.onclose=()=>{if(location.hash.startsWith('#plugin/'))history.replaceState(null,'','#market')}
 function route(){
+ if(location.hash.startsWith('#stage/')){
+  const code=location.hash.slice(7)
+  history.replaceState(null,'','#create')
+  stageDraft(code)
+  return
+ }
  submission.route()
  if(location.hash.startsWith('#plugin/')){
   const item=entries.find(p=>p.id===location.hash.slice(8))
@@ -153,12 +172,12 @@ function card(host,name,kind,desc,clip,caption,action,open,save){
  display(get('canvas'),clip)
  return article
 }
-const featured=['last-light','github-stats','office-sprig','pocket-garden','night-signal','day-progress']
+const featured=['last-light','github-stats','stage-heart-hop','office-sprig','pocket-garden','night-signal','day-progress']
 const rank=p=>featured.includes(p.id)?featured.indexOf(p.id):featured.length
 const cards=entries.slice().sort((a,b)=>rank(a)-rank(b)).map(p=>{
  const kind=category(p)
  const article=card(el('list'),p.name,kind,about(p),preview(p.scene),'@'+p.author,'Install ↗',()=>select(p),'pixeldesk://install/'+p.id)
- return {article,kind,keywords:[p.name,p.author,p.id,p.description,kind].join(' ').toLowerCase()}
+ return {article,kind,keywords:[p.name,p.author,p.id,p.description,kind,p.scene.stage].join(' ').toLowerCase()}
 })
 let chosen='All'
 function filter(){
@@ -172,9 +191,9 @@ function filter(){
  el('none').hidden=count>0
  for(const b of el('filters').children)b.setAttribute('aria-pressed',String(chosen===b.dataset.kind))
 }
-for(const k of ['All','Animation','Live data','Character','Card']){
+for(const k of ['All','Animation','Live data','Character','Stage','Card']){
  if(k!=='All'&&!cards.some(c=>c.kind===k))continue
- button(el('filters'),({Animation:'Animations',Character:'Characters',Card:'Cards'})[k]||k,()=>{chosen=k;filter()}).dataset.kind=k
+ button(el('filters'),({Stage:'Stage animations',Animation:'Animations',Character:'Characters',Card:'Cards'})[k]||k,()=>{chosen=k;filter()}).dataset.kind=k
 }
 el('query').oninput=filter
 el('reset').onclick=()=>{chosen='All';el('query').value='';filter()}

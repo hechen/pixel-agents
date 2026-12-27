@@ -1,3 +1,5 @@
+import {stageScene} from '../sdk/src/stages.js'
+import {encodeData} from '../site/submission.js'
 import {frameControls,frameEditor} from './frame-editor.js'
 import {stageTitle} from './stage-library.js'
 import {stageClip,sessionFace} from '../art/sessions.js'
@@ -7,11 +9,11 @@ import {colors} from '../art/frames.js'
 
 const el=id=>document.getElementById(id)
 
-export function stageEditor(note){
- const dialog=el('stageEditor'),canvas=el('motionGrid'),ctx=canvas.getContext('2d')
+export function stageEditor(note,bridge,exportPack){
+ const dialog=el('stageEditor'),share=el('shareStage'),canvas=el('motionGrid'),ctx=canvas.getContext('2d')
  let target,original,tick=0,timer,playing=false
  const editor=frameEditor({
-   controls:frameControls(el('motionControls')),canvas,width:20,active:()=>dialog.open,
+   controls:frameControls(el('motionControls')),canvas,width:20,active:()=>dialog.open&&!share.open,
    position:()=>tick,seek:i=>{pause();tick=i},render,
    persist:checkDefault
  })
@@ -48,8 +50,8 @@ export function stageEditor(note){
  function checkDefault(){
    el('motionError').textContent=''
    const reset=original&&serialize(editor.draft)===original
-   el('motionReset').hidden=!target.custom||!!reset
-   el('motionSave').textContent=reset?'Save default':'Save animation'
+   el('motionReset').hidden=!!target.plugin||!target.custom||!!reset
+   el('motionSave').textContent=reset?'Save default':target.plugin&&target.custom?'Replace my custom animation':'Save animation'
    return !!reset
  }
  function finish(){
@@ -69,6 +71,38 @@ export function stageEditor(note){
    dialog.close()
    note(person.name+' · '+stageTitle(stage)+(reset?' restored to default.':' saved on this device.'))
  }
+ let shareRequest=0
+ el('motionShare').onclick=async()=>{
+   const request=++shareRequest
+   pause();render()
+   try{
+     const scene=stageScene(target.stage,editor.draft)
+     const clip=example(editor.draft)
+     const next=el('shareContinue')
+     el('shareTitle').textContent='Share '+stageTitle(scene.stage)+' animation'
+     el('shareError').textContent=''
+     next.disabled=true
+     const preview=i=>matrix(el('sharePreview'),clip.frames[i%clip.frames.length])
+     preview(0)
+     share.showModal()
+     let i=0
+     const timer=matchMedia('(prefers-reduced-motion: reduce)').matches?null:setInterval(()=>preview(++i),clip.delay)
+     share.onclose=()=>clearInterval(timer)
+     el('shareBack').onclick=()=>share.close()
+     el('sharePack').onclick=()=>exportPack(editor.draft,'stage-'+scene.stage)
+     const code=await encodeData(scene)
+     if(!share.open||request!==shareRequest)return
+     next.onclick=async()=>{
+       try{
+         if(bridge)await bridge.postMessage({action:'shareStage',code})
+         else if(window.shareStageDraft){await window.shareStageDraft(code);dialog.close()}
+         else window.open('https://hechen.github.io/pixel-desk/#stage/'+code,'_blank','noopener,noreferrer')
+         share.close()
+       }catch{el('shareError').textContent='Unable to open the marketplace. Save a pack to upload on the website.'}
+     }
+     next.disabled=false
+   }catch(e){el(share.open?'shareError':'motionError').textContent=e.message}
+ }
  el('motionSave').onclick=finish
  el('motionReset').onclick=()=>editor.replace(stageClip(target.person,target.stage))
  el('motionCancel').onclick=()=>dialog.close()
@@ -77,7 +111,7 @@ export function stageEditor(note){
    target=options;tick=0;pause()
    el('motionTitle').textContent=target.person.name+' · '+stageTitle(target.stage)
    el('motionError').textContent=''
-   original=target.custom?serialize(stageClip(target.person,target.stage)):null
+   original=target.custom&&!target.plugin?serialize(stageClip(target.person,target.stage)):null
    editor.load(target.clip)
    checkDefault()
    render()

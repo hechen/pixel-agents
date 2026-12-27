@@ -48,6 +48,21 @@ Use the [submission guide](https://github.com/hechen/pixel-desk/blob/main/CONTRI
 
 Local feeds can ship a preview and port. Installing a feed never starts a server. Static card and frame plugins work without a companion.
 
+## Pixel Office stage animations
+
+A stage listing changes one activity for a character chosen at installation. Use **Share… → Save pack…** in the stage editor. From the repository root, convert your pack with the ID, GitHub username, name, description, version and stage.
+
+```sh
+node sdk/from-pack.mjs stage-done.pixel.json stage-my-spark yourlogin "My Spark" "A spark when work finishes." 1 done > spark.local.json
+node sdk/submit.mjs add spark.local.json
+node sdk/submit.mjs check
+git diff -- registry-v2.json
+```
+
+You can upload the generated listing through **Submit plugin JSON** or submit the catalog diff by pull request. Stage listings live in `registry-v2.json` with `schema` 2. The original catalog and local feed format stay at v1. Use the same author, ID and stage when increasing the version.
+
+The scene has four fields. Set `type` to `stage`, choose a `stage` from [the stage list](src/stages.js), set `delay` to 60–1500 ms in steps of 10 and supply 1–48 strings in `frames`. Each string holds 320 pixels in row order at offset `20 * y + x`. Use one lowercase base-24 digit per pixel. Indices 0–f follow the palette above. Indices g–n are `ff82be ce407f c2ed6f 54953a ffe47d e18423 a3aaff 5755c4`. Leave the right 32 columns of the exported 52 × 16 pack empty. Pixel Office draws the session label and rotation dots there at runtime.
+
 ## Pixel Office characters
 
 Pixel Desk understands a four-pose sheet inside an ordinary marketplace animation. This convention is experimental. Older hosts can display the whole sheet. Each frame contains **idle, work, done, error** from left to right, one 13 × 13 square per pose. Keep the last three rows empty for desks and include visible pixels in every pose. Idle means resting. Work covers an active turn. Done marks a finished turn. Error covers cancellation or an observed agent error.

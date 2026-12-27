@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.open-meteo.com https://api.github.com/repos/hechen/pixel-desk/contents/registry.json https://raw.githubusercontent.com/hechen/pixel-desk/main/registry.json; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.open-meteo.com https://api.github.com/repos/hechen/pixel-desk/contents/registry.json https://raw.githubusercontent.com/hechen/pixel-desk/main/registry.json https://api.github.com/repos/hechen/pixel-desk/contents/registry-v2.json https://raw.githubusercontent.com/hechen/pixel-desk/main/registry-v2.json; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
 <title>Pixel Desk</title>
 <style>
 *{box-sizing:border-box}body{background:#f6f5ef;color:#22221f;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:0}
@@ -146,6 +146,21 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 <form method="dialog"><h2 id="removeTitle"></h2><p id="removeDetail"></p>
 <div><button value="cancel" autofocus>Cancel</button><button value="uninstall">Uninstall</button></div></form>
 </dialog>
+<dialog id="applyStage" class="stageDialog" aria-labelledby="applyTitle">
+<h2 id="applyTitle"></h2><div id="applyCredit" class="sub"></div>
+<canvas id="applyPreview" width="520" height="160" aria-label="Clock preview"></canvas>
+<div class="liveFields"><label>Character<select id="applyMember"></select></label></div>
+<p id="applyHint"></p><div id="applyError" role="alert"></div>
+<div class="motionActions"><button id="applyCancel">Later</button><button id="applyConfirm">Apply</button></div>
+</dialog>
+<dialog id="shareStage" class="stageDialog" aria-labelledby="shareTitle">
+<h2 id="shareTitle"></h2>
+<canvas id="sharePreview" width="520" height="160" aria-label="Stage preview"></canvas>
+<p>Continue to the marketplace to name this animation and credit your GitHub account. You’ll review the public issue before posting it. A maintainer approves each listing.</p>
+<p class="sub">Only the pixels, timing and stage go into the link. The sample label, session details and character name stay out.</p>
+<div id="shareError" role="alert"></div>
+<div class="motionActions"><button id="shareBack">Back</button><button id="sharePack">Save pack…</button><button id="shareContinue">Open marketplace ↗</button></div>
+</dialog>
 <dialog id="stageEditor" aria-labelledby="motionTitle">
 <h2 id="motionTitle"></h2>
 <div class="sub">Draw on the 20 × 16 grid. Right-click to erase. Pixel Desk adds the session name and stage.</div>
@@ -156,7 +171,7 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 </div>
 <div id="motionControls"></div>
 <div id="motionError" role="alert"></div>
-<div class="motionActions"><button id="motionReset">Restore default</button><button id="motionCancel">Cancel</button><button id="motionSave">Save animation</button></div>
+<div class="motionActions"><button id="motionShare">Share…</button><button id="motionReset">Restore default</button><button id="motionCancel">Cancel</button><button id="motionSave">Save animation</button></div>
 </dialog>
 <div id="market" hidden></div>
 <div id="editor">
@@ -188,6 +203,8 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 <label>Stage<select id="stageName"></select></label></div>
 <div class="stageButtons"><button id="editStage">Edit animation</button><button id="newStage">Start blank</button></div>
 </div>
+<div class="stageSources"><div class="liveFields" id="stageSourceField" hidden><label>Animation<select id="stageSource"></select></label></div>
+<button id="browseStages">Browse stage animations ↗</button></div>
 <div class="sub"><strong id="stageInfo"></strong> · Applies to all sessions using this character at this stage.</div>
 </details>
 <div id="emptyOffice" hidden>

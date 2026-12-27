@@ -13,7 +13,7 @@ for(const id of ['codex','claude','team'])for(const state of ['work','done','err
 for(const mode of ['drift','black'])writeFileSync('dist/night-'+mode+'.gif',bytes(nightScene(mode)))
 // Explicit allowlist keeps personal configuration, dependencies and editor files out.
 const sdk=execFileSync('zip',['-q','-X','-','sdk/README.md','sdk/package.json','sdk/package-lock.json','sdk/tsconfig.json',
-  'sdk/src/index.ts','sdk/src/office.js','sdk/examples/office.ts','sdk/test/office.test.ts','sdk/src/protocol.js','sdk/src/registry.js','sdk/submit.mjs','sdk/from-pack.mjs','sdk/examples/card.json','sdk/examples/desk.ts','sdk/examples/tide.ts','sdk/examples/stats-face.js','sdk/test/feed.test.ts','sdk/test/registry.test.ts'])
+  'sdk/src/index.ts','sdk/src/office.js','sdk/examples/office.ts','sdk/test/office.test.ts','sdk/src/protocol.js','sdk/src/registry.js','sdk/src/stages.js','sdk/submit.mjs','sdk/from-pack.mjs','sdk/examples/card.json','sdk/examples/desk.ts','sdk/examples/tide.ts','sdk/examples/stats-face.js','sdk/test/feed.test.ts','sdk/test/registry.test.ts'])
 writeFileSync('dist/PixelDesk-SDK.zip',sdk)
 const {outputFiles:[code]}=await build({entryPoints:['site/show.js'],bundle:true,minify:true,write:false,platform:'browser',define:{SDK_ARCHIVE:JSON.stringify(sdk.toString('base64')),STUDIO_PAGE:JSON.stringify(read('dist/Studio.html'))}})
 const font='node_modules/@fontsource-variable/dm-sans/'

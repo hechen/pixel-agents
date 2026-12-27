@@ -1,8 +1,9 @@
 import {poses} from '../sdk/src/office.js'
 import {drawResident} from './office.js'
 
-const tasks=['thinking','tools','planning','reading','writing','editing','search','testing','building','git','terminal','waiting']
-export const stages=[...tasks,'working','done','error','idle']
+import {stages} from '../sdk/src/stages.js'
+export {stages}
+const tasks=stages.filter(stage=>!poses.includes(stage))
 export function stageFor({state,activity}){
  if(state==='work')return tasks.includes(activity)?activity:'working'
  return poses.includes(state)?state:'idle'

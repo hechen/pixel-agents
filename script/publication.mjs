@@ -1,10 +1,10 @@
 // The immutable event is the proposal. Never substitute a later issue body.
 import {isDeepStrictEqual as same} from 'node:util'
-import {parseRegistry} from '../sdk/src/registry.js'
+import {parseRegistry,catalogFile,schemaFor} from '../sdk/src/registry.js'
 import {checkEntry,proposedCatalog,readSubmission} from '../site/submission.js'
 
 export const project='hechen/pixel-desk'
-const registryPath='/contents/registry.json'
+const registryPath=p=>'/contents/'+catalogFile(schemaFor(p))
 const entry=(data,id)=>data.plugins.find(p=>p.id===id)
 
 export async function requireApproval(api,runId,ownerId){
@@ -25,10 +25,10 @@ function checkCatalog(data){
  for(const p of data.plugins)checkEntry(p)
  return data
 }
-async function currentRegistry(api){
- const file=await api(registryPath+'?ref=main')
+async function currentRegistry(api,p){
+ const file=await api(registryPath(p)+'?ref=main')
  if(file.type!=='file'||file.encoding!=='base64'||!file.sha)throw Error('Missing registry on main.')
- const data=checkCatalog(parseRegistry(Buffer.from(file.content,'base64').toString('utf8')))
+ const data=checkCatalog(parseRegistry(Buffer.from(file.content,'base64').toString('utf8'),schemaFor(p)))
  return {data,sha:file.sha}
 }
 export async function approvedJob({event,initial,api,runId,mode,publicRegistry}){
@@ -41,7 +41,7 @@ export async function approvedJob({event,initial,api,runId,mode,publicRegistry})
  const issuePath='/issues/'+issue.number
  if(mode==='finish'){
   if(!same(entry(await publicRegistry(p),p.id),p))throw Error('Published site does not contain the approved version.')
-  const {data}=await currentRegistry(api)
+  const {data}=await currentRegistry(api,p)
   if(!same(entry(data,p.id),p))throw Error('Catalog changed after publication.')
   const live=await api(issuePath)
   if(live.state==='closed')return p
@@ -52,7 +52,7 @@ export async function approvedJob({event,initial,api,runId,mode,publicRegistry})
  if(mode!=='publish')throw Error('Unknown job.')
  // Compare-and-swap the registry blob. Retry unrelated concurrent approvals.
  for(let attempt=0;attempt<4;attempt++){
-  const {data,sha}=await currentRegistry(api)
+  const {data,sha}=await currentRegistry(api,p)
   const now=entry(data,p.id)
   assertCurrent(issue,await api(issuePath))
   if(same(now,p))return p // Safe retry if Pages failed after the commit.
@@ -60,7 +60,7 @@ export async function approvedJob({event,initial,api,runId,mode,publicRegistry})
   const next=checkCatalog(proposedCatalog(p,data.plugins))
   const content=Buffer.from(JSON.stringify(next,null,2)+'\n').toString('base64')
   try{
-   await api(registryPath,{method:'PUT',body:{
+   await api(registryPath(p),{method:'PUT',body:{
     branch:'main',sha,content,message:'Publish '+p.id+' v'+p.version+' from issue #'+issue.number
    }})
    return p

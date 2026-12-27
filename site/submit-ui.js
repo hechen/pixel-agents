@@ -1,3 +1,4 @@
+import {isStage,stageTitle} from '../sdk/src/stages.js'
 import {decodePreview,prepareSubmission,proposedCatalog} from './submission.js'
 
 export function submissionUI(el,plugins,draw){
@@ -13,7 +14,7 @@ export function submissionUI(el,plugins,draw){
   el('previewInfo').hidden=reviewing
   el('reviewHeading').textContent=reviewing?'Review submission':'Plugin preview'
   el('reviewName').textContent=p?.name??'Preview unavailable'
-  el('reviewMeta').textContent=p?'@'+p.author+' · '+p.id+' · v'+p.version:''
+  el('reviewMeta').textContent=p?'@'+p.author+' · '+p.id+' · v'+p.version+(isStage(p)?' · Pixel Office · '+stageTitle(p.scene.stage):''):''
   el('reviewDescription').textContent=p?.description??'Ask the creator for a fresh link.'
   el('previewJSON').textContent=p?JSON.stringify(p,null,2):''
   draw(el('reviewCanvas'),p?.scene)

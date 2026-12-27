@@ -63,7 +63,7 @@
 <div hidden id="none">No matching plugins. <button class="text" id="reset">Clear filters</button></div>
 </section>
 <section class="maker" id="create"><div class="wrap">
-<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, build a character for Pixel Office, or show live data from a program on your Mac. Preview it here, then confirm your submission on GitHub. No fork or pull request needed.</p>
+<div><div class="eyebrow">Creator tools</div><h2>Make your own plugin.</h2><p>Draw an animation, share a Pixel Office stage, build a character, or show live data from a program on your Mac. Preview it here, then confirm your submission on GitHub. No fork or pull request needed.</p>
 <div class="buttons"><button class="button orange" id="make">Create plugin <svg><use href="#go"/></svg></button><button id="sdk" class="button">Download SDK ↓</button></div>
 <div class="resources"><button class="text" id="upload">Submit plugin JSON</button><input type="file" accept=".json" id="manifest" hidden><a href="https://github.com/hechen/pixel-desk/blob/main/CONTRIBUTING.md">Submission guide ↗</a><a href="https://github.com/hechen/pixel-desk/blob/main/AGENT_SETUP.md">Build with AI ↗</a></div><p id="fileError" role="alert" hidden></p></div>
 <div class="mini"><canvas width="520" height="160" id="office" aria-label="Two Pixel Office characters at work"></canvas><div>Pixel Office <span>4 poses · 13 × 13 px</span></div></div>
@@ -97,7 +97,8 @@
 <div class="top">Create a plugin<button data-close aria-label="Close creator">×</button></div>
 <form class="inside" id="builder">
 <div class="screen"><canvas width="520" height="160" id="draft" aria-label="Plugin preview"></canvas></div>
-<label>Plugin type<select name="type"><option value="card">Text card</option><option value="frames">Animation</option><option value="character">Pixel Office character</option><option value="feed">Local feed</option></select></label>
+<label>Plugin type<select name="type"><option value="card">Text card</option><option value="frames">Animation</option><option value="character">Pixel Office character</option><option value="stage">Pixel Office stage animation</option><option value="feed">Local feed</option></select></label>
+<label id="targetStage" hidden>Session stage<select name="stage"></select></label>
 <div class="pair"><label>Plugin name<input required maxlength="34" name="name" placeholder="Reading break"></label><label>GitHub username<input required maxlength="39" name="author" placeholder="Your login"></label></div>
 <label>Description<input required maxlength="144" name="description" placeholder="What will people see?"></label>
 <div id="lines"><div class="pair"><label>Top row<input name="label" value="READING" maxlength="13"></label><label>Bottom row<input name="value" value="ONE CHAPTER" maxlength="13"></label></div>

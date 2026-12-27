@@ -11,6 +11,7 @@ const other={...card,id:'another',author:'another'}
 const catalog=(...plugins)=>({schema:1,plugins})
 
 async function fixture(plugin=card,initial=catalog()){
+ const pathForCatalog=initial.schema===2?'/contents/registry-v2.json':'/contents/registry.json'
  const {body}=await prepareSubmission(plugin,initial.plugins)
  const issue={number:42,id:100,title:'[Plugin] '+plugin.id,state:'open',user:{login:'tester',id:50},body}
  const event={action:'opened',repository:{full_name:project,owner},issue}
@@ -19,11 +20,11 @@ async function fixture(plugin=card,initial=catalog()){
   if(method==='GET'){
    if(path==='/actions/runs/7654/approvals')return state.history
    if(path==='/issues/42')return state.live
-   if(path==='/contents/registry.json?ref=main')
+   if(path===pathForCatalog+'?ref=main')
     return {type:'file',encoding:'base64',sha:state.sha,content:Buffer.from(JSON.stringify(state.main)).toString('base64')}
   }
   state.writes.push(method+' '+path)
-  if(method==='PUT'&&path==='/contents/registry.json'){
+  if(method==='PUT'&&path===pathForCatalog){
    assert.equal(body.branch,'main')
    assert.equal(body.sha,state.sha)
    if(state.conflict){
@@ -118,4 +119,22 @@ test('later changes to main or the issue prevent automatic closure',async()=>{
  state.live.body+=' edited'
  await assert.rejects(finish(),/changed or closed/)
  assert.equal(state.live.state,'open')
+})
+
+test('approved stage writes only v2 and waits for the matching Pages listing',async()=>{
+ const stage={...card,id:'stage-hop',scene:{type:'stage',stage:'done',frames:['n'.repeat(320)],delay:120}}
+ const {state,publish,finish}=await fixture(stage,{schema:2,plugins:[]})
+ state.history=[]
+ await assert.rejects(publish(),/approval/)
+ assert.deepEqual(state.writes,[])
+ state.history=[approval]
+ await publish()
+ await publish()
+ assert.deepEqual(state.main,{schema:2,plugins:[stage]})
+ await assert.rejects(finish(),/site/)
+ assert.equal(state.live.state,'open')
+ state.site=state.main
+ await finish()
+ await finish()
+ assert.deepEqual(state.writes,['PUT /contents/registry-v2.json','PATCH /issues/42'])
 })

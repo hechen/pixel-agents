@@ -571,3 +571,87 @@ test('stage overrides persist only art and timing, leaving labels and rotation l
  assert.throws(()=>decodeStage(JSON.stringify({delay:120,pixels:btoa('x'.repeat(320))})))
  assert.throws(()=>decodeStage(JSON.stringify({delay:0,pixels:JSON.parse(saved).pixels})))
 })
+
+import {checkStage,stageScene,stageArt} from './sdk/src/stages.js'
+import {stagePreview} from './art/market-stage.js'
+import {encodeData,decodeData} from './site/submission.js'
+import {parseRegistry,checkChanges} from './sdk/src/registry.js'
+
+const stageCatalog=(...plugins)=>({schema:2,plugins})
+const hop={...entry,id:'stage-hop',scene:{type:'stage',stage:'done',delay:120,frames:['n'.repeat(320)]}}
+test('48 frames with every swatch survive sharing, review, installation and clock rendering',async()=>{
+ let seed=1
+ const frames=Array.from({length:48},()=>{
+  const f=blank()
+  for(let y=0;y<16;y++)for(let x=0;x<20;x++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   f[y*52+x]=(seed>>>16)%24
+  }
+  return f
+ })
+ const clip=pack(frames,1500)
+ const scene=stageScene('testing',{...clip,project:'private',nickname:'private'})
+ const code=await encodeData(scene)
+ assert.ok(code.length<=24000)
+ assert.deepEqual(stageArt(await decodeData(code)),clip)
+ assert.equal(new Set(scene.frames.join('')).size,24)
+ assert.ok(bytes(stagePreview(scene)).length<=44970)
+ const p=manifest({...authoring,type:'stage',stage:'testing'},serialize(clip),registry)
+ assert.deepEqual(p.scene,scene)
+ const draft=await prepareSubmission(p,registry)
+ assert.equal(draft.prefilled,false)
+ assert.ok(!draft.body.includes('private'))
+ const result=await readSubmission(issueFor(draft.body,p.author),registry)
+ assert.deepEqual(result.catalog,stageCatalog(p))
+ await assert.rejects(readSubmission(issueFor(draft.body,'someone-else'),registry),/author/)
+ const store=library({getItem(){},setItem(){}},2)
+ store.refresh(result.catalog)
+ store.install(p.id)
+ assert.deepEqual(stageArt(store.installed[0].scene),clip)
+ frames[0][20]=17
+ assert.deepEqual(stageScene('testing',clip),scene)
+ assert.throws(()=>manifest({...authoring,type:'stage',stage:'testing'},serialize(clip),registry),/32 columns/)
+})
+test('stage validation rejects invalid activity, dimensions, palette, timing and unrelated fields',()=>{
+ for(const stage of stages)checkStage({...hop.scene,stage})
+ for(const change of [{stage:'unknown'},{delay:55},{delay:155},{delay:1510},{frames:[]},
+  {frames:['0'.repeat(320)]},{frames:['1'.repeat(319)]},{frames:['1'.repeat(321)]},
+  {frames:['o'.repeat(320)]},{frames:Array(49).fill(hop.scene.frames[0])},{nickname:'private'}]){
+  assert.throws(()=>checkStage({...hop.scene,...change}))
+ }
+ const invalid=blank();invalid[0]=24
+ assert.throws(()=>stageScene('tools',pack([blank()],120)))
+ assert.throws(()=>stageScene('tools',{frames:[invalid],delay:120}))
+ assert.throws(()=>parseRegistry(JSON.stringify(stageCatalog(entry)),2))
+ assert.throws(()=>parseRegistry(JSON.stringify(directory(hop))))
+ assert.throws(()=>parseRegistry(JSON.stringify(stageCatalog({...hop,id:'ordinary'})),2))
+ const drift={...hop,version:2,scene:{...hop.scene,stage:'tools'}}
+ assert.throws(()=>checkChanges(stageCatalog(hop),stageCatalog(drift)),/Stage changed/)
+})
+test('stage downloads, version pins and removals are isolated from v1 and use trusted catalog URLs',async()=>{
+ const raw=readFileSync('registry-v2.json','utf8')
+ for(const fallback of [false,true]){
+  const loaded=await downloadRegistry(async url=>{
+   assert.equal(url,(fallback?registryURL:contentsURL).replace('registry.json','registry-v2.json'))
+   return new Response(raw)
+  },fallback,2)
+  for(const p of loaded.plugins)assert.ok(bytes(stagePreview(p.scene)).length)
+ }
+ const data=new Map()
+ const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}
+ const v1=library(storage),v2=library(storage,2,stageCatalog(hop))
+ v1.refresh(directory(entry));v1.install(entry.id)
+ v2.install(hop.id)
+ v2.refresh(stageCatalog({...hop,version:2}))
+ assert.equal(library(storage,2).installed[0].version,1)
+ v2.install(hop.id)
+ assert.equal(library(storage,2).installed[0].version,2)
+ v2.refresh(stageCatalog())
+ assert.equal(library(storage,2,stageCatalog(hop)).listings.length,0)
+ v2.refresh(stageCatalog({...hop,version:3,scene:{...hop.scene,stage:'thinking'}}))
+ assert.throws(()=>v2.install(hop.id),/Stage changed/)
+ assert.equal(library(storage,2).installed[0].version,2)
+ v2.remove(hop.id)
+ assert.deepEqual(library(storage,2).installed,[])
+ assert.deepEqual(library(storage).installed,[entry])
+})

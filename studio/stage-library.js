@@ -1,11 +1,13 @@
-import {stages} from '../art/session-motion.js'
+import {stages,stageTitle,isStage,stageArt} from '../sdk/src/stages.js'
+import {stagePreview} from '../art/market-stage.js'
+import {matrix} from './market.js'
 import {stageClip} from '../art/sessions.js'
 import {blank,pack} from '../art/packs.js'
 import {colors} from '../art/frames.js'
 
 const el=id=>document.getElementById(id)
 const key=(person,stage)=>'office-motion-v1/'+person.id+'/'+stage
-export const stageTitle=stage=>stage==='git'?'Git':stage[0].toUpperCase()+stage.slice(1)
+export {stageTitle}
 
 // Only the editable columns are stored. No session IDs, names or activity logs.
 export function encodeStage(clip){
@@ -44,7 +46,20 @@ export function drawSprite(canvas,clip,time){
 
 export function stageLibrary({editStage,changed,note}){
  const library=el('stageLibrary'),cast=el('stageMember'),menu=el('stageName')
- let members=[],sample
+ let members=[],sample,installed=[],initialized=false
+ const source=el('stageSource'),bindingKey='office-stage-sources-v1'
+ let choices=new Map()
+ try{choices=new Map(JSON.parse(localStorage.getItem(bindingKey)??'[]'))}catch{}
+ function bind(person,stage,plugin){
+   const id=key(person,stage),next=new Map(choices)
+   if(plugin)next.set(id,plugin.id)
+   else next.delete(id)
+   if(choices.get(id)===next.get(id))return
+   localStorage.setItem(bindingKey,JSON.stringify([...next]))
+   choices=next
+   cache.delete(id)
+ }
+ const assigned=(id,stage)=>installed.find(p=>p.id===choices.get(id)&&p.scene.stage===stage)
  const member=()=>members[cast.selectedIndex]
  const cache=new Map()
  function lookup(person,stage){
@@ -55,35 +70,55 @@ export function stageLibrary({editStage,changed,note}){
        const text=localStorage.getItem(id)
        if(text)clip=decodeStage(text)
      }catch{note('Could not load a saved animation. Using the default.',true)}
-     cache.set(id,{clip:clip??stageClip(person,stage),custom:!!clip})
+     const plugin=assigned(id,stage)
+     cache.set(id,{clip:plugin?stageArt(plugin.scene):clip??stageClip(person,stage),custom:!!clip,plugin})
    }
    return cache.get(id)
  }
  function show(){
-   const {clip,custom}=lookup(member(),menu.value)
+   const {clip,custom,plugin}=lookup(member(),menu.value)
+   const available=installed.filter(p=>p.scene.stage===menu.value)
+   el('stageSourceField').hidden=!available.length
+   source.replaceChildren(new Option(custom?'My custom animation':'Default',''),
+     ...available.map(p=>new Option(p.name+' · @'+p.author,p.id)))
+   source.value=plugin?.id??''
+   el('editStage').textContent=plugin?'Edit a copy':'Edit animation'
    sample=clip
    drawSprite(el('stageSample'),sample,0)
-   el('stageInfo').textContent=(custom?'Custom':'Default')+' · '+clip.frames.length+(clip.frames.length===1?' frame':' frames')
+   el('stageInfo').textContent=(plugin?.name??(custom?'Custom':'Default'))+' · '+clip.frames.length+(clip.frames.length===1?' frame':' frames')
  }
  function list(){
    const previous=menu.value
    menu.replaceChildren(...stages.map(stage=>{
      let custom=false
      try{custom=!!localStorage.getItem(key(member(),stage))}catch{}
-     return new Option(stageTitle(stage)+(custom?' · Custom':''),stage)
+     const plugin=assigned(key(member(),stage),stage)
+     return new Option(stageTitle(stage)+(plugin?' · Installed':custom?' · Custom':''),stage)
    }))
    if(previous)menu.value=previous
    show()
+ }
+ source.onchange=()=>{
+   try{
+     bind(member(),menu.value,installed.find(p=>p.id===source.value))
+     list();changed()
+   }catch{show();note('Could not save your animation choice.',true)}
  }
  cast.onchange=list
  menu.onchange=show
  function open(fresh,agent='codex'){
    const person=member(),stage=menu.value,id=key(person,stage)
-   const {clip,custom}=lookup(person,stage)
-   editStage({person,stage,custom,agent,clip:fresh?pack([blank()],120):structuredClone(clip),
+   const {clip,custom,plugin}=lookup(person,stage)
+   editStage({person,stage,custom,agent,plugin,clip:fresh?pack([blank()],120):structuredClone(clip),
      save(value){
+       const previous=localStorage.getItem(id)
        if(value)localStorage.setItem(id,encodeStage(value))
        else localStorage.removeItem(id)
+       try{bind(person,stage,null)}catch(e){
+         if(previous===null)localStorage.removeItem(id)
+         else localStorage.setItem(id,previous)
+         throw e
+       }
        cache.delete(id)
        list();changed()
      }
@@ -93,6 +128,51 @@ export function stageLibrary({editStage,changed,note}){
  el('newStage').onclick=()=>open(true)
  return {
    get:(person,stage)=>lookup(person,stage).clip,
+   setInstalled(items){
+     const next=items.filter(isStage)
+     if(initialized&&next.length===installed.length&&next.every((p,i)=>p===installed[i]))return false
+     initialized=true
+     const used=new Set(choices.values())
+     const refresh=[...installed,...next].some(p=>used.has(p.id)&&!(installed.includes(p)&&next.includes(p)))
+     installed=next
+     const before=choices.size
+     for(const [id,selection] of choices)if(!next.some(p=>p.id===selection))choices.delete(id)
+     if(choices.size!==before)try{localStorage.setItem(bindingKey,JSON.stringify([...choices]))}catch{note('Could not save animation choices.',true)}
+     cache.clear();list()
+     return refresh
+   },
+   apply(item,done){
+     const dialog=el('applyStage'),picker=el('applyMember'),{stage}=item.scene
+     const preview=stagePreview(item.scene)
+     el('applyTitle').textContent=item.name+' · '+stageTitle(stage)
+     el('applyCredit').textContent='Installed · @'+item.author+' · v'+item.version
+     el('applyError').textContent=''
+     picker.replaceChildren(...[...cast.options].map(o=>new Option(o.text,o.value)))
+     picker.value=cast.value
+     picker.onchange=()=>{
+       const person=members.find(m=>m.id===picker.value)
+       const {custom,plugin}=lookup(person,stage)
+       const previous=plugin?.name??(custom?'your custom animation':'the default animation')
+       el('applyHint').textContent=plugin===item?'Already in use for this character.':
+         'Switch to Pixel Office → Sessions and show '+item.name+' when '+person.name+' reaches '+stageTitle(stage)+'. You can switch back to '+previous+' in Stage animations.'
+       el('applyConfirm').textContent='Apply to '+person.name
+     }
+     picker.onchange()
+     el('applyCancel').onclick=()=>dialog.close()
+     el('applyConfirm').onclick=()=>{
+       const person=members.find(m=>m.id===picker.value)
+       if(!person||!installed.includes(item)){el('applyError').textContent='Selection unavailable. Reopen the listing.';return}
+       try{bind(person,stage,item)}catch{el('applyError').textContent='Could not save this selection.';return}
+       cast.value=person.id;menu.value=stage;list();library.open=true
+       dialog.close();done()
+     }
+     const draw=i=>matrix(el('applyPreview'),preview.frames[i%preview.frames.length])
+     draw(0)
+     let i=0
+     const timer=matchMedia('(prefers-reduced-motion: reduce)').matches?null:setInterval(()=>draw(++i),preview.delay)
+     dialog.onclose=()=>clearInterval(timer)
+     dialog.showModal()
+   },
    install(options){
      const previous=cast.value
      members=options

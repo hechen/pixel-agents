@@ -1,3 +1,5 @@
+import stageDefaults from '../registry-v2.json'
+import {isStage} from '../sdk/src/stages.js'
 import {frameControls,frameEditor,palette} from './frame-editor.js'
 import {stageEditor} from './stage-editor.js'
 import {nightControls} from './night.js'
@@ -21,7 +23,7 @@ let tab='agents',id='team',state='work',tick=0,auto=false,playing=!reduced,accen
 const label=()=>el('label').value.trim()||undefined
 const ctx=el('panel').getContext('2d')
 let busy=false
-const editStage=stageEditor(note)
+const editStage=stageEditor(note,bridge,(clip,name)=>act('export',clip,name))
 const painter=frameEditor({
  controls:frameControls(),canvas:el('panel'),width:52,position:()=>tick,
  active:()=>tab==='paint'&&!document.querySelector('dialog[open]'),
@@ -243,6 +245,14 @@ const builtins=marketplace(el('market'),{
  queue:queueScene
 })
 function openPlugin(item,clip,side){
+ if(isStage(item)){
+   desks.applyStage(item,()=>{
+     switchTab('agents')
+     el('stageLibrary').scrollIntoView({block:'nearest'})
+     note(item.name+' applied in Pixel Office.')
+   })
+   return
+ }
  if(side===0||side===1){
    desks.choose(item,side)
    switchTab('agents')
@@ -265,7 +275,7 @@ function openPlugin(item,clip,side){
  }
 }
 const showCommunity=community(el('market'),{
- builtins,queue:queueScene,mac:!!bridge,open:openPlugin,onInstalled:items=>{
+ builtins,stageDefaults,queue:queueScene,mac:!!bridge,open:openPlugin,onInstalled:items=>{
    desks.install(items)
    const enabled=items.some(isStats)
    hasStats=enabled
@@ -281,6 +291,10 @@ window.reviewPlugin=id=>{
  if(typeof id!=='string'||!/^[a-z][a-z0-9-]{2,47}$/.test(id))return
  switchTab('market')
  showCommunity.review(id)
+}
+el('browseStages').onclick=()=>{
+ switchTab('market')
+ showCommunity.stages()
 }
 el('findCast').onclick=()=>{
  switchTab('market')
@@ -427,7 +441,16 @@ if(bridge){
  else note('Open the Mac app to send animations or follow live sessions.')
 }
 
-if(!bridge)window.openFace=key=>{
+if(!bridge)window.openFace=(key,stage)=>{
+ if(key==='stages'){
+   switchTab('agents')
+   el('showSessions').click()
+   el('stageLibrary').open=true
+   el('stageName').value=stage
+   el('stageName').onchange()
+   el('stageLibrary').scrollIntoView({block:'nearest'})
+   return
+ }
  if(isLive(key)){switchTab(key);return}
  if(Object.hasOwn(plugins,key)){navigate(key);return}
  const item=[...catalog,...effects].find(x=>x.id===key)

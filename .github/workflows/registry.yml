@@ -24,8 +24,12 @@ jobs:
         run: |
           set -eu
           test -f registry.json && test ! -L registry.json
+          test -f registry-v2.json && test ! -L registry-v2.json
           mkdir "$RUNNER_TEMP/base"
           git archive HEAD^1 sdk registry.json | tar -x -C "$RUNNER_TEMP/base"
+          if git show HEAD^1:registry-v2.json > "$RUNNER_TEMP/base/registry-v2.json"; then
+            node "$RUNNER_TEMP/base/sdk/submit.mjs" check registry-v2.json "$RUNNER_TEMP/base/registry-v2.json"
+          fi
           node "$RUNNER_TEMP/base/sdk/submit.mjs" check registry.json "$RUNNER_TEMP/base/registry.json"
       - name: Check published catalog and SDK
         if: github.event_name == 'push'
