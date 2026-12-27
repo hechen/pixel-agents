@@ -1,11 +1,17 @@
+import {stageLibrary,drawSprite,stageTitle} from './stage-library.js'
+import {stageFor} from '../art/session-motion.js'
 import {crew,defaultMember,sessionFace,sessionName,cleanName} from '../art/sessions.js'
 import {colors} from '../art/frames.js'
 import {poses} from '../sdk/src/office.js'
 
 const el=id=>document.getElementById(id)
 const storageKey='office-session-settings-v1'
-export function sessionList({notify,redraw,note,bridge}){
+export function sessionList({notify,redraw,note,bridge,editStage}){
  let automatic=false,rows=[],focus='',pin='',options=crew,cache
+ const library=stageLibrary({editStage,note,changed(){
+   cache=null;notify();sync();redraw()
+ }})
+ library.install(options)
  let preferences=new Map()
  try{preferences=new Map(JSON.parse(localStorage.getItem(storageKey)??'[]'))}catch{}
  const character=s=>options.find(m=>m.id===preferences.get(s.id)?.member)??defaultMember(s)
@@ -24,13 +30,13 @@ export function sessionList({notify,redraw,note,bridge}){
    const member=character(s),name=preferences.get(s.id)?.nickname
    const stamp=[s.id,s.slot,s.state,s.activity,name,index,count].join('|')
    if(cache?.stamp!==stamp||cache.member!==member)
-     cache={stamp,member,clip:sessionFace(s,member,name,index,count)}
+     cache={stamp,member,clip:sessionFace(s,member,name,index,count,library.get(member,stageFor(s)))}
    return cache.clip
  }
  function create(s){
    const row=document.createElement('div')
    row.className='sessionRow'
-   row.innerHTML='<canvas width="13" height="13" aria-hidden="true"></canvas><div class="sessionInfo"><div><strong></strong> · <span></span></div><bdi hidden></bdi><button class="openThread" hidden>Open in Codex ↗</button></div><input placeholder="Nickname" maxlength="8" autocomplete="off" spellcheck="false"><select></select><button>Pin</button>'
+   row.innerHTML='<button class="motionLink"><canvas width="20" height="16" aria-hidden="true"></canvas></button><div class="sessionInfo"><div><strong></strong> · <span></span></div><bdi hidden></bdi><button class="openThread" hidden>Open in Codex ↗</button></div><input placeholder="Nickname" maxlength="8" autocomplete="off" spellcheck="false"><select></select><button>Pin</button>'
    const input=row.querySelector('input'),menu=row.querySelector('select'),pinButton=row.lastElementChild
    const open=row.querySelector('.openThread')
    open.onclick=async()=>{
@@ -63,6 +69,13 @@ export function sessionList({notify,redraw,note,bridge}){
  }
  el('emptyCast').querySelectorAll('canvas').forEach((canvas,i)=>drawFace(canvas,crew[i],'idle'))
  const nodes=new Map()
+ const visible=new Set()
+ const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+     if(entry.isIntersecting)visible.add(entry.target)
+     else visible.delete(entry.target)
+   }
+ })
  function sync(){
    el('emptyOffice').hidden=!!rows.length
    el('sessionBar').hidden=!rows.length
@@ -74,10 +87,10 @@ export function sessionList({notify,redraw,note,bridge}){
    el('sessionMode').textContent=pin?'Pinned · '+title(rows.find(s=>s.id===pin)):live().length>1?'Rotating every 5s':live().length?'Live':'At rest'
    el('sessionMode').disabled=!pin
    if(pin)el('sessionMode').textContent+=' · Unpin'
-   for(const [id,row] of nodes)if(!rows.some(s=>s.id===id)){row.remove();nodes.delete(id)}
+   for(const [id,row] of nodes)if(!rows.some(s=>s.id===id)){observer.unobserve(row);visible.delete(row);row.remove();nodes.delete(id)}
    for(const s of rows){
      let row=nodes.get(s.id)
-     if(!row){row=create(s);nodes.set(s.id,row);el('sessionRows').append(row)}
+     if(!row){row=create(s);nodes.set(s.id,row);el('sessionRows').append(row);observer.observe(row)}
      const name=sessionName(s),menu=row.querySelector('select'),button=row.lastElementChild
      if(row.source!==options){
        menu.replaceChildren(...options.map(m=>new Option(m.name+(m.author?' · @'+m.author:''),m.id)))
@@ -97,7 +110,15 @@ export function sessionList({notify,redraw,note,bridge}){
      button.textContent=pin===s.id?'Unpin':'Pin'
      button.setAttribute('aria-label',button.textContent+' '+name)
      button.setAttribute('aria-pressed',String(pin===s.id))
-     drawFace(row.querySelector('canvas'),person,s.activity==='waiting'?'idle':s.state)
+     const stage=stageFor(s),link=row.querySelector('.motionLink')
+     link.title='Edit '+person.name+' · '+stageTitle(stage)
+     link.setAttribute('aria-label',link.title)
+     link.onclick=()=>library.edit(person,stage,s.agent)
+     const clip=library.get(person,stage)
+     if(row.clip!==clip){
+       row.clip=clip
+       drawSprite(link.firstChild,clip,0)
+     }
    }
  }
  el('sessionMode').onclick=()=>{pin='';notify();sync()}
@@ -106,7 +127,15 @@ export function sessionList({notify,redraw,note,bridge}){
    get pin(){return pin},
    get active(){return live().length>0},
    get label(){const s=selected();return title(s)+' · '+s.activity},
-   setOptions(members){options=[...crew,...members.slice(2)];cache=null;sync()},
+   setOptions(members){
+     const next=[...crew,...members.slice(2)]
+     if(next.length===options.length&&next.every((m,i)=>m===options[i]))return
+     options=next;library.install(options);cache=null;sync()
+   },
+   animate(time){
+     library.animate(time)
+     for(const row of visible)drawSprite(row.querySelector('canvas'),row.clip,time)
+   },
    receive(d){
      automatic=!!d.automatic
      rows=d.automatic?d.sessions??[]:[]

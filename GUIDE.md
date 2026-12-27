@@ -62,6 +62,15 @@ Choose **Agents → Pixel Office → Sessions** with **Automatic status** on. Se
 
 Sessions rotate every five seconds. Completions and errors can interrupt for three seconds. **Pin** keeps one session visible while it is active. During rest the rotation continues and a pinned session takes priority again when it wakes. Resting rows expire ten minutes after their last event. Pins last for the current monitoring session. The last 256 nickname and character choices are stored on this Mac using salted session identifiers. Nicknames are visible on the clock and can appear in exported artwork.
 
+**Customize a stage.** In **Agents → Pixel Office → Sessions**, click a character in a session row to edit its current activity. You can also open **Stage animations** and pick a character and stage without running a session. Try **Thinking** for a thought bubble, **Tools** for a wrench or **Done** for a celebration.
+
+1. Choose **Edit animation** to change the existing frames or **Start blank** to draw your own.
+2. Draw on the 20 × 16 grid and right-click to erase. Use **Duplicate** to copy a frame, move a few pixels, then choose **Play**. The sample shows where the clock adds the session name, activity and rotation dots.
+3. Choose **Save animation**. All sessions using that character at that stage get the new animation on this Mac. Choose different characters to give two sessions different animations. **Cancel** leaves your saved animation unchanged.
+4. To revert one stage, choose **Edit animation → Restore default → Save default**.
+
+These edits stay separate from your regular Pixel editor draft and marketplace character sheets. Idle animations appear in resting rows on the Mac. Resting sessions stay out of the clock rotation.
+
 Choose **Two desks** for the original layout. The character on the left follows Codex. The right desk follows Claude Code. Each desk aggregates local sessions, with working sessions taking priority on that desk. A finished or failed turn stays visible for eight seconds. When both desks are idle, a running playlist or live display resumes. Without a playlist, the characters sleep. Quiet hours still take priority. Choose **Classic** for the original agent animations. Changing a character or style updates the automatic display. The activity selectors only override previews, exports and copied frames.
 
 Select **Find characters** to browse the marketplace. Install Sprig, then choose **Use for Codex** or **Use for Claude**. You can also choose an installed character from either desk. Removing one restores the default on affected desks. Clear the marketplace search to see other plugins.

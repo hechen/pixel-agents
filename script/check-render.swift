@@ -39,6 +39,29 @@ import WebKit
     search('messages')
     key(el('find'),'Enter')
     check(el('first').value==='DRAFT','Draft changed during navigation')
+    document.querySelector('#library [data-go=agents]').click()
+    el('officeMode').click()
+    el('showSessions').click()
+    el('stageLibrary').open=true
+    const render=(activity,slot=1)=>window.renderOffice('work','idle',{
+      id:'a'.repeat(24),state:'work',agent:'codex',slot,activity
+    },0,1)
+    const thinking=render('thinking'),tools=render('tools'),other=render('thinking',2)
+    const draft=localStorage.getItem('draft')
+    el('editStage').click()
+    check(el('stageEditor').open,'No stage editor')
+    el('motion-del').click()
+    el('motionCancel').click()
+    check(render('thinking')===thinking,'Cancel changed the session')
+    el('editStage').click()
+    el('motion-del').click()
+    el('motionSave').click()
+    check(render('thinking')!==thinking && render('tools')===tools &&
+      render('thinking',2)===other,'Wrong stage or character changed')
+    el('editStage').click()
+    el('motionReset').click()
+    el('motionSave').click()
+    check(render('thinking')===thinking && localStorage.getItem('draft')===draft,'Stage reset failed')
     const frames = []
     for(const settings of [{kind:'world',id:'SEA',other:'SHA',view:'pair'},
       {kind:'weather',id:'SEA',unit:'F',view:'temp'},

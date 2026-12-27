@@ -150,7 +150,7 @@ main{grid-template-columns:58px minmax(0,1fr)}
  .sessionInfo{grid-column:2/4}
  .sessionRow input{grid-column:1/3;grid-row:2}
  .sessionRow select{grid-column:3/5;grid-row:2}
- .sessionRow>button{grid-column:4;grid-row:1}
+ .sessionRow>button:last-child{grid-column:4;grid-row:1}
 }
 @container(max-width:480px){
  #agentModes{justify-content:space-between}
@@ -234,8 +234,8 @@ footer label{font-size:13px}
 #playlist #emptyList{margin-bottom:16px}
 #message .row{gap:14px}
 #message small{float:none;margin-left:6px}
-#ink,#inks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:min(100%,380px)}
-#ink button,#inks button{width:100%;height:auto;aspect-ratio:1;min-height:0}
+.ink,#inks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:min(100%,380px)}
+.ink button,#inks button{width:100%;height:auto;aspect-ratio:1;min-height:0}
 .actions .savePack{background:white;border:1px solid var(--edge);padding:0 7px;color:var(--ink)}
 @media(max-height:600px){
  #nightSettings{padding:14px 18px}
@@ -288,9 +288,35 @@ footer label{font-size:13px}
  #agentModes [role=group] button[aria-pressed=true],.registryTools [role=group] button[aria-pressed=true]{background:#505256;color:#fff}
  input,select,#message input,#message select,#effects select,#playlist select,.liveFields select,.liveFields input,#plugins input,.sessionRow input,.sessionRow select,.registryTools input,.filters select,.communityTitle select,.scene input:focus,#sceneList .scene input:focus{background-color:var(--control);color:var(--ink);border-color:var(--line)}
  input::placeholder{color:#b3b3b5}
- #ink button,#inks button{border-color:#ffffff30}
- #ink button[aria-pressed=true],#inks button[aria-pressed=true]{outline-color:var(--ink)}
+ .ink button,#inks button{border-color:#ffffff30}
+ .ink button[aria-pressed=true],#inks button[aria-pressed=true]{outline-color:var(--ink)}
  :is(button,summary,input,select):focus-visible{outline-color:#74b7ff}
  #chooser::backdrop,#nightSettings::backdrop,#confirmRemoval::backdrop{background:#0007}
  @container(max-width:510px){#sceneList .scene input{background:var(--control)}}
 }
+
+#stageLibrary{margin:0 0 13px;padding:11px 13px;border:1px solid var(--edge);border-radius:11px}
+#stageLibrary summary{font-size:13px;color:var(--ink)}
+.stagePick,.stageButtons,.motionActions,.motionWorkspace{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.stagePick{margin:12px 0 9px;gap:12px}
+.stagePick .liveFields{min-width:min(220px,100%)}
+.stagePick label{min-width:0}
+#stageSample{width:80px;image-rendering:pixelated;border-radius:6px;box-shadow:0 0 0 4px black;margin:4px}
+#editStage,#motionSave{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+#editStage:hover,#motionSave:hover{filter:brightness(.92)}
+.sessionRow .motionLink{background:black;line-height:0;padding:0;border:0;grid-column:1;grid-row:1;min-width:0}
+.sessionRow .motionLink:hover{outline:2px solid var(--accent)}
+.sessionRow .motionLink canvas{width:100%;padding:2px}
+#stageEditor{width:min(690px,96vw);max-height:94vh;overflow:auto;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:17px;padding:clamp(13px,3vw,24px);box-shadow:0 18px 55px #0003}
+#stageEditor::backdrop{background:#12131273}
+#motionTitle{font-size:19px;letter-spacing:-.4px;overflow-wrap:anywhere;margin-bottom:5px}
+.motionWorkspace{margin:16px 0;gap:18px;justify-content:center}
+#motionGrid,#motionPreview{display:block;border-radius:8px;background:#101110;border:0;box-shadow:0 0 0 5px #101110}
+#motionGrid{width:min(100%,300px,42vh);margin:5px}
+.motionMonitor{flex:1 1 210px;min-width:0;margin:5px}
+#motionPreview{width:100%;margin-bottom:15px}
+#motionControls .timeline canvas{width:40px}
+#motionError{color:var(--accent);font-size:13px}
+.motionActions{margin-top:15px;padding-top:14px;justify-content:flex-end;border-top:1px solid var(--edge)}
+#motionReset{margin-right:auto}
+@media(max-width:585px){.motionMonitor{flex-basis:100%;display:flex;align-items:center;gap:12px}#motionPreview{width:65%;margin:0}.motionMonitor .sub{display:none}}

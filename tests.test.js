@@ -528,3 +528,46 @@ test('Night display uses a dark frame or a moving low-light GIF within the clock
  for(let i=0;i<832;i++)assert.ok(drift.frames.some(f=>f[i]===0))
  assert.throws(()=>nightScene('unknown'))
 })
+
+import {stages,stageFor} from './art/session-motion.js'
+import {stageClip} from './art/sessions.js'
+import {encodeStage,decodeStage} from './studio/stage-library.js'
+
+test('each session stage moves and reads differently before any labels are added',()=>{
+ assert.equal(stages.length,16)
+ for(const member of [crew[0],crew[1],{...crew[0],id:'office-test'}]){
+   const loops=new Set()
+   for(const activity of stages){
+     const state=['done','error','idle'].includes(activity)?activity:'work'
+     assert.equal(stageFor({state,activity}),activity)
+     const art=stageClip(member,activity)
+     assert(art.frames.some(f=>f.some((v,i)=>v!==art.frames[0][i])),activity)
+     assert(art.frames.every(f=>f.every((v,i)=>i%52<20||v===0)))
+     loops.add(Buffer.from(bytes(art)).toString('base64'))
+     const output=sessionFace({agent:'claude',slot:4,state,activity},member,'',15,16)
+     assert(bytes(output).length<=44970)
+   }
+   assert.equal(loops.size,stages.length)
+ }
+ assert.equal(stageFor({state:'work',activity:'private data'}),'working')
+ assert.equal(stageFor({state:'done',activity:'tools'}),'done')
+})
+test('stage overrides persist only art and timing, leaving labels and rotation live',()=>{
+ const art=pack(Array.from({length:48},(_,i)=>blank().fill(i%24)),230)
+ const saved=encodeStage(art),loaded=decodeStage(saved)
+ assert.equal(loaded.delay,230)
+ assert.equal(loaded.frames.length,48)
+ assert.equal(encodeStage(loaded),saved)
+ const s={agent:'claude',slot:2,state:'work',activity:'thinking'}
+ const custom=sessionFace(s,crew[1],'NOVA',3,5,loaded)
+ const expected=sessionFace(s,crew[1],'NOVA',3,5)
+ assert.equal(custom.delay,230)
+ for(const [n,frame] of custom.frames.entries()){
+   assert(frame.every((v,i)=>v===(i%52<20?n%24:expected.frames[0][i])))
+   assert(loaded.frames[n].every((v,i)=>v===(i%52<20?n%24:0)))
+ }
+ assert(bytes(custom).length<=44970)
+ assert.throws(()=>decodeStage(JSON.stringify({delay:120,pixels:'AAA='})))
+ assert.throws(()=>decodeStage(JSON.stringify({delay:120,pixels:btoa('x'.repeat(320))})))
+ assert.throws(()=>decodeStage(JSON.stringify({delay:0,pixels:JSON.parse(saved).pixels})))
+})

@@ -3,11 +3,16 @@ import {blank,pack,sequence} from './packs.js'
 
 // Both residents use exactly the same sheet layout as marketplace characters.
 function resident(bot){
- return character(16,120,(pose,t,dot)=>{
+ return character(16,120,(pose,t,dot)=>drawResident(bot,pose,t,dot))
+}
+
+// Session gestures use the same face and colors as the four-pose sheet.
+// Keep the sheet generator unchanged for the editor and existing plugins.
+export function drawResident(bot,pose,t,dot,gesture){
    const idle=pose==='idle',done=pose==='done',bad=pose==='error'
    const jump=done?[0,1,2,2,1,0,0,0][t%8]:0
-   const x=bad&&t%8<4?t%2*2:1
-   const y=3-jump+(idle?1:t===7||t===8?1:0)
+   const x=gesture?.x??(bad&&t%8<4?t%2*2:1)
+   const y=gesture?.y??(3-jump+(idle?1:t===7||t===8?1:0))
    function sprite(dx,dy,rows){
      rows.forEach((row,j)=>[...row].forEach((ink,i)=>{
        if(ink!=='.')dot(x+dx+i,dy+j,parseInt(ink,16))
@@ -21,14 +26,15 @@ function resident(bot){
      sprite(0,y-1,['.a.......a.','.aa.....aa.','.a1aaaaa1a.','.aaaaaaaaa.','aaaaaaaaaaa','aa1111111aa','.111111111.','..b11111b..'])
    }
    const eye=bad?'6':bot?'8':'2'
-   sprite(3,y+3,idle||t===14?[eye+eye+'.'+eye+eye]:bad?['6...6','.6.6.']:done?['.e.e.','e...e']:[eye+'...'+eye,eye+'...'+eye])
+   sprite(3+(gesture?.look??0),y+3,idle||t%16===14?[eye+eye+'.'+eye+eye]:bad?['6...6','.6.6.']:done?['.e.e.','e...e']:[eye+'...'+eye,eye+'...'+eye])
    if(!bot)sprite(5,y+4,['2'])
-   if(done&&jump)sprite(0,6,[coat+'.........'+coat,shade+'.........'+shade])
+   if(gesture){
+     for(const [i,j] of gesture.paws)sprite(i-x,j,[coat+coat,shade+shade])
+   }else if(done&&jump)sprite(0,6,[coat+'.........'+coat,shade+'.........'+shade])
    else {
      sprite(1,11-(pose==='work'?t%2:0),[coat+coat,shade+shade])
      sprite(8,11-(pose==='work'?1-t%2:0),[coat+coat,shade+shade])
    }
- })
 }
 export const residents=[
  {id:'bot',name:'Byte',scene:resident(true)},

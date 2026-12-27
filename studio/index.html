@@ -29,17 +29,17 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 @media(max-width:665px){.grid{grid-template-columns:repeat(5,1fr)}#states{grid-template-columns:repeat(3,1fr)}#track{font-size:10px}}
 /*MARKET*/
 
-#auto,footer,#note{clear:both}#timeline{display:flex;gap:4px;overflow-x:auto;margin:8px 0;padding-bottom:4px}
-#timeline button{padding:3px;border:2px solid transparent}#timeline button[aria-pressed=true]{border-color:#e75324}
-#timeline canvas{display:block;width:74px;image-rendering:pixelated}
-#ink,#inks{display:flex;gap:6px;flex-wrap:wrap;padding:6px 3px}#ink button,#inks button{width:25px;height:25px;min-height:25px;padding:0;border-radius:7px;color:white;border:1px solid #0001}
-#ink button[aria-pressed=true],#inks button[aria-pressed=true]{outline:2px solid #222;outline-offset:2px}
+#auto,footer,#note{clear:both}.timeline{display:flex;gap:4px;overflow-x:auto;margin:8px 0;padding-bottom:4px}
+.timeline button{padding:3px;border:2px solid transparent}.timeline button[aria-pressed=true]{border-color:#e75324}
+.timeline canvas{display:block;width:74px;image-rendering:pixelated}
+.ink,#inks{display:flex;gap:6px;flex-wrap:wrap;padding:6px 3px}.ink button,#inks button{width:25px;height:25px;min-height:25px;padding:0;border-radius:7px;color:white;border:1px solid #0001}
+.ink button[aria-pressed=true],#inks button[aria-pressed=true]{outline:2px solid #222;outline-offset:2px}
 .painting{cursor:crosshair;touch-action:none}.compact{flex-wrap:wrap;gap:5px}.compact button{min-height:32px;padding:0 10px}
 #effects{justify-content:flex-start;margin:7px 0}#effects select{padding:6px;background:white;border:1px solid #ccc;border-radius:8px}#paint,#message{margin-bottom:13px}.compact label{display:flex;align-items:center;gap:8px}.expand{margin-top:7px}.expand label{flex:1}
-#counter,output{font:12px ui-monospace,monospace}#speed{accent-color:#e74c22;padding:0}
+.counter,output{font:12px ui-monospace,monospace}.speed{accent-color:#e74c22;padding:0}
 #message label{display:grid;flex:1;font-size:13px}#message input,#message select{width:100%;min-width:135px;background:white;border:1px solid #ccc;border-radius:8px;height:40px;padding:8px}
 #message .sub{margin:6px 0}#inks{margin-top:8px}
-@media(max-width:600px){.compact label{flex-wrap:wrap}#ink button,#inks button{width:30px;height:30px}}
+@media(max-width:600px){.compact label{flex-wrap:wrap}.ink button,#inks button{width:30px;height:30px}}
 
 #playlist button,#playlist select{min-height:34px;padding:0 11px}
 
@@ -146,6 +146,18 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 <form method="dialog"><h2 id="removeTitle"></h2><p id="removeDetail"></p>
 <div><button value="cancel" autofocus>Cancel</button><button value="uninstall">Uninstall</button></div></form>
 </dialog>
+<dialog id="stageEditor" aria-labelledby="motionTitle">
+<h2 id="motionTitle"></h2>
+<div class="sub">Draw on the 20 × 16 grid. Right-click to erase. Pixel Desk adds the session name and stage.</div>
+<div class="motionWorkspace">
+<canvas id="motionGrid" class="painting" width="400" height="320" aria-label="Draw stage animation"></canvas>
+<div class="motionMonitor"><canvas id="motionPreview" width="520" height="160" aria-label="Example clock display"></canvas>
+<div class="row compact"><button id="motionPlay">▶ Play</button><span class="sub">Clock preview</span></div></div>
+</div>
+<div id="motionControls"></div>
+<div id="motionError" role="alert"></div>
+<div class="motionActions"><button id="motionReset">Restore default</button><button id="motionCancel">Cancel</button><button id="motionSave">Save animation</button></div>
+</dialog>
 <div id="market" hidden></div>
 <div id="editor">
 <div id="stage">
@@ -168,6 +180,16 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 </div>
 <div id="officeControls" hidden>
 <div id="sessionList" hidden>
+<details id="stageLibrary">
+<summary>Stage animations</summary>
+<div class="stagePick">
+<canvas width="20" height="16" id="stageSample" aria-label="Stage preview"></canvas>
+<div class="liveFields"><label>Character<select id="stageMember"></select></label>
+<label>Stage<select id="stageName"></select></label></div>
+<div class="stageButtons"><button id="editStage">Edit animation</button><button id="newStage">Start blank</button></div>
+</div>
+<div class="sub"><strong id="stageInfo"></strong> · Applies to all sessions using this character at this stage.</div>
+</details>
 <div id="emptyOffice" hidden>
 <div id="emptyCast" aria-hidden="true"><canvas width="13" height="13"></canvas><canvas width="13" height="13"></canvas></div>
 <div><h2 id="emptyTitle"></h2><div class="sub" id="emptyHelp"></div>
@@ -188,12 +210,12 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 <div id="paint" hidden>
 <div id="packTools"><div><h2>Animation pack</h2><div class="sub">Save editable frames and timing as JSON. Use Save GIF for playback.</div></div>
 <button id="load" aria-keyshortcuts="Meta+O">Open pack…</button><button id="export">Save pack…</button></div>
-<div class="row compact"><div class="row"><button id="prev" aria-label="Previous frame">‹</button><span id="counter"></span><button id="next" aria-label="Next frame">›</button></div>
+<div id="frameTools"><div class="row compact"><div class="row"><button id="prev" aria-label="Previous frame">‹</button><span id="counter" class="counter"></span><button id="next" aria-label="Next frame">›</button></div>
 <div class="row"><button id="copy">Duplicate</button><button id="add">Blank</button><button id="del">Delete</button></div></div>
-<div id="timeline" aria-label="Frames"></div>
-<div class="row compact"><div id="ink"></div><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div></div>
-<div class="row compact expand"><label>Frame delay <input type="range" min="60" max="1500" step="10" id="speed"><output id="ms"></output></label>
-<button id="saveCharacter" title="Save or replace My character in Pixel Office">Save character</button></div>
+<div id="timeline" class="timeline" aria-label="Frames"></div>
+<div class="row compact"><div id="ink" class="ink"></div><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div></div>
+<div class="row compact expand"><label>Frame delay <input type="range" min="60" max="1500" step="10" id="speed" class="speed"><output id="ms"></output></label>
+<button id="saveCharacter" title="Save or replace My character in Pixel Office">Save character</button></div></div>
 <details id="characterHelp" class="sub"><summary>Drawing a Pixel Office character</summary>Draw four 13 × 13 poses across each frame, in this order — idle, working, done and error. Leave the bottom three rows empty. Use the first 16 colors, including the eraser. Save character replaces My character on this Mac.</details>
 <div class="row compact" id="effects"><span class="sub">Add effects from Marketplace.</span></div>
 <input type="file" id="file" accept=".json" hidden>

@@ -7,9 +7,9 @@ const el=id=>document.getElementById(id)
 const key='pixel-office-v1'
 const names={idle:'Idle',work:'Working',done:'Done',error:'Error'}
 const defaults=['bot','fox']
-export function officeControls({bridge,redraw,note,edit}){
+export function officeControls({bridge,redraw,note,edit,editStage}){
  let split=!!bridge
- const roster=sessionList({notify,redraw,note,bridge})
+ const roster=sessionList({notify,redraw,note,bridge,editStage})
  let enabled=false,ids=defaults.slice(),members=residents.slice(),actual=['idle','idle'],auto=false
  const selectors=[el('leftDesk'),el('rightDesk')]
  const poseMenus=[el('leftPose'),el('rightPose')]
@@ -94,6 +94,7 @@ export function officeControls({bridge,redraw,note,edit}){
  sync()
  return {
    get enabled(){return enabled},install,notify,
+   animate(time){if(split)roster.animate(time)},
    saveDraft(draft){
      const frames=draft.frames.map(frame=>{
        if(frame.some(v=>v>15))throw Error('Use the first 16 swatches including the eraser.')

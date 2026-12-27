@@ -1,3 +1,5 @@
+import {frameControls,frameEditor,palette} from './frame-editor.js'
+import {stageEditor} from './stage-editor.js'
 import {nightControls} from './night.js'
 import {cached} from '../art/live.js'
 import {navigation} from './navigation.js'
@@ -15,11 +17,20 @@ import {marketplace,confirmUninstall} from './market.js'
 const el=id=>document.getElementById(id), bridge=window.webkit?.messageHandlers?.pixel
 const night=nightControls(bridge,note)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-let tab='agents',id='team',state='work',tick=0,auto=false,playing=!reduced,color=8,accent=10
+let tab='agents',id='team',state='work',tick=0,auto=false,playing=!reduced,accent=10
 const label=()=>el('label').value.trim()||undefined
 const ctx=el('panel').getContext('2d')
-let draft=pack([blank()]),undo=[],redo=[],pointer=null,busy=false
-try{const d=localStorage.getItem('draft');if(d)draft=parse(d)}catch{}
+let busy=false
+const editStage=stageEditor(note)
+const painter=frameEditor({
+ controls:frameControls(),canvas:el('panel'),width:52,position:()=>tick,
+ active:()=>tab==='paint'&&!document.querySelector('dialog[open]'),
+ seek:i=>{playing=false;tick=i},render:update,paintFrame:draw,
+ persist(clip){
+   try{localStorage.setItem('draft',serialize(clip))}catch{note('Local save unavailable. Save a pack to keep this edit.',true)}
+ }
+})
+try{painter.load(parse(localStorage.getItem('draft')||''))}catch{painter.load(pack([blank()]))}
 const msg=()=>message(el('first').value,el('second').value,accent,el('motion').value)
 const list=createList({note,edit,act,bridge,setPreview:()=>{if(tab==='playlist'){tick=0;update()}}})
 const live=controls(()=>tab,()=>{tick=0;update()})
@@ -38,13 +49,13 @@ function navigate(key){
  }else switchTab(key)
 }
 const nav=navigation(navigate)
-const desks=officeControls({bridge,edit,note,redraw:()=>{tick=0;update()}})
+const desks=officeControls({bridge,edit,editStage,note,redraw:()=>{tick=0;update()}})
 const inOffice=()=>tab==='agents'&&desks.enabled
 function current(){
  if(inOffice())return desks.preview()
  if(tab==='plugins')return live.source.preview()
  if(isLive(tab)){try{return instant(live.read())}catch{return pack([blank()])}}
- return tab==='playlist'?list.scene():tab==='paint'?draft:tab==='message'?msg():pack(sequence(t=>frame(id,state,t,label())))}
+ return tab==='playlist'?list.scene():tab==='paint'?painter.draft:tab==='message'?msg():pack(sequence(t=>frame(id,state,t,label())))}
 let clip=current()
 function draw(){
  const data=clip.frames[tick]
@@ -58,10 +69,7 @@ function draw(){
    ctx.fillStyle=data[i]?colors[data[i]]:'#202221'
    ctx.beginPath();ctx.roundRect(x,y,16,16,3);ctx.fill()
  }
- if(tab==='paint'){
-   el('counter').textContent=(tick+1)+' / '+clip.frames.length
-   for(const [i,b] of [...el('timeline').children].entries())b.setAttribute('aria-pressed',String(i===tick))
- }
+ if(tab==='paint')painter.sync()
 }
 function update(){
  clip=current();tick=Math.min(tick,clip.frames.length-1)
@@ -124,10 +132,6 @@ function update(){
  el('link').title=running||auto?'Stop playback before changing clocks':'Change clock or reconnect'
  el('queueClip').disabled=list.active||unavailable
  el('queueClip').hidden=tab==='playlist'||unavailable
- el('undo').disabled=!undo.length;el('redo').disabled=!redo.length
- el('del').disabled=clip.frames.length===1
- el('add').disabled=el('copy').disabled=clip.frames.length>=48
- el('speed').value=draft.delay;el('ms').value=draft.delay+' ms'
  draw()
 }
 function switchTab(name){
@@ -140,30 +144,11 @@ function switchTab(name){
  if(tab==='playlist')list.render()
  if(isLive(tab))live.refresh()
  el('panel').classList.toggle('painting',tab==='paint')
- if(tab==='paint')timeline()
  note(tab==='playlist'||tab==='market'||tab==='agents'&&auto?'':list.active?'Stop playlist playback to send a different scene.':isLive(tab)?(auto?'Agent activity takes priority over the live display.':''):auto?(window.standalone?'Stop automatic status to send a scene manually.':''):tab==='paint'?'Draw on the display. Right-click to erase. Each edit is saved locally.':'')
  update()
 }
-function timeline(){
- el('timeline').replaceChildren(...draft.frames.map((f,i)=>{
-   const b=document.createElement('button');b.title='Frame '+(i+1);b.setAttribute('aria-label',b.title)
-   const c=document.createElement('canvas');c.width=52;c.height=16;const x=c.getContext('2d')
-   f.forEach((v,j)=>{x.fillStyle=colors[v];x.fillRect(j%52,Math.floor(j/52),1,1)})
-   b.append(c);b.onclick=()=>{playing=false;tick=i;update()};return b
- }))
-}
-function snapshot(){return {json:serialize(draft),tick}}
-function remember(){undo.push(snapshot());if(undo.length>60)undo.shift();redo=[]}
-function commit(){
- timeline();update()
- try{localStorage.setItem('draft',serialize(draft))}catch{note('Local save unavailable. Save a pack to keep this edit.',true)}
-}
-function restore(from,to){
- if(!from.length)return
- to.push(snapshot());const old=from.pop();draft=parse(old.json);tick=old.tick;playing=false;commit()
-}
 function edit(p){
- remember();draft=p;switchTab('paint');commit();note('Loaded into your draft. Undo restores the previous draft.')
+ switchTab('paint');painter.replace(p);note('Loaded into your draft. Undo restores the previous draft.')
 }
 el('queueClip').onclick=()=>{
  if(isLive(tab)){
@@ -174,35 +159,7 @@ el('queueClip').onclick=()=>{
  try{if(list.add(title,current()))switchTab('playlist')}catch(e){note(e.message,true)}
 }
 el('remix').onclick=()=>edit(current())
-document.addEventListener('keydown',e=>{
- if(tab!=='paint'||!e.metaKey||e.key.toLowerCase()!=='z'||e.target.closest('input,select,textarea')||document.querySelector('dialog[open]'))return
- e.preventDefault()
- el(e.shiftKey?'redo':'undo').click()
-})
-el('undo').onclick=()=>restore(undo,redo);el('redo').onclick=()=>restore(redo,undo)
-for(const k of ['prev','next','copy','add','del'])el(k).onclick=()=>{
- playing=false;const a=draft.frames
- if(k==='prev'||k==='next')tick=(tick+(k==='next'?1:-1)+a.length)%a.length
- else{
-   remember()
-   if(k==='del')a.splice(tick,1)
-   else {a.splice(tick+1,0,k==='copy'?a[tick].slice():blank());tick++}
- }
- commit()
- el('timeline').children[tick].scrollIntoView({block:'nearest',inline:'nearest'})
-}
-el('speed').onchange=e=>{remember();draft.delay=Number(e.target.value);commit()}
-el('speed').oninput=e=>el('ms').value=e.target.value+' ms'
-function palette(id,first,selected,set){
- for(let i=first;i<colors.length;i++){
-   const b=document.createElement('button');b.style.backgroundColor=colors[i];b.title=i?colors[i]:'Eraser';b.setAttribute('aria-label',b.title)
-   if(!i)b.textContent='×'
-   b.setAttribute('aria-pressed',String(i===selected))
-   b.onclick=()=>{set(i);for(const x of el(id).children)x.setAttribute('aria-pressed',String(x===b));update()}
-   el(id).append(b)
- }
-}
-palette('ink',0,color,i=>color=i);palette('inks',1,accent,i=>accent=i)
+palette(el('inks'),1,accent,i=>{accent=i;update()})
 for(const name of ['first','second'])el(name+'Count').textContent=el(name).value.length+'/13'
 for(const name of ['first','second','motion'])el(name).oninput=e=>{
  if(name!=='motion'){
@@ -213,30 +170,13 @@ for(const name of ['first','second','motion'])el(name).oninput=e=>{
  }
  tick=0;update()
 }
-const canvas=el('panel')
-function paint(e){
- if(pointer?.id!==e.pointerId)return
- const b=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)*52/b.width),y=Math.floor((e.clientY-b.top)*16/b.height)
- if(x<0||x>=52||y<0||y>=16)return
- const dx=(pointer.x??x)-x,dy=(pointer.y??y)-y,n=Math.max(Math.abs(dx),Math.abs(dy),1)
- for(let i=0;i<=n;i++)draft.frames[tick][Math.round(y+dy*i/n)*52+Math.round(x+dx*i/n)]=pointer.ink
- pointer.x=x;pointer.y=y;draw()
-}
-canvas.oncontextmenu=e=>e.preventDefault()
-canvas.onpointerdown=e=>{
- if(tab!=='paint'||pointer)return
- playing=false;remember();pointer={id:e.pointerId,ink:e.button===2?0:color}
- canvas.setPointerCapture(e.pointerId);paint(e);update()
-}
-canvas.onpointermove=paint
-canvas.onlostpointercapture=()=>{if(pointer){pointer=null;commit()}}
 el('file').onchange=async e=>{
  try{const f=e.target.files[0];if(!f)return;if(f.size>65000)throw Error('Invalid pack size.');importFile(await f.text())}
  catch{note('Could not open this pack. The previous draft is unchanged.',true)}
  finally{e.target.value=''}
 }
 function openPack(){
- if(busy||el('confirmRemoval').open)return
+ if(busy||el('confirmRemoval').open||el('stageEditor').open)return
  if(el('chooser').open)el('chooser').close()
  if(bridge)act('load')
  else el('file').click()
@@ -246,7 +186,7 @@ el('load').onclick=openPack
 el('export').onclick=()=>act('export')
 el('saveCharacter').onclick=()=>{
  try{
-   desks.saveDraft(draft)
+   desks.saveDraft(painter.draft)
    note('Saved as My character. Select it in Agents → Pixel Office. Save pack to keep a separate copy.')
  }catch(e){note('Use four 13 × 13 poses in each frame. '+e.message,true)}
 }
@@ -263,7 +203,7 @@ function rack(){
  apply.textContent='Apply effect';remove.textContent='Uninstall…'
  apply.onclick=()=>{
    const effect=effects.find(e=>e.id===select.value)
-   const next=effect.apply(draft);edit(next);playing=!reduced;update()
+   const next=effect.apply(painter.draft);edit(next);playing=!reduced;update()
    note(effect.name+' applied. Undo restores your frames.')
  }
  remove.onclick=()=>uninstall(effects.find(e=>e.id===select.value))
@@ -370,12 +310,18 @@ for(const [key,name] of Object.entries({idle:'Idle',work:'Working',test:'Testing
 }
 el('label').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9 -]/g,'').slice(0,8);update()}
 el('play').onclick=()=>{playing=!playing;update()}
+let lastFrame=0
 function step(){
+ const now=performance.now()
+ const officeVisible=playing&&!document.hidden&&inOffice()&&!el('stageEditor').open
+ if(officeVisible)desks.animate(now)
  if(!document.hidden&&tab==='playlist'&&list.isTime)draw()
- if(playing&&!document.hidden&&tab!=='market'&&clip.frames.length>1){
+ if(playing&&!document.hidden&&tab!=='market'&&clip.frames.length>1&&now-lastFrame>=clip.delay-1){
+   lastFrame=now
    tick=(tick+1)%clip.frames.length;draw()
  }
- setTimeout(step,clip.delay)
+ const remaining=clip.delay-(now-lastFrame)
+ setTimeout(step,officeVisible?Math.min(120,remaining>0?remaining:clip.delay):clip.delay)
 }
 function note(msg,bad=false){el('note').textContent=msg;el('note').classList.toggle('bad',bad)}
 window.receivePlayback=details=>{
