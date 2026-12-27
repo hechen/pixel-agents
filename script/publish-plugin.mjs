@@ -11,11 +11,11 @@ if(env.GITHUB_REPOSITORY!==project||env.GITHUB_REF!=='refs/heads/main'||env.GITH
 async function api(path,{method='GET',body}={}){
  const response=await fetch('https://api.github.com/repos/'+project+path,{
   method,redirect:'error',signal:AbortSignal.timeout(20000),
-  headers:{authorization:'Bearer '+env.GH_TOKEN,accept:'application/vnd.github+json','content-type':'application/json'},
+  headers:{'X-GitHub-Api-Version':'2026-03-10',authorization:'Bearer '+env.GH_TOKEN,accept:'application/vnd.github+json','content-type':'application/json'},
   body:body?JSON.stringify(body):undefined
  })
  if(!response.ok)throw Object.assign(Error(method+' '+path+' failed (HTTP '+response.status+').'),{status:response.status})
- return response.json()
+ if(response.status!==204)return response.json()
 }
 async function publicRegistry(p){
  for(let attempt=0;attempt<12;attempt++){

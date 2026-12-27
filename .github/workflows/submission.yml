@@ -27,12 +27,13 @@ jobs:
     name: Approve marketplace publication
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 65
     environment:
       name: plugin-review
       url: ${{ github.event.issue.html_url }}
     permissions:
-      actions: read
+      # Dispatch the two read-only checks on the approved candidate.
+      actions: write
       contents: write
       issues: read
     steps:
@@ -43,7 +44,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Verify owner approval and update the matching catalog
+      - name: Verify approval, run CI and fast-forward the checked catalog
         env:
           GH_TOKEN: ${{ github.token }}
         run: node script/publish-plugin.mjs publish

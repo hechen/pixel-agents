@@ -138,7 +138,14 @@ The build script bundles the renderer and classifier before the Swift tests run.
 
 ### Sign a stable update
 
-Increment both the package version and the integer build number in `script/build_and_run.sh` before packaging a new Mac release. The universal build resolves Sparkle through Swift Package Manager. After stapling, place the final ZIP in its own directory and run `./script/sign-appcast.sh dist/release/PixelDesk-macOS.zip` with the path to that ZIP. The script verifies the embedded public key against the dedicated Keychain account and signs the archive and feed. Keep the private key in the signing Keychain.
+Use a fresh worktree from the latest `origin/main` with Node and the GitHub CLI. Keep signing on the release Mac.
+
+1. Create a branch named `release/vX.Y.Z`. Increment the version in `package.json` and its lockfile and the integer build number in `script/build_and_run.sh`. Commit the candidate.
+2. Run `node script/release.mjs pr`. It pushes only the release branch and opens a PR. Wait for `mac` and `check`, then squash or merge the PR on GitHub. Use a merge commit or squash to keep the full version bump in one diff.
+3. Fetch main and check out the exact merge commit in a clean worktree. Run `node script/release.mjs verify PR_NUMBER` after the two post-merge jobs finish. This checks the PR, ancestry, version, build number, tag availability and CI without creating a tag.
+4. Build, sign, notarize, staple and verify that commit as described below. When ready to ship, run `node script/release.mjs tag PR_NUMBER` from the same clean commit. It repeats verification and pushes just the version tag. Use that existing tag for the release.
+
+The universal build resolves Sparkle through Swift Package Manager. After stapling, place the final ZIP in its own directory and run `./script/sign-appcast.sh dist/release/PixelDesk-macOS.zip` with the path to that ZIP. The script verifies the embedded public key against the dedicated Keychain account and signs the archive and feed. Keep the private key in the signing Keychain.
 
 Create the GitHub release as a draft. Attach the exact `PixelDesk-macOS.zip`, `SHA256SUMS` and `appcast.xml` together to the matching version tag, then publish as latest. The updater reads [the latest release feed](https://github.com/hechen/pixel-desk/releases/latest/download/appcast.xml). Verify both signatures again on the downloaded files. Forks distributing a separate app must use their own bundle ID, update URL and signing keys.
 
