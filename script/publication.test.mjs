@@ -18,7 +18,7 @@ async function fixture(plugin=card,initial=catalog()){
  const state={history:[approval],live:structuredClone(issue),main:structuredClone(initial),site:catalog(),writes:[],sha:'one'}
  const runs=new Map()
  const ref=sha=>({object:{type:'commit',sha}})
- Object.assign(state,{created:[],removed:[],dispatched:[],promoted:[],head:'base'})
+ Object.assign(state,{created:[],removed:[],dispatched:[],reported:[],promoted:[],head:'base'})
  async function api(path,{method='GET',body}={}){
   if(method==='GET'){
    if(path==='/actions/runs/7654/approvals')return state.history
@@ -26,6 +26,13 @@ async function fixture(plugin=card,initial=catalog()){
    if(path==='/git/ref/heads/main')return ref(state.head)
    if(path==='/git/ref/heads/'+state.branch)return ref(state.tip)
    if(runs.has(path))return runs.get(path)
+   if(path.endsWith('/attempts/1/jobs')){
+    const run=runs.get(path.split('/attempts')[0])
+    const name=run.path.endsWith('mac.yml')?'mac':'check'
+    const job={name,head_sha:run.head_sha,status:'completed',conclusion:'success',
+     html_url:'https://github.com/'+project+'/actions/runs/'+name,...state.job}
+    return {jobs:state.jobs||[job]}
+   }
    if(path===pathForCatalog+'?ref='+state.head||path===pathForCatalog+'?ref=main')
     return {type:'file',encoding:'base64',sha:state.sha,content:Buffer.from(JSON.stringify(state.main)).toString('base64')}
   }
@@ -55,10 +62,17 @@ async function fixture(plugin=card,initial=catalog()){
    state.dispatched.push(file)
    const id=100+runs.size
    runs.set('/actions/runs/'+id,{head_sha:state.tip,head_branch:body.ref,event:'workflow_dispatch',
-    path:'.github/workflows/'+file,status:'completed',conclusion:'success',...state.result?.[file]})
+    path:'.github/workflows/'+file,run_attempt:1,status:'completed',conclusion:'success',...state.result?.[file]})
    return {workflow_run_id:id}
   }
+  if(method==='POST'&&path==='/statuses/'+state.tip){
+   assert.equal(body.state,'success')
+   assert.ok(body.target_url.endsWith('/'+body.context))
+   state.reported.push([body.context,state.tip])
+   return
+  }
   if(method==='PATCH'&&path==='/git/refs/heads/main'){
+   assert.deepEqual(state.reported.slice(-2),[['check',state.tip],['mac',state.tip]])
    assert.deepEqual(body,{force:false,sha:state.tip})
    if(state.conflict){
     state.main=state.conflict
@@ -225,4 +239,16 @@ test('an unexpected parent stops dispatch and preserves the changed branch',asyn
  assert.deepEqual(state.dispatched,[])
  assert.deepEqual(state.removed,[])
  assert.deepEqual(state.promoted,[])
+})
+
+test('a successful workflow cannot stand in for a missing, skipped or unrelated job',async()=>{
+ for(const mismatch of [{jobs:[]},{job:{head_sha:'old'}},{job:{name:'wrong'}},
+   {job:{conclusion:'skipped'}},{job:{status:'in_progress'}}]){
+  const {state,publish}=await fixture()
+  Object.assign(state,mismatch)
+  await assert.rejects(publish(),/Missing successful/)
+  assert.deepEqual(state.reported,[])
+  assert.deepEqual(state.promoted,[])
+  assert.deepEqual(state.removed,state.created)
+ }
 })

@@ -111,6 +111,10 @@ async function runChecks(api,branch,sha,wait){
   pending.set(id,file)
   console.log('Checking '+sha+' with https://github.com/'+project+'/actions/runs/'+id)
  }
+ await reportChecks(api,branch,sha,wait,pending)
+}
+
+async function reportChecks(api,branch,sha,wait,pending){
  const deadline=Date.now()+18*60_000
  while(pending.size){
   if(Date.now()>=deadline)throw Error('CI timed out. Nothing published.')
@@ -121,6 +125,18 @@ async function runChecks(api,branch,sha,wait){
       run.path!=='.github/workflows/'+file)throw Error('Unexpected CI run for '+file)
    if(run.status!=='completed')continue
    if(run.conclusion!=='success')throw Error(file+' did not pass. Nothing published.')
+   // Dispatched job checks aren't eligible for branch rules. Publish the
+   // exact successful job as a commit status linked back to its Actions log.
+   const context=file==='mac.yml'?'mac':'check'
+   const {jobs}=await api('/actions/runs/'+id+'/attempts/'+run.run_attempt+'/jobs')
+   const matches=jobs.filter(job=>job.name===context)
+   const job=matches[0]
+   if(matches.length!==1||job.head_sha!==sha||job.status!=='completed'||
+      job.conclusion!=='success'||!job.html_url)
+    throw Error('Missing successful '+context+' job for '+sha)
+   await api('/statuses/'+sha,{method:'POST',body:{
+    context,state:'success',target_url:job.html_url,description:'Verified '+context+' job for the approved catalog'
+   }})
    pending.delete(id)
   }
  }
