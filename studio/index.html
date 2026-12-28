@@ -128,12 +128,16 @@ input{width:125px;padding:10px 12px;height:43px;font:14px ui-monospace,monospace
 </header>
 <dialog id="nightSettings" aria-labelledby="nightTitle">
 <form id="nightForm"><h2 id="nightTitle">Do Not Disturb</h2>
-<p>Pause clock updates from all displays. Keep Pixel Desk running and your Mac awake and connected for the start and end times.</p>
+<p>Pause all displays. Keep this Mac awake at both transitions or set up a Synology NAS below.</p>
 <label class="daily"><input id="nightDaily" type="checkbox"> Repeat every day</label>
 <div class="liveFields"><label>From<input required type="time" id="nightStart"></label><label>Until<input required type="time" id="nightEnd"></label></div>
 <div class="liveFields"><label>During Do Not Disturb<select id="nightStyle"><option value="drift">Screensaver · Moving pixel</option><option value="black">Black screen</option></select></label></div>
 <div class="window"><canvas width="520" height="160" id="nightSample" aria-label="Screensaver preview"></canvas></div>
-<p>Times follow this Mac. Start now runs until the end time. The previous display resumes afterward.</p>
+<p>Times follow this Mac. Start now runs until the end time. This Mac resumes playback afterward. If it’s off, the NAS restores the clock face.</p>
+<details id="nightBackup"><summary>Run while this Mac is off</summary>
+<p>Enable daily repeat and export a private script for Synology DSM. It includes the clock’s IP and device ID. Follow the instructions inside to schedule it on your NAS.</p>
+<p>Changes here won’t update or stop a NAS task. Disable it in DSM before changing the schedule.</p>
+<button id="nightExport" type="button">Save &amp; export for Synology…</button></details>
 <div id="nightError" role="alert"></div>
 <div class="nightActions"><button type="submit" id="nightOff" formnovalidate>Turn off</button><button type="button" id="nightCancel">Cancel</button><button type="submit" id="nightNow">Start now</button><button type="submit" id="nightSave">Save</button></div>
 </form></dialog>

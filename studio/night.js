@@ -22,6 +22,7 @@ export function nightControls(bridge,note){
  }
  button.hidden=!bridge
  button.onclick=()=>{
+   el('nightBackup').open=false
    el('nightDaily').checked=schedule.enabled
    el('nightStart').value=time(schedule.start)
    el('nightEnd').value=time(schedule.end)
@@ -32,12 +33,16 @@ export function nightControls(bridge,note){
    dialog.showModal()
    preview()
  }
+ form.oninput=()=>{el('nightError').textContent=''}
  el('nightStyle').onchange=preview
  el('nightCancel').onclick=()=>dialog.close()
  dialog.onclose=()=>clearInterval(timer)
- form.onsubmit=async event=>{
-   event.preventDefault()
-   const now=event.submitter===el('nightNow'),off=event.submitter===el('nightOff')
+ el('nightExport').onclick=()=>{if(form.reportValidity())save(el('nightExport'))}
+ form.onsubmit=event=>{event.preventDefault();save(event.submitter)}
+ async function save(submitter){
+   const now=submitter===el('nightNow'),off=submitter===el('nightOff')
+   const backup=submitter===el('nightExport')
+   if(backup&&!el('nightDaily').checked){el('nightError').textContent='Select Repeat every day to export a NAS schedule.';return}
    const next=off?{...schedule,enabled:false,until:null}:{
      enabled:el('nightDaily').checked,start:el('nightStart').valueAsNumber/60000,
      end:el('nightEnd').valueAsNumber/60000,screen:el('nightStyle').value
@@ -46,10 +51,12 @@ export function nightControls(bridge,note){
    const buttons=form.querySelectorAll('button')
    buttons.forEach(b=>b.disabled=true)
    try{
-     const result=await bridge.postMessage({action:'night',data:JSON.stringify(next),now:now?'yes':'no'})
+     const result=await bridge.postMessage({action:'night',data:JSON.stringify(next),now:now?'yes':'no',synology:backup?'yes':'no'})
+     if(!result)return
      schedule=JSON.parse(result)
      update()
      dialog.close()
+     if(backup){note('Saved. Copy the script to your NAS and schedule it in DSM.');return}
      note(el('link').classList.contains('online')||off?'':'Settings saved. Connect a clock to apply them.')
    }catch(e){el('nightError').textContent=e.message}
    finally{buttons.forEach(b=>b.disabled=false)}

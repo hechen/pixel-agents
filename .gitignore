@@ -9,3 +9,6 @@ dist/
 *.p8
 *.p12
 *.mobileprovision
+
+pixel-night.py
+__pycache__/

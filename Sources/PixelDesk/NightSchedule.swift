@@ -28,3 +28,21 @@ struct NightSchedule: Codable, Equatable {
                               matchingPolicy: .nextTime)
   }
 }
+
+// Only embed the pairing, repeating interval and bundled artwork. Keep the
+// payload inert in the Python template, even if the pairing file is malformed.
+extension NightSchedule {
+  func synologyScript(clock: Device.Config, gif: Data, template: String) throws -> Data {
+    guard enabled, Device.Config.isLocal(clock.ip),
+      clock.mac.utf8.count == 12, clock.mac.allSatisfy({ $0.isHexDigit }),
+      template.contains("__PIXEL_DESK_EXPORT__") else {
+      throw Failure("Pair a clock and enable daily repeat before exporting.")
+    }
+    let payload: [String: Any] = [
+      "ip": clock.ip, "mac": clock.mac.lowercased(), "start": start, "end": end,
+      "gif": gif.base64EncodedString()
+    ]
+    let encoded = try JSONSerialization.data(withJSONObject: payload).base64EncodedString()
+    return Data(template.replacingOccurrences(of: "__PIXEL_DESK_EXPORT__", with: encoded).utf8)
+  }
+}
